@@ -306,6 +306,12 @@ td input[type=color]{
   padding:1px;
   border:1px solid var(--border)
 }
+td input[type=checkbox]{
+  width:18px;
+  height:18px;
+  accent-color:var(--primary);
+  cursor:pointer
+}
 .modal-actions{
   display:flex;
   justify-content:flex-end;
@@ -357,6 +363,7 @@ td input[type=color]{
   <div id="systems"></div>
 
   <div class="system-add-bar">
+    <button id="removeSystemBtn" type="button" class="secondary">－ 减少系统</button>
     <button id="addSystemBtn" type="button">＋ 新增系统</button>
     <span id="systemHint" class="system-count-hint"></span>
   </div>
@@ -365,7 +372,7 @@ td input[type=color]{
 <div id="mask" class="mask">
   <div class="modal">
     <h2>⚙ 曲线设置</h2>
-    <p>显示值 = 原始值 ÷ 比例。鼠标悬浮提示与坐标轴保留原始小数位，不四舍五入。</p>
+    <p>显示值 = 原始值 ÷ 比例。鼠标悬浮提示与坐标轴保留原始小数位，不四舍五入；勾选“第二纵轴”可将曲线移到右侧第二纵坐标。</p>
 
     <table>
       <thead>
@@ -376,6 +383,7 @@ td input[type=color]{
           <th>线宽</th>
           <th>比例</th>
           <th>单位</th>
+          <th>第二纵轴</th>
         </tr>
       </thead>
       <tbody id="settingRows"></tbody>
@@ -397,6 +405,7 @@ const COLORS=[
 ];
 
 const MAX_SYSTEMS=10;
+const MIN_SYSTEMS=1;
 
 let rows=[],headers=[],xKey='时间',configs={},tempConfigs={};
 let currentTheme='light';
@@ -548,9 +557,14 @@ function createSystemPanel(no){
 
 function updateAddButton(){
   const btn=$('addSystemBtn');
-  const hint=$('systemHint');
+  const removeBtn=$('removeSystemBtn');
+  const hintEl=$('systemHint');
   btn.disabled=systemCount>=MAX_SYSTEMS;
-  hint.textContent=`当前 ${systemCount} / ${MAX_SYSTEMS} 个系统${systemCount>=MAX_SYSTEMS?'（已达上限）':''}`;
+  removeBtn.disabled=systemCount<=MIN_SYSTEMS;
+  let hint=`当前 ${systemCount} / ${MAX_SYSTEMS} 个系统`;
+  if(systemCount>=MAX_SYSTEMS)hint+='（已达上限）';
+  else if(systemCount<=MIN_SYSTEMS)hint+=`（至少保留 ${MIN_SYSTEMS} 个）`;
+  hintEl.textContent=hint;
 }
 
 function buildSystemUI(){
@@ -578,8 +592,24 @@ function addSystem(){
   document.querySelector(`[data-system="${systemCount}"]`)?.scrollIntoView({behavior:'smooth',block:'start'});
 }
 
+function removeSystem(){
+  if(systemCount<=MIN_SYSTEMS)return notify(`至少保留 ${MIN_SYSTEMS} 个系统。`);
+  const no=systemCount;
+  const chart=charts[no];
+  if(chart){
+    try{chart.dispose()}catch(e){}
+    delete charts[no];
+  }
+  const panel=document.querySelector(`[data-system="${no}"]`);
+  if(panel)panel.remove();
+  delete selectedKeys[no];
+  systemCount-=1;
+  updateAddButton();
+}
+
 $('themeBtn').onclick=()=>applyTheme(currentTheme==='dark'?'light':'dark');
 $('addSystemBtn').onclick=addSystem;
+$('removeSystemBtn').onclick=removeSystem;
 
 /* 点击“显示曲线”面板以外的任意位置时自动收起下拉框（捕获阶段监听，图表区域点击也能触达） */
 function closeCurveSelectors(e){
@@ -604,7 +634,8 @@ function initConfigs(useTemplate=false){
       color:c.color||COLORS[index%COLORS.length],
       width:Number(c.width)>0?Number(c.width):2,
       ratio:Number(c.ratio)!==0&&Number.isFinite(Number(c.ratio))?Number(c.ratio):1,
-      unit:c.unit||''
+      unit:c.unit||'',
+      axis:Number(c.axis)===2?2:1
     };
   });
 
@@ -759,6 +790,9 @@ function drawChart(no){
   const full=fullX();
 
   const shownKeys=keys.filter(k=>configs[k]);
+  const primaryKeys=shownKeys.filter(k=>configs[k].axis!==2);
+  const secondaryKeys=shownKeys.filter(k=>configs[k].axis===2);
+  const hasSecondAxis=secondaryKeys.length>0;
 
   const series=shownKeys.map(key=>{
     const c=configs[key];
@@ -769,6 +803,7 @@ function drawChart(no){
     return {
       name:displayName(key),
       type:'line',
+      yAxisIndex:c.axis===2?1:0,
       smooth:true,
       showSymbol:false,
       connectNulls:false,
@@ -787,7 +822,45 @@ function drawChart(no){
     };
   });
 
-  const units=[...new Set(keys.map(k=>configs[k]?.unit||'').filter(Boolean))];
+  const units=[...new Set(primaryKeys.map(k=>configs[k]?.unit||'').filter(Boolean))];
+  const secondUnits=[...new Set(secondaryKeys.map(k=>configs[k]?.unit||'').filter(Boolean))];
+
+  const yAxisLabel={
+    color:muted,
+    hideOverlap:true,
+    formatter:v=>{
+      const n=Number(v);
+      return Number.isFinite(n)?trimFloatNumber(n):v;
+    }
+  };
+
+  const buildYAxis=(axisUnits,secondary,visible)=>({
+    type:'value',
+    scale:true,
+    show:visible,
+    position:secondary?'right':'left',
+    splitNumber:calcYAxisDensity(),
+    minInterval:0,
+    name:axisUnits.length===1?`修正后数值（${axisUnits[0]}）`:'修正后数值',
+    nameLocation:'middle',
+    nameGap:48,
+    nameTextStyle:{color:muted,fontSize:13},
+    axisLabel:yAxisLabel,
+    axisLine:{lineStyle:{color:muted}},
+    axisTick:{show:true},
+    minorTick:{show:true,splitNumber:2},
+    splitLine:{
+      show:!secondary,
+      lineStyle:{type:'dashed',color:split,opacity:.85}
+    },
+    minorSplitLine:{
+      show:!secondary,
+      lineStyle:{type:'dotted',color:split,opacity:.45}
+    }
+  });
+
+  const yAxis=[buildYAxis(units,false,primaryKeys.length>0||!hasSecondAxis)];
+  if(hasSecondAxis)yAxis.push(buildYAxis(secondUnits,true,true));
 
   chart.clear();
   chart.setOption({
@@ -841,7 +914,7 @@ function drawChart(no){
     legend:{
       type:'scroll',
       orient:'vertical',
-      right:12,
+      right:hasSecondAxis?58:12,
       top:'middle',
       width:145,
       textStyle:{color:text}
@@ -855,7 +928,7 @@ function drawChart(no){
 
     grid:{
       left:75,
-      right:175,
+      right:hasSecondAxis?265:175,
       top:65,
       bottom:95,
       containLabel:true
@@ -884,35 +957,7 @@ function drawChart(no){
       }
     },
 
-    yAxis:{
-      type:'value',
-      scale:true,
-      splitNumber:calcYAxisDensity(),
-      minInterval:0,
-      name:units.length===1?`修正后数值（${units[0]}）`:'修正后数值',
-      nameLocation:'middle',
-      nameGap:48,
-      nameTextStyle:{color:muted,fontSize:13},
-      axisLabel:{
-        color:muted,
-        hideOverlap:true,
-        formatter:v=>{
-          const n=Number(v);
-          return Number.isFinite(n)?trimFloatNumber(n):v;
-        }
-      },
-      axisLine:{lineStyle:{color:muted}},
-      axisTick:{show:true},
-      minorTick:{show:true,splitNumber:2},
-      splitLine:{
-        show:true,
-        lineStyle:{type:'dashed',color:split,opacity:.85}
-      },
-      minorSplitLine:{
-        show:true,
-        lineStyle:{type:'dotted',color:split,opacity:.45}
-      }
-    },
+    yAxis,
 
     dataZoom:[
       {
@@ -956,14 +1001,40 @@ function drawChart(no){
         yAxisIndex:0,
         start:0,
         end:100,
-        right:8,
+        right:hasSecondAxis?32:8,
         width:18,
         filterMode:'none',
         realtime:true,
         animation:true,
         animationDurationUpdate:160,
         throttle:16
-      }
+      },
+      ...(hasSecondAxis?[
+        {
+          type:'inside',
+          yAxisIndex:1,
+          start:0,
+          end:100,
+          filterMode:'none',
+          realtime:true,
+          zoomOnMouseWheel:true,
+          moveOnMouseMove:true,
+          throttle:16
+        },
+        {
+          type:'slider',
+          yAxisIndex:1,
+          start:0,
+          end:100,
+          right:8,
+          width:18,
+          filterMode:'none',
+          realtime:true,
+          animation:true,
+          animationDurationUpdate:160,
+          throttle:16
+        }
+      ]:[])
     ],
 
     series
@@ -1009,7 +1080,7 @@ function drawChart(no){
             Math.ceil(visible/24)-1
         }
       },
-      yAxis:{splitNumber:calcYAxisDensity()}
+      yAxis:(option.yAxis||[]).map(()=>({splitNumber:calcYAxisDensity()}))
     };
 
     chart.setOption(next,{lazyUpdate:true,silent:true});
@@ -1089,13 +1160,20 @@ function openSettings(no){
     unit.dataset.key=key;
     unit.dataset.type='unit';
 
+    const axis=document.createElement('input');
+    axis.type='checkbox';
+    axis.checked=c.axis===2;
+    axis.title='勾选后该曲线绘制到右侧第二纵坐标轴';
+    axis.dataset.key=key;
+    axis.dataset.type='axis';
+
     const td=(input)=>{
       const cell=document.createElement('td');
       cell.appendChild(input);
       return cell;
     };
 
-    tr.append(cell(`${no}#系统`),cell(key),td(color),td(width),td(ratio),td(unit));
+    tr.append(cell(`${no}#系统`),cell(key),td(color),td(width),td(ratio),td(unit),td(axis));
     tbody.appendChild(tr);
   });
 
@@ -1109,6 +1187,12 @@ $('applyBtn').onclick=()=>{
   document.querySelectorAll('#settingRows input').forEach(input=>{
     const key=input.dataset.key;
     const type=input.dataset.type;
+
+    if(type==='axis'){
+      tempConfigs[key].axis=input.checked?2:1;
+      return;
+    }
+
     let value=input.value;
 
     if(type==='width'){
@@ -1308,7 +1392,7 @@ function initApp(){
   const saved=window.__MONITOR_TEMPLATE_STATE__||{};
   const savedCount=Number(saved.systemCount);
   systemCount=Number.isInteger(savedCount)
-    ?Math.min(MAX_SYSTEMS,Math.max(2,savedCount))
+    ?Math.min(MAX_SYSTEMS,Math.max(MIN_SYSTEMS,savedCount))
     :2;
 
   selectedKeys={};
