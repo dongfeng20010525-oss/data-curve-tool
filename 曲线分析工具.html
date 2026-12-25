@@ -3,445 +3,888 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>数据曲线工具</title>
+<title>数据曲线分析工具</title>
 
-<script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+<script src="https://fastly.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+<script>window.echarts||document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.4.3/echarts.min.js"><\/script>');</script>
+<script src="https://fastly.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script>window.XLSX||document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"><\/script>');</script>
+<script src="https://fastly.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+<script>window.Papa||document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"><\/script>');</script>
 
 <style>
 :root{
-  --body-bg:#f3f6fa;
-  --panel-bg:#fff;
-  --sub-bg:#fbfcfe;
-  --text:#263238;
-  --title:#1f2d3d;
-  --muted:#718096;
-  --border:#e3e8ef;
-  --input-bg:#fff;
-  --primary:#1677ff;
-  --primary-hover:#0958d9;
-  --secondary:#64748b;
-  --shadow:rgba(31,45,61,.08)
+  --body-bg:#f1f5fb;
+  --header-bg:rgba(255,255,255,.88);
+  --panel-bg:#ffffff;
+  --sub-bg:#f7f9fd;
+  --hover-bg:rgba(37,99,235,.07);
+  --table-head:#f1f5f9;
+  --text:#243247;
+  --title:#0f1e35;
+  --muted:#6b7a90;
+  --border:#e2e8f2;
+  --input-bg:#ffffff;
+  --primary:#2563eb;
+  --primary-hover:#1d4ed8;
+  --primary-soft:rgba(37,99,235,.09);
+  --danger:#dc2626;
+  --success:#0f9d76;
+  --warning:#d97706;
+  --shadow:rgba(15,30,53,.07);
+  --drop-bg:#f5f9ff;
+  --drop-border:#9dbdf0;
+  --drop-text:#2e5ea8;
+  --tag-bg:#eef2f7;
+  --radius:14px;
 }
 html.dark{
-  --body-bg:#111827;
-  --panel-bg:#1f2937;
-  --sub-bg:#182230;
-  --text:#e5e7eb;
-  --title:#f8fafc;
-  --muted:#aab4c3;
-  --border:#374151;
-  --input-bg:#273449;
+  --body-bg:#0d1526;
+  --header-bg:rgba(18,28,48,.9);
+  --panel-bg:#151f33;
+  --sub-bg:#111a2c;
+  --hover-bg:rgba(96,165,250,.12);
+  --table-head:#1a2740;
+  --text:#dbe4f0;
+  --title:#f3f7fc;
+  --muted:#93a4bc;
+  --border:#2a3a55;
+  --input-bg:#0f192c;
   --primary:#3b82f6;
   --primary-hover:#60a5fa;
-  --shadow:rgba(0,0,0,.3)
+  --primary-soft:rgba(59,130,246,.18);
+  --danger:#f87171;
+  --success:#34d399;
+  --warning:#fbbf24;
+  --shadow:rgba(0,0,0,.32);
+  --drop-bg:#101d38;
+  --drop-border:#365b96;
+  --drop-text:#a8c8fa;
+  --tag-bg:#22304a;
 }
 *{box-sizing:border-box}
+html,body{height:100%}
 body{
   margin:0;
-  padding:24px;
-  color:var(--text);
   background:var(--body-bg);
-  font-family:"Microsoft YaHei",Arial,sans-serif;
-  transition:.25s
-}
-.container{
-  width:100%;
-  max-width:1400px;
-  margin:auto;
-  padding:24px;
-  background:var(--panel-bg);
-  border:1px solid var(--border);
-  border-radius:14px;
-  box-shadow:0 8px 30px var(--shadow)
-}
-.topbar{
-  display:flex;
-  justify-content:flex-end;
-  gap:8px;
-  margin-bottom:4px
-}
-h1{
-  margin:0 0 8px;
-  text-align:center;
-  font-size:26px;
-  color:var(--title)
-}
-.desc{
-  margin:0 0 20px;
-  text-align:center;
-  color:var(--muted);
-  font-size:14px
-}
-.toolbar{
-  display:flex;
-  justify-content:center;
-  flex-wrap:wrap;
-  gap:8px;
-  margin:16px 0
-}
-button{
-  padding:9px 16px;
-  border:0;
-  border-radius:5px;
-  color:#fff;
-  background:var(--primary);
-  cursor:pointer;
-  font-family:inherit;
-  transition:.15s
-}
-button:hover{background:var(--primary-hover)}
-button.secondary{background:var(--secondary)}
-button.secondary:hover{background:#475569}
-button.theme-button{
   color:var(--text);
-  background:var(--input-bg);
-  border:1px solid var(--border)
+  font-family:"Microsoft YaHei","PingFang SC","Segoe UI",Arial,sans-serif;
+  font-size:14px;
+  transition:background .2s,color .2s;
 }
-button.theme-button:hover{
-  color:var(--primary);
-  border-color:var(--primary)
+button,input,select,textarea{font-family:inherit}
+.hidden{display:none!important}
+
+/* ===== 顶部栏 ===== */
+.app-header{
+  position:sticky;
+  top:0;
+  z-index:60;
+  background:var(--header-bg);
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--border);
 }
-button.image-button{
-  padding:8px 12px;
-  font-size:13px
-}
-button:disabled{
-  opacity:.5;
-  cursor:not-allowed
-}
-.system-add-bar{
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  gap:12px;
-  flex-wrap:wrap;
-  margin-top:18px
-}
-.system-count-hint{
-  color:var(--muted);
-  font-size:13px
-}
-.file-drop{
-  min-height:150px;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  flex-direction:column;
-  gap:10px;
-  padding:24px;
-  border:2px dashed #8db8f5;
-  border-radius:12px;
-  color:#3567a8;
-  background:#f5f9ff;
-  text-align:center;
-  cursor:pointer;
-  transition:.2s
-}
-.file-drop:hover,
-.file-drop.dragover{
-  border-color:var(--primary);
-  background:#eaf3ff;
-  color:var(--primary)
-}
-html.dark .file-drop{
-  color:#bfdbfe;
-  background:#172554;
-  border-color:#4169a1
-}
-html.dark .file-drop:hover,
-html.dark .file-drop.dragover{background:#1e3a5f}
-.file-drop strong{font-size:18px}
-.file-drop span{color:var(--muted);font-size:13px}
-#fileInput{display:none}
-.system-panel{
-  margin-top:20px;
-  padding:16px;
-  border:1px solid var(--border);
-  border-radius:10px;
-  background:var(--sub-bg)
-}
-.system-header{
+.header-inner{
+  max-width:1500px;
+  margin:0 auto;
+  padding:11px 24px;
   display:flex;
   align-items:center;
   justify-content:space-between;
   gap:12px;
   flex-wrap:wrap;
-  margin-bottom:12px
 }
-.system-title{
-  margin:0;
-  color:var(--title);
-  font-size:20px
+.brand{display:flex;align-items:center;gap:11px;min-width:0}
+.brand-icon{
+  width:38px;height:38px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  border-radius:10px;
+  color:#fff;
+  font-size:19px;
+  background:linear-gradient(135deg,#2563eb,#0ea5e9);
+  box-shadow:0 4px 14px rgba(37,99,235,.35);
 }
-.system-actions{
-  display:flex;
-  gap:8px;
-  align-items:center;
-  flex-wrap:wrap
-}
-.curve-selector{position:relative;z-index:20}
-.curve-selector summary{
-  min-width:150px;
-  padding:8px 14px;
-  border:1px solid var(--border);
-  border-radius:5px;
-  color:var(--text);
-  background:var(--input-bg);
+.brand h1{margin:0;font-size:18px;color:var(--title);letter-spacing:.3px;display:flex;align-items:center;gap:8px}
+.version-pill{font-size:11px;font-weight:500;color:var(--primary);background:var(--primary-soft);padding:1px 7px;border-radius:99px}
+.brand .subtitle{margin:2px 0 0;font-size:12px;color:var(--muted)}
+.header-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+
+/* ===== 按钮 ===== */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;
+  padding:8px 13px;
+  border:1px solid transparent;
+  border-radius:8px;
+  font-size:13px;
+  font-weight:500;
+  line-height:1.25;
+  color:#fff;
+  background:var(--primary);
   cursor:pointer;
-  list-style:none;
-  user-select:none
-}
-.curve-selector summary::-webkit-details-marker{display:none}
-.curve-selector summary:after{
-  content:"▼";
-  float:right;
-  margin-left:20px;
-  font-size:11px;
-  color:var(--muted)
-}
-.curve-selector[open] summary{
-  color:var(--primary);
-  border-color:var(--primary)
-}
-.curve-dropdown{
-  position:absolute;
-  top:42px;
-  right:0;
-  width:min(820px,calc(100vw - 40px));
-  max-height:360px;
-  overflow:auto;
-  padding:10px;
-  display:grid;
-  grid-template-columns:repeat(4,minmax(0,1fr));
-  gap:4px 8px;
-  border:1px solid var(--border);
-  border-radius:7px;
-  background:var(--panel-bg);
-  box-shadow:0 8px 25px rgba(0,0,0,.2)
-}
-.curve-dropdown label{
-  min-width:0;
-  display:flex;
-  align-items:center;
-  gap:6px;
-  padding:8px 6px;
-  border-radius:4px;
-  cursor:pointer;
-  font-size:14px;
   white-space:nowrap;
-  overflow:hidden;
-  text-overflow:ellipsis
+  transition:background .15s,border-color .15s,color .15s,box-shadow .15s;
 }
-.curve-dropdown label:hover{background:rgba(100,116,139,.15)}
-.curve-dropdown input{accent-color:var(--primary)}
-.empty-option{
-  grid-column:1/-1;
-  padding:8px;
+.btn:hover{background:var(--primary-hover)}
+.btn:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.btn.ghost{color:var(--text);background:var(--input-bg);border-color:var(--border)}
+.btn.ghost:hover{color:var(--primary);border-color:var(--primary);background:var(--primary-soft)}
+.btn.xs{padding:4px 9px;font-size:12px;border-radius:6px}
+.btn.sm{padding:6px 10px;font-size:12.5px}
+.btn.icon{padding:7px 9px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+
+/* ===== 主体 ===== */
+.main{max-width:1500px;margin:0 auto;padding:16px 24px 48px}
+
+/* ===== 文件拖放 ===== */
+.drop-zone{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+  min-height:132px;
+  padding:22px;
+  border:1.5px dashed var(--drop-border);
+  border-radius:var(--radius);
+  background:var(--drop-bg);
+  text-align:center;
+  cursor:pointer;
+  transition:.18s;
+}
+.drop-zone:hover,.drop-zone.dragover{border-color:var(--primary);background:var(--primary-soft)}
+.drop-zone strong{font-size:15.5px;color:var(--drop-text)}
+.drop-zone span{font-size:12.5px;color:var(--muted)}
+.drop-zone.compact{
+  flex-direction:row;justify-content:flex-start;text-align:left;
+  min-height:0;padding:10px 16px;gap:10px;
+  border-style:solid;border-color:var(--border);background:var(--panel-bg);
+}
+.drop-zone.compact strong{font-size:13.5px;color:var(--title)}
+.drop-zone.compact:hover{border-color:var(--primary);background:var(--primary-soft)}
+.drop-zone.compact .drop-icon{font-size:18px}
+.drop-text{display:flex;flex-direction:column;gap:2px;min-width:0}
+#fileInput{display:none}
+
+/* ===== 数据概览 ===== */
+.overview{margin-top:14px}
+.overview-grid{
+  display:grid;
+  grid-template-columns:1.05fr 1.05fr 1.75fr 1.3fr 1.35fr 1.3fr;
+  gap:10px;
+}
+.stat-card{
+  min-width:0;
+  padding:11px 14px 12px;
+  border:1px solid var(--border);
+  border-radius:12px;
+  background:var(--panel-bg);
+  box-shadow:0 2px 8px var(--shadow);
+}
+.stat-label{font-size:12px;color:var(--muted)}
+.stat-value{
+  margin:5px 0 2px;
+  font-size:21px;
+  font-weight:700;
+  color:var(--title);
+  font-variant-numeric:tabular-nums;
+  line-height:1.25;
+  word-break:break-word;
+}
+.stat-value.mid{font-size:16.5px}
+.stat-value.time{font-size:15.5px;white-space:nowrap;letter-spacing:-.2px}
+.stat-sub{font-size:11.5px;color:var(--muted);line-height:1.5}
+.quality-banner{
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  margin-top:10px;
+  padding:10px 14px;
+  border:1px solid var(--border);
+  border-radius:10px;
+  background:var(--sub-bg);
+  font-size:12.5px;
+  line-height:1.7;
+}
+.quality-banner .qb-label{font-weight:700;color:var(--title);white-space:nowrap;flex-shrink:0}
+.quality-banner .qb-text{flex:1;min-width:240px;color:var(--text)}
+.quality-banner .qb-text b{color:var(--warning)}
+.quality-banner .qb-text b.red{color:var(--danger)}
+
+/* ===== 标签 ===== */
+.tag{
+  display:inline-flex;align-items:center;
+  padding:1px 6px;
+  border-radius:99px;
+  font-size:10.5px;
+  line-height:1.5;
+  font-weight:500;
+  white-space:nowrap;
+  background:var(--tag-bg);
   color:var(--muted);
-  font-size:13px
 }
-.chart-box{
-  position:relative;
-  height:480px;
+.tag.red{color:var(--danger);background:rgba(220,38,38,.1)}
+.tag.amber{color:var(--warning);background:rgba(217,119,6,.12)}
+.tag.green{color:var(--success);background:rgba(15,157,118,.12)}
+.tag.blue{color:var(--primary);background:var(--primary-soft)}
+.tag.purple{color:#8b5cf6;background:rgba(139,92,246,.12)}
+
+/* ===== 系统工具条 ===== */
+.systems-toolbar{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  margin:18px 0 10px;
+}
+.systems-toolbar .left{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.systems-toolbar .right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.toolbar-title{font-size:15px;font-weight:700;color:var(--title)}
+.hint{font-size:12px;color:var(--muted)}
+.switch{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:5px 10px;
+  border:1px solid var(--border);
+  border-radius:99px;
+  background:var(--input-bg);
+  font-size:12.5px;
+  color:var(--text);
+  cursor:pointer;
+  user-select:none;
+  transition:.15s;
+}
+.switch:hover{border-color:var(--primary)}
+.switch input{accent-color:var(--primary);margin:0;width:14px;height:14px}
+.switch.disabled{opacity:.55;cursor:not-allowed}
+
+/* ===== 系统面板 ===== */
+.system-panel{
+  margin-bottom:16px;
+  padding:15px 18px 14px;
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  background:var(--panel-bg);
+  box-shadow:0 4px 18px var(--shadow);
+}
+.system-panel:fullscreen{
+  overflow:auto;
+  padding:18px 22px;
+  background:var(--panel-bg);
+}
+.system-panel:fullscreen .chart-box{height:calc(100vh - 205px);min-height:360px}
+.system-header{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  margin-bottom:10px;
+}
+.system-heading{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.system-badge{
+  display:inline-flex;align-items:center;justify-content:center;
+  height:26px;min-width:36px;padding:0 8px;
+  border-radius:8px;
+  font-size:13px;font-weight:700;color:#fff;
+  background:linear-gradient(135deg,#2563eb,#0ea5e9);
+}
+.system-title{margin:0;font-size:16px;color:var(--title)}
+.sel-count-inline{font-size:12px;color:var(--muted);background:var(--sub-bg);border:1px solid var(--border);padding:2px 9px;border-radius:99px}
+.system-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+
+/* ===== 曲线选择器 ===== */
+.curve-selector{position:relative;z-index:70}
+.curve-selector summary{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:7px 12px;
   border:1px solid var(--border);
   border-radius:8px;
+  background:var(--input-bg);
+  color:var(--text);
+  font-size:13px;
+  font-weight:500;
+  cursor:pointer;
+  list-style:none;
+  user-select:none;
+  transition:.15s;
+}
+.curve-selector summary::-webkit-details-marker{display:none}
+.curve-selector summary:hover{border-color:var(--primary);color:var(--primary)}
+.curve-selector summary .caret{font-size:10px;color:var(--muted);transition:transform .15s}
+.curve-selector[open] summary{border-color:var(--primary);color:var(--primary);background:var(--primary-soft)}
+.curve-selector[open] summary .caret{transform:rotate(180deg)}
+.curve-selector summary .sel-count-inline{padding:1px 7px;font-size:11px}
+.curve-dropdown{
+  position:absolute;
+  top:42px;right:0;
+  z-index:75;
+  width:min(800px,calc(100vw - 40px));
+  display:flex;flex-direction:column;gap:9px;
+  padding:12px;
+  border:1px solid var(--border);
+  border-radius:12px;
+  background:var(--panel-bg);
+  box-shadow:0 18px 46px rgba(15,23,42,.25);
+}
+.sel-top{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.sel-search{
+  flex:1;min-width:170px;
+  padding:8px 11px;
+  border:1px solid var(--border);
+  border-radius:8px;
+  background:var(--input-bg);
+  color:var(--text);
+  font-size:13px;
+  outline:none;
+}
+.sel-search:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-soft)}
+.sel-hide{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--muted);cursor:pointer;white-space:nowrap}
+.sel-hide input{accent-color:var(--primary);margin:0}
+.sel-cats{display:flex;gap:5px;flex-wrap:wrap}
+.chip{
+  padding:3px 10px;
+  border:1px solid var(--border);
+  border-radius:99px;
+  background:var(--input-bg);
+  color:var(--muted);
+  font-size:12px;
+  cursor:pointer;
+  user-select:none;
+  transition:.12s;
+}
+.chip:hover{border-color:var(--primary);color:var(--primary)}
+.chip.active{border-color:var(--primary);background:var(--primary);color:#fff}
+.sel-list{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:2px 4px;
+  max-height:318px;
+  overflow:auto;
+  padding-right:3px;
+}
+.sel-item{
+  display:flex;align-items:center;gap:6px;
+  min-width:0;
+  padding:6px 5px;
+  border-radius:6px;
+  cursor:pointer;
+  font-size:13px;
+}
+.sel-item:hover{background:var(--hover-bg)}
+.sel-item input[type=checkbox]{accent-color:var(--primary);width:15px;height:15px;margin:0;flex-shrink:0;cursor:pointer}
+.sel-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+.sel-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sel-item.checked .sel-name{font-weight:600;color:var(--title)}
+.sel-item.dim .sel-name{color:var(--muted)}
+.sel-item .tag{flex-shrink:0}
+.sel-empty{grid-column:1/-1;padding:20px;text-align:center;color:var(--muted);font-size:13px}
+.sel-footer{
+  display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;
+  padding-top:8px;
+  border-top:1px solid var(--border);
+  font-size:12px;color:var(--muted);
+}
+
+/* ===== 图表 ===== */
+.chart-box{
+  position:relative;
+  height:460px;
+  border:1px solid var(--border);
+  border-radius:10px;
   overflow:hidden;
-  background:var(--panel-bg)
+  background:var(--panel-bg);
 }
 .chart{width:100%;height:100%}
-.mask{
-  position:fixed;
-  inset:0;
-  display:none;
-  align-items:center;
-  justify-content:center;
-  z-index:100;
-  background:rgba(0,0,0,.48)
-}
-.modal{
-  width:min(900px,94vw);
-  max-height:82vh;
-  overflow:auto;
-  padding:20px;
-  border-radius:10px;
-  background:var(--panel-bg);
-  box-shadow:0 15px 50px rgba(0,0,0,.25)
-}
-.modal h2{
-  margin:0 0 8px;
-  color:var(--title);
-  font-size:20px
-}
-.modal p{color:var(--muted);font-size:13px}
-table{
-  width:100%;
-  border-collapse:collapse;
-  margin-top:14px
-}
-th,td{
-  padding:9px 6px;
-  border-bottom:1px solid var(--border);
-  text-align:left;
-  font-size:14px
-}
-th{
-  background:rgba(100,116,139,.1);
-  color:var(--title)
-}
-td input[type=text],
-td input[type=number]{
-  width:100%;
-  min-width:65px;
-  padding:6px;
+
+/* ===== 统计分析 ===== */
+.stats-panel{
+  margin-top:12px;
   border:1px solid var(--border);
-  border-radius:4px;
+  border-radius:10px;
+  background:var(--sub-bg);
+  overflow:hidden;
+}
+.stats-head{
+  display:flex;align-items:center;gap:9px;flex-wrap:wrap;
+  padding:8px 12px;
+  font-size:12.5px;
+}
+.stats-toggle{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:0;border:0;background:transparent;
+  color:var(--title);
+  font-size:13px;font-weight:600;
+  cursor:pointer;
+}
+.stats-toggle .arrow{display:inline-block;font-size:10px;color:var(--muted);transition:transform .15s}
+.stats-panel.collapsed .stats-toggle .arrow{transform:rotate(-90deg)}
+.stats-panel.collapsed .stats-body{display:none}
+.stats-scope{
+  padding:2px 9px;
+  border:1px solid var(--border);
+  border-radius:99px;
+  background:var(--panel-bg);
+  color:var(--muted);
+  font-size:11.5px;
+  white-space:nowrap;
+}
+.stats-spacer{flex:1;min-width:4px}
+.inline-check{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--muted);cursor:pointer;user-select:none;white-space:nowrap}
+.inline-check input{accent-color:var(--primary);margin:0;width:14px;height:14px}
+.stats-actions{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+.stats-table-wrap{overflow:auto;border-top:1px solid var(--border);background:var(--panel-bg);max-height:330px}
+.stats-table{width:100%;border-collapse:collapse;font-size:12.5px}
+.stats-table th{
+  position:sticky;top:0;z-index:1;
+  padding:8px 10px;
+  background:var(--table-head);
+  color:var(--muted);
+  font-weight:600;
+  text-align:right;
+  white-space:nowrap;
+  border-bottom:1px solid var(--border);
+}
+.stats-table th:first-child,.stats-table td:first-child{text-align:left}
+.stats-table td{
+  padding:8px 10px;
+  border-bottom:1px solid var(--border);
+  text-align:right;
+  white-space:nowrap;
+  font-variant-numeric:tabular-nums;
   color:var(--text);
-  background:var(--input-bg)
 }
-td input[type=color]{
-  width:42px;
-  height:30px;
-  padding:1px;
-  border:1px solid var(--border)
+.stats-table tr:last-child td{border-bottom:0}
+.stats-table tbody tr:hover td{background:var(--hover-bg)}
+.stats-table td small{display:block;margin-top:1px;font-size:10.5px;color:var(--muted);font-weight:400}
+.stats-table td.empty-cell{padding:18px;text-align:center;color:var(--muted)}
+.curve-cell{display:flex;align-items:center;gap:7px;max-width:300px}
+.curve-swatch{width:14px;height:4px;border-radius:2px;flex-shrink:0}
+.curve-cell .name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+.delta-up{color:#dc2626}
+.delta-down{color:#0f9d76}
+html.dark .delta-up{color:#f87171}
+html.dark .delta-down{color:#34d399}
+
+/* ===== 弹窗 ===== */
+.mask{
+  position:fixed;inset:0;z-index:120;
+  display:none;align-items:center;justify-content:center;
+  padding:20px;
+  background:rgba(10,18,34,.55);
+  backdrop-filter:blur(3px);
+  -webkit-backdrop-filter:blur(3px);
 }
-td input[type=checkbox]{
-  width:18px;
-  height:18px;
-  accent-color:var(--primary);
-  cursor:pointer
+.mask.show{display:flex}
+.modal{
+  width:min(960px,96vw);
+  max-height:88vh;
+  display:flex;flex-direction:column;
+  border:1px solid var(--border);
+  border-radius:14px;
+  background:var(--panel-bg);
+  box-shadow:0 24px 60px rgba(0,0,0,.35);
+  overflow:hidden;
 }
-.modal-actions{
-  display:flex;
-  justify-content:flex-end;
-  gap:10px;
-  margin-top:18px
+.modal.small{width:min(680px,96vw)}
+.modal.large{width:min(1200px,96vw)}
+.modal-header{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:15px 20px;
+  border-bottom:1px solid var(--border);
 }
-@media(max-width:700px){
-  body{padding:8px}
-  .container{padding:14px}
-  h1{font-size:21px}
+.modal-header h2{margin:0;font-size:17px;color:var(--title)}
+.modal-close{
+  width:30px;height:30px;
+  display:inline-flex;align-items:center;justify-content:center;
+  border:0;border-radius:8px;
+  background:transparent;color:var(--muted);
+  font-size:20px;line-height:1;cursor:pointer;
+}
+.modal-close:hover{background:var(--hover-bg);color:var(--text)}
+.modal-body{padding:15px 20px;overflow:auto}
+.modal-note{margin:0 0 12px;font-size:12.5px;color:var(--muted);line-height:1.65}
+.modal-footer{
+  display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;
+  padding:12px 20px;
+  border-top:1px solid var(--border);
+  background:var(--sub-bg);
+}
+
+/* 设置表 */
+.settings-table{width:100%;border-collapse:collapse}
+.settings-table th{
+  padding:8px 6px;text-align:left;font-size:12px;font-weight:600;color:var(--muted);
+  border-bottom:1px solid var(--border);white-space:nowrap;
+}
+.settings-table td{padding:7px 6px;border-bottom:1px solid var(--border);vertical-align:middle;font-size:13px}
+.settings-table td.sys{color:var(--muted);white-space:nowrap}
+.settings-table td.key{font-weight:500;color:var(--title);max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.settings-table input[type=text],.settings-table input[type=number],.settings-table select{
+  width:100%;min-width:58px;padding:6px 7px;
+  border:1px solid var(--border);border-radius:6px;
+  background:var(--input-bg);color:var(--text);font-size:13px;outline:none;
+}
+.settings-table input[type=text]:focus,.settings-table input[type=number]:focus,.settings-table select:focus{border-color:var(--primary)}
+.settings-table input[type=color]{width:40px;height:28px;padding:1px;border:1px solid var(--border);border-radius:6px;background:var(--input-bg);cursor:pointer}
+.settings-table input[type=checkbox]{width:17px;height:17px;accent-color:var(--primary);cursor:pointer}
+
+/* 质量报告 */
+.quality-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.quality-toolbar input[type=search],.quality-toolbar select{
+  padding:7px 10px;border:1px solid var(--border);border-radius:8px;
+  background:var(--input-bg);color:var(--text);font-size:13px;outline:none;
+}
+.quality-toolbar input[type=search]{flex:1;min-width:180px}
+.quality-toolbar input[type=search]:focus,.quality-toolbar select:focus{border-color:var(--primary)}
+.quality-summary{margin-bottom:10px;font-size:12.5px;line-height:1.7;color:var(--muted)}
+.quality-summary b{color:var(--title)}
+.quality-table-wrap{border:1px solid var(--border);border-radius:10px;overflow:auto;max-height:52vh}
+.quality-table{width:100%;border-collapse:collapse;font-size:12.5px}
+.quality-table th{
+  position:sticky;top:0;z-index:1;
+  padding:8px 9px;text-align:left;font-weight:600;color:var(--muted);white-space:nowrap;
+  background:var(--table-head);border-bottom:1px solid var(--border);
+}
+.quality-table td{padding:7px 9px;border-bottom:1px solid var(--border);white-space:nowrap;font-variant-numeric:tabular-nums}
+.quality-table tr:last-child td{border-bottom:0}
+.quality-table td.num{text-align:right}
+.quality-table td.name{font-weight:500;color:var(--title);max-width:260px;overflow:hidden;text-overflow:ellipsis}
+.quality-table td.note{color:var(--muted);max-width:260px;overflow:hidden;text-overflow:ellipsis}
+
+/* 计算曲线 */
+.derived-list{margin-bottom:12px}
+.derived-item{
+  display:flex;align-items:center;gap:9px;flex-wrap:wrap;
+  padding:8px 10px;margin-bottom:6px;
+  border:1px solid var(--border);border-radius:8px;background:var(--sub-bg);
+  font-size:12.5px;
+}
+.derived-item .d-name{font-weight:600;color:var(--title)}
+.derived-item .d-formula{font-family:Consolas,"Courier New",monospace;color:var(--primary);word-break:break-all}
+.derived-item .d-meta{color:var(--muted);font-size:11.5px}
+.derived-item .spacer{flex:1}
+.derived-item.err{border-color:rgba(220,38,38,.45)}
+.form-grid{display:grid;grid-template-columns:1fr 150px;gap:10px 12px}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.field.full{grid-column:1/-1}
+.field label{font-size:12px;color:var(--muted)}
+.field input,.field select{
+  width:100%;padding:8px 10px;
+  border:1px solid var(--border);border-radius:8px;
+  background:var(--input-bg);color:var(--text);font-size:13px;outline:none;
+}
+.field input:focus,.field select:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-soft)}
+.derived-preview{grid-column:1/-1;min-height:19px;font-size:12.5px;line-height:1.5;color:var(--muted)}
+.derived-preview.ok{color:var(--success)}
+.derived-preview.err{color:var(--danger)}
+
+/* Toast */
+.toast-wrap{position:fixed;right:20px;bottom:20px;z-index:300;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{
+  max-width:380px;padding:10px 14px;border-radius:9px;
+  background:#1e293b;color:#fff;font-size:13px;line-height:1.5;
+  box-shadow:0 8px 24px rgba(0,0,0,.28);
+  animation:toastIn .2s ease;
+}
+.toast.success{background:#0f9d76}
+.toast.error{background:#dc2626}
+@keyframes toastIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* ===== 响应式 ===== */
+@media(max-width:1180px){
+  .overview-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:820px){
+  .header-inner{padding:10px 14px}
+  .main{padding:12px 14px 36px}
+  .sel-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .curve-dropdown{width:calc(100vw - 28px);right:auto;left:0}
   .chart-box{height:400px}
-  .curve-dropdown{
-    right:auto;
-    left:0;
-    width:calc(100vw - 32px);
-    grid-template-columns:repeat(2,minmax(0,1fr))
-  }
-  .system-actions{width:100%}
-  .system-actions>button{flex:1}
-  th,td{padding:6px 3px;font-size:12px}
-  td input[type=number]{min-width:48px}
+}
+@media(max-width:640px){
+  .overview-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .brand h1{font-size:16px}
+  .header-actions{width:100%}
+  .header-actions .btn{flex:1;padding:7px 8px;font-size:12px}
+  .system-panel{padding:12px 10px}
+  .chart-box{height:360px}
+  .sel-list{grid-template-columns:1fr}
+  .form-grid{grid-template-columns:1fr}
+  .system-actions .btn{padding:6px 8px;font-size:12px}
+  .stat-value{font-size:18px}
+  .stat-value.time{font-size:13px}
 }
 </style>
 </head>
 
 <body>
-<div class="container">
-  <div class="topbar">
-    <button id="themeBtn" class="theme-button">🌙 黑夜模式</button>
+<header class="app-header">
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-icon">📈</div>
+      <div>
+        <h1>数据曲线分析工具 <span class="version-pill">v2.0</span></h1>
+        <p class="subtitle">本地解析 CSV / Excel · 数据不上传 · 支持数据体检、区间统计、计算曲线</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button id="themeBtn" class="btn ghost sm" type="button">🌙 黑夜模式</button>
+      <button id="derivedBtn" class="btn ghost sm" type="button">ƒx 计算曲线</button>
+      <button id="exportBtn" class="btn ghost sm" type="button">💾 保存配置为 HTML</button>
+      <button id="copyBtn" class="btn ghost sm" type="button">📋 复制 HTML 代码</button>
+    </div>
   </div>
+</header>
 
-  <h1>数据曲线工具</h1>
-
-  <p class="desc">
-    支持选择或拖拽 CSV / Excel（.xlsx / .xls）文件，本地解析，数据不上传。
-  </p>
-
-  <div class="toolbar">
-    <button id="exportBtn">💾 保存配置为 HTML</button>
-    <button id="copyBtn" class="secondary">📋 复制完整 HTML 代码</button>
-  </div>
-
-  <label class="file-drop" id="fileDrop">
-    <strong>📂 点击选择文件，或将文件拖到这里</strong>
-    <span>支持 CSV、XLSX、XLS 格式文件，自动识别 UTF-8 / GBK / GB18030</span>
+<main class="main">
+  <label class="drop-zone" id="fileDrop">
+    <strong id="dropTitle">📂 点击选择文件，或将文件拖到这里</strong>
+    <span id="dropSub">支持 CSV、XLSX、XLS 格式 · 自动识别 UTF-8 / GBK / GB18030 · 本地解析，数据不上传</span>
     <input id="fileInput" type="file" accept=".csv,.xlsx,.xls">
   </label>
 
-  <div id="systems"></div>
+  <section id="overview" class="overview hidden"></section>
 
-  <div class="system-add-bar">
-    <button id="removeSystemBtn" type="button" class="secondary">－ 减少系统</button>
-    <button id="addSystemBtn" type="button">＋ 新增系统</button>
-    <span id="systemHint" class="system-count-hint"></span>
+  <div class="systems-toolbar">
+    <div class="left">
+      <span class="toolbar-title">曲线系统</span>
+      <span id="systemHint" class="hint"></span>
+    </div>
+    <div class="right">
+      <label class="switch" title="打开后，缩放任意一个系统的横轴，其他系统同步缩放"><input type="checkbox" id="linkZoomChk"> 🔗 联动缩放</label>
+      <label class="switch" title="自动忽略 3276.7、-3276.8、327.67、65535 等常见无效值（如传感器未接入）"><input type="checkbox" id="filterInvalidChk" checked> 🧹 过滤无效值</label>
+      <button id="removeSystemBtn" class="btn ghost sm" type="button">－ 减少系统</button>
+      <button id="addSystemBtn" class="btn sm" type="button">＋ 新增系统</button>
+    </div>
   </div>
-</div>
 
-<div id="mask" class="mask">
+  <div id="systems"></div>
+</main>
+
+<!-- ===== 曲线设置弹窗 ===== -->
+<div id="settingsMask" class="mask">
   <div class="modal">
-    <h2>⚙ 曲线设置</h2>
-    <p>显示值 = 原始值 ÷ 比例。鼠标悬浮提示与坐标轴保留原始小数位，不四舍五入；勾选“第二纵轴”可将曲线移到右侧第二纵坐标。</p>
-
-    <table>
-      <thead>
-        <tr>
-          <th>系统</th>
-          <th>曲线名</th>
-          <th>颜色</th>
-          <th>线宽</th>
-          <th>比例</th>
-          <th>单位</th>
-          <th>第二纵轴</th>
-        </tr>
-      </thead>
-      <tbody id="settingRows"></tbody>
-    </table>
-
-    <div class="modal-actions">
-      <button id="cancelBtn" class="secondary">取消</button>
-      <button id="applyBtn">应用</button>
+    <div class="modal-header">
+      <h2>⚙ 曲线设置 <span id="settingsScope" class="hint"></span></h2>
+      <button class="modal-close" type="button" data-close="settingsMask">×</button>
+    </div>
+    <div class="modal-body">
+      <p class="modal-note">显示值 = 原始值 ÷ 比例（比例 1 表示不换算；例如压力 0.01 MPa 想显示为 kPa，比例填 0.001）。鼠标悬浮提示与坐标轴保留原始小数位，不四舍五入；勾选“第二纵轴”可将曲线移到右侧第二纵坐标。</p>
+      <div style="overflow:auto">
+        <table class="settings-table">
+          <thead>
+            <tr>
+              <th>系统</th>
+              <th>曲线名</th>
+              <th>颜色</th>
+              <th>线宽</th>
+              <th>线型</th>
+              <th>比例</th>
+              <th>单位</th>
+              <th>第二纵轴</th>
+            </tr>
+          </thead>
+          <tbody id="settingRows"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button id="autoAxisBtn" class="btn ghost sm" type="button" title="以第一条曲线的单位为左轴，其余单位自动分到右轴">按单位分配纵轴</button>
+      <span style="flex:1"></span>
+      <button id="cancelBtn" class="btn ghost sm" type="button">取消</button>
+      <button id="applyBtn" class="btn sm" type="button">应用</button>
     </div>
   </div>
 </div>
 
+<!-- ===== 数据质量报告弹窗 ===== -->
+<div id="qualityMask" class="mask">
+  <div class="modal large">
+    <div class="modal-header">
+      <h2>🩺 数据质量报告</h2>
+      <button class="modal-close" type="button" data-close="qualityMask">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="quality-toolbar">
+        <input id="qualitySearch" type="search" placeholder="搜索字段名…">
+        <select id="qualityFilter">
+          <option value="all">全部字段</option>
+          <option value="issues">异常（全无效 / 部分无效 / 空列 / 文本）</option>
+          <option value="invalid">全无效（仅无效值）</option>
+          <option value="partial">部分无效</option>
+          <option value="const">常量字段</option>
+          <option value="text">文本字段</option>
+          <option value="normal">正常数值字段</option>
+        </select>
+        <button id="exportQualityBtn" class="btn ghost sm" type="button">导出质量报告 CSV</button>
+      </div>
+      <div id="qualitySummary" class="quality-summary"></div>
+      <div class="quality-table-wrap">
+        <table class="quality-table">
+          <thead>
+            <tr>
+              <th>字段名</th>
+              <th>类型</th>
+              <th>有效点</th>
+              <th>无效 / 空</th>
+              <th>去重值</th>
+              <th>最小值</th>
+              <th>最大值</th>
+              <th>平均值</th>
+              <th>状态</th>
+              <th>示例 / 备注</th>
+            </tr>
+          </thead>
+          <tbody id="qualityBody"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <span id="qualityCount" class="hint" style="margin-right:auto;align-self:center"></span>
+      <button class="btn ghost sm" type="button" data-close="qualityMask">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 计算曲线弹窗 ===== -->
+<div id="derivedMask" class="mask">
+  <div class="modal small">
+    <div class="modal-header">
+      <h2>ƒx 计算曲线</h2>
+      <button class="modal-close" type="button" data-close="derivedMask">×</button>
+    </div>
+    <div class="modal-body">
+      <p class="modal-note">
+        用 <b>[字段名]</b> 引用数据列，支持 <b>+ - * / ( )</b> 以及函数 <b>abs / sqrt / min / max / round</b>。
+        例如：<b>[平均回风温度] - [平均送风温度]</b>、<b>[1-排气压力Pc] * 1000</b>。计算曲线会自动跟随“过滤无效值”设置。
+      </p>
+      <div id="derivedList" class="derived-list"></div>
+      <div class="form-grid">
+        <div class="field">
+          <label for="dvName">曲线名称</label>
+          <input id="dvName" type="text" placeholder="如：送回风温差" maxlength="40" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="dvUnit">单位（可选）</label>
+          <input id="dvUnit" type="text" placeholder="如：℃" maxlength="12" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="dvExpr">公式</label>
+          <input id="dvExpr" type="text" placeholder="[平均回风温度] - [平均送风温度]" autocomplete="off" spellcheck="false">
+        </div>
+        <div class="field">
+          <label for="dvPicker">插入字段</label>
+          <select id="dvPicker"><option value="">选择字段…</option></select>
+        </div>
+        <div id="dvPreview" class="derived-preview">输入公式后显示校验结果与预览</div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn ghost sm" type="button" data-close="derivedMask">关闭</button>
+      <button id="dvAddBtn" class="btn sm" type="button">添加曲线</button>
+    </div>
+  </div>
+</div>
+
+<div id="toastWrap" class="toast-wrap"></div>
+
 <script>
 window.__MONITOR_TEMPLATE_STATE__=window.__MONITOR_TEMPLATE_STATE__||null;
 
+/* =========================================================
+ * 常量与全局状态
+ * ======================================================= */
 const COLORS=[
-  '#5470c6','#91cc75','#fac858','#ee6666','#73c0de',
-  '#3ba272','#fc8452','#9a60b4','#ea7ccc'
+  '#2563eb','#10b981','#f59e0b','#ef4444','#0ea5e9','#8b5cf6',
+  '#f97316','#14b8a6','#ec4899','#84cc16','#6366f1','#eab308'
 ];
-
+const SENTINEL_SET=[3276.7,-3276.8,327.67,-327.68,65535,6553.5,32767,-32767];
 const MAX_SYSTEMS=10;
 const MIN_SYSTEMS=1;
+const LINE_TYPES={solid:'实线',dashed:'虚线',dotted:'点线'};
 
-let rows=[],headers=[],xKey='时间',configs={},tempConfigs={};
-let currentTheme='light';
+const CATEGORIES=[
+  {id:'all',label:'全部',test:null},
+  {id:'temp',label:'温度',test:n=>/温度|过热|温差|温$|Twi|Two|Tb$|Tdis|Tsus|Tdsh|Tssh/.test(n)},
+  {id:'pressure',label:'压力',test:n=>/压力|压差|Pc|Pe$|Pwi|Pwo/.test(n)},
+  {id:'speed',label:'转速',test:n=>/转速|频率|限频|升频|降频|rpm/i.test(n)},
+  {id:'valve',label:'阀 / 开度',test:n=>/开度|阀/.test(n)},
+  {id:'sh',label:'过热度',test:n=>/过热度/.test(n)},
+  {id:'elec',label:'电气',test:n=>/电流|电压|功率|能耗|电表/.test(n)},
+  {id:'pid',label:'PID 参数',test:n=>/Kp|Ti|Td|_out|_Cur|_Tar|_ST|_T$|_e_|PID|死区|周期|比例/.test(n)},
+  {id:'state',label:'状态 / 标志',test:n=>/状态|模式|故障|告警|使能|开关机|标志|开关|急停|回油|平台|限幅|限速|停留|禁止|切换/.test(n)}
+];
+
+let dataRows=[];              // 数据行（键为唯一列名）
+let allColumns=[];            // 全部列名（含时间列、文本列）
+let baseNumericHeaders=[];    // 原始数值列（不含时间、文本）
+let headers=[];               // 可选曲线 = 数值列 + 计算曲线
+let columnMeta={};            // 列元信息
+let datasetNotes={renamed:[],dropped:[],rawColumnCount:0,rawRowCount:0};
+let sentinelTotals={};        // 各无效值出现次数
+let xKey='';
+let parsedTimes=[];
+let timeInfo={hasTime:false,multiDate:false,start:'',end:'',durationText:'—',intervalText:'—',intervalNote:''};
+let derivedDefs=[];           // [{name,expr,unit,_error,_validCount}]
+let derivedCache={};          // name -> Array<number|null>
+let valueCache=new Map();     // key -> Array<number|null>（已应用过滤选项）
+
+let configs={},tempConfigs={};
+let selectedKeys={};
+const selectorState={};       // no -> {q,cat,hideInvalid}
 let systemCount=2;
-let selectedKeys={1:[],2:[]};
+let currentTheme='light';
+let options={filterInvalid:true,linkZoom:false};
+let linkedZoom=null;
+let zoomState={};             // no -> {start,end}
+let currentFileName='';
+let statsTimers={};
+let applyingLink=false;
+
 const charts={};
-
 const $=id=>document.getElementById(id);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
-function notify(msg){alert(msg)}
-function clone(v){return JSON.parse(JSON.stringify(v||{}))}
-
+/* =========================================================
+ * 基础工具
+ * ======================================================= */
+function clone(v){return JSON.parse(JSON.stringify(v===undefined?null:v))}
+function escapeHtml(v){
+  return String(v===null||v===undefined?'':v)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function notify(msg,type='info'){
+  const wrap=$('toastWrap');
+  if(!wrap)return;
+  const el=document.createElement('div');
+  el.className='toast'+(type==='error'?' error':type==='success'?' success':'');
+  el.textContent=msg;
+  wrap.appendChild(el);
+  setTimeout(()=>{el.style.opacity='0';el.style.transition='opacity .25s';setTimeout(()=>el.remove(),260)},2600);
+}
 function toNumber(v){
   if(v===null||v===undefined||v==='')return null;
-  if(typeof v==='string')v=v.replace(/,/g,'').trim();
-  const n=Number(v);
+  if(typeof v==='number')return Number.isFinite(v)?v:null;
+  if(typeof v==='boolean')return null;
+  const s=String(v).replace(/,/g,'').trim();
+  if(s===''||s==='-'||s==='--'||s.toUpperCase()==='NULL'||s.toUpperCase()==='NAN')return null;
+  const n=Number(s);
   return Number.isFinite(n)?n:null;
 }
+/* 仅清理浮点运算噪声（如 0.30000000000000004），不改变原始小数位 */
+function trimFloatNumber(n){
+  if(!Number.isFinite(n))return '';
+  return String(Number(n.toPrecision(15)));
+}
+function roundNum(n,digits){
+  if(!Number.isFinite(n))return '—';
+  const f=Math.pow(10,digits===undefined?3:digits);
+  return trimFloatNumber(Math.round(n*f)/f);
+}
+function fmtInt(n){return Number(n).toLocaleString('en-US')}
+function pad2(n){return String(n).padStart(2,'0')}
 
+/* =========================================================
+ * 时间解析
+ * ======================================================= */
 function parseTimeValue(value){
-  if(value===null||value===undefined||value===''){
-    return {time:'',date:'',full:''};
-  }
+  const empty={time:'',date:'',full:'',ms:null};
+  if(value===null||value===undefined||value==='')return empty;
 
   if(value instanceof Date&&!isNaN(value)){
     const y=value.getFullYear();
-    const m=String(value.getMonth()+1).padStart(2,'0');
-    const d=String(value.getDate()).padStart(2,'0');
-    const h=String(value.getHours()).padStart(2,'0');
-    const i=String(value.getMinutes()).padStart(2,'0');
-    const s=String(value.getSeconds()).padStart(2,'0');
-    return {
-      time:`${h}:${i}:${s}`,
-      date:`${y}-${m}-${d}`,
-      full:`${y}-${m}-${d} ${h}:${i}:${s}`
-    };
+    const mo=pad2(value.getMonth()+1),d=pad2(value.getDate());
+    const h=pad2(value.getHours()),i=pad2(value.getMinutes()),s=pad2(value.getSeconds());
+    return {time:`${h}:${i}:${s}`,date:`${y}-${mo}-${d}`,full:`${y}-${mo}-${d} ${h}:${i}:${s}`,ms:value.getTime()};
   }
 
   if(typeof value==='number'&&value>20000&&value<80000){
@@ -450,121 +893,619 @@ function parseTimeValue(value){
   }
 
   const text=String(value).trim();
+  const year=new Date().getFullYear();
   let m=text.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?\s+(\d{6})$/);
 
   if(m){
-    const h=String(m[1]).padStart(2,'0');
-    const i=m[2],s=m[3]||'00',code=m[4];
+    const h=pad2(m[1]),i=m[2],s=m[3]||'00',code=m[4];
     const y=2000+Number(code.slice(0,2));
     const mo=code.slice(2,4),d=code.slice(4,6);
     return {
       time:`${h}:${i}:${s}`,
       date:`${y}-${mo}-${d}`,
-      full:`${y}-${mo}-${d} ${h}:${i}:${s}`
+      full:`${y}-${mo}-${d} ${h}:${i}:${s}`,
+      ms:new Date(y,Number(mo)-1,Number(d),Number(h),Number(i),Number(s)).getTime()
     };
   }
 
   m=text.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?\s+(\d{1,2})月(\d{1,2})日?$/);
 
   if(m){
-    const h=String(m[1]).padStart(2,'0');
-    const i=m[2],s=m[3]||'00';
-    const mo=String(m[4]).padStart(2,'0');
-    const d=String(m[5]).padStart(2,'0');
+    const h=pad2(m[1]),i=m[2],s=m[3]||'00';
+    const mo=pad2(m[4]),d=pad2(m[5]);
     return {
       time:`${h}:${i}:${s}`,
-      date:`${mo}月${d}`,
-      full:`${mo}月${d} ${h}:${i}:${s}`
+      date:`${Number(mo)}月${Number(d)}日`,
+      full:`${Number(mo)}月${Number(d)}日 ${h}:${i}:${s}`,
+      ms:new Date(year,Number(mo)-1,Number(d),Number(h),Number(i),Number(s)).getTime()
     };
   }
 
-  m=text.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2}).*?(\d{1,2}):(\d{2})(?::(\d{2}))?$/);
+  m=text.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})(?:[ T](.*))?$/);
 
   if(m){
-    const y=m[1],mo=String(m[2]).padStart(2,'0');
-    const d=String(m[3]).padStart(2,'0');
-    const h=String(m[4]).padStart(2,'0');
-    const i=m[5],s=m[6]||'00';
+    const y=Number(m[1]),mo=pad2(m[2]),d=pad2(m[3]);
+    const rest=(m[4]||'').trim();
+    let h='00',i='00',s='00';
+    const tm=rest.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?/);
+    if(tm){h=pad2(tm[1]);i=tm[2];s=tm[3]||'00';}
+    const hasClock=!!tm;
     return {
-      time:`${h}:${i}:${s}`,
+      time:hasClock?`${h}:${i}:${s}`:'',
       date:`${y}-${mo}-${d}`,
-      full:`${y}-${mo}-${d} ${h}:${i}:${s}`
+      full:hasClock?`${y}-${mo}-${d} ${h}:${i}:${s}`:`${y}-${mo}-${d}`,
+      ms:new Date(y,Number(mo)-1,Number(d),Number(h),Number(i),Number(s)).getTime()
     };
   }
 
   m=text.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?$/);
 
   if(m){
-    const h=String(m[1]).padStart(2,'0');
-    const i=m[2],s=m[3]||'00';
-    return {time:`${h}:${i}:${s}`,date:'',full:`${h}:${i}:${s}`};
+    const h=pad2(m[1]),i=m[2],s=m[3]||'00';
+    return {
+      time:`${h}:${i}:${s}`,date:'',full:`${h}:${i}:${s}`,
+      ms:((Number(h)*60+Number(i))*60+Number(s))*1000
+    };
   }
 
   const date=new Date(text);
   if(!isNaN(date))return parseTimeValue(date);
-
-  return {time:text,date:'',full:text};
+  return {time:text,date:'',full:text,ms:null};
 }
 
+function detectTimeKey(columns,rows){
+  const sample=rows.slice(0,30);
+  const isTimeish=name=>{
+    let ok=0,checked=0;
+    for(const r of sample){
+      const v=r[name];
+      if(v===null||v===undefined||String(v).trim()==='')continue;
+      checked++;
+      const t=parseTimeValue(v);
+      if(t.ms!==null||t.time)ok++;
+    }
+    return checked>0&&ok/checked>=0.8;
+  };
+  const named=columns.find(n=>/^(时间|日期|time|date|timestamp)$/i.test(n))||columns.find(n=>/时间|日期|time|date/i.test(n));
+  if(named&&isTimeish(named))return named;
+  if(columns.length&&isTimeish(columns[0]))return columns[0];
+  const any=columns.find(isTimeish);
+  return any||'';
+}
+
+function buildTimeInfo(){
+  parsedTimes=dataRows.map(r=>xKey?parseTimeValue(r[xKey]):{time:'',date:'',full:'',ms:null});
+  const times=parsedTimes.filter(t=>t.ms!==null).map(t=>t.ms);
+  const dates=[...new Set(parsedTimes.map(t=>t.date).filter(Boolean))];
+  if(times.length>=2){
+    const valid=parsedTimes.map(t=>t.ms).filter(v=>v!==null);
+    const sorted=valid;
+    const span=sorted[sorted.length-1]-sorted[0];
+    const diffs=[];
+    for(let i=1;i<times.length;i++){
+      const d=times[i]-times[i-1];
+      if(d>0)diffs.push(d);
+    }
+    diffs.sort((a,b)=>a-b);
+    const median=diffs.length?diffs[Math.floor(diffs.length/2)]:0;
+    const minD=diffs.length?diffs[0]:0;
+    const maxD=diffs.length?diffs[diffs.length-1]:0;
+    const gaps=diffs.filter(d=>d>median*1.5).length;
+    timeInfo={
+      hasTime:true,
+      multiDate:dates.length>1,
+      start:parsedTimes.find(t=>t.ms!==null)?.time||'',
+      end:[...parsedTimes].reverse().find(t=>t.ms!==null)?.time||'',
+      startFull:parsedTimes.find(t=>t.ms!==null)?.full||'',
+      endFull:[...parsedTimes].reverse().find(t=>t.ms!==null)?.full||'',
+      dates,
+      durationText:formatDuration(span),
+      intervalText:formatInterval(median),
+      intervalNote:`最短 ${formatInterval(minD)} / 最长 ${formatInterval(maxD)}${gaps?` · ${gaps} 处间隔偏大`:''}`
+    };
+  }else{
+    timeInfo={hasTime:false,multiDate:false,start:'',end:'',startFull:'',endFull:'',dates,durationText:'—',intervalText:'—',intervalNote:'时间信息不足'};
+  }
+}
+function formatDuration(ms){
+  if(!Number.isFinite(ms)||ms<=0)return '—';
+  let rest=Math.round(ms/1000);
+  const d=Math.floor(rest/86400);rest-=d*86400;
+  const h=Math.floor(rest/3600);rest-=h*3600;
+  const m=Math.floor(rest/60);const s=rest-m*60;
+  const parts=[];
+  if(d)parts.push(`${d} 天`);
+  if(h||d)parts.push(`${h} 小时`);
+  if(m||h||d)parts.push(`${m} 分`);
+  parts.push(`${s} 秒`);
+  return parts.join(' ');
+}
+function formatInterval(ms){
+  if(!Number.isFinite(ms)||ms<=0)return '—';
+  if(ms<1000)return `${ms} 毫秒`;
+  const s=ms/1000;
+  if(s<60)return Number.isInteger(s)?`${s} 秒`:`${Number(s.toFixed(1))} 秒`;
+  return `${Number((s/60).toFixed(1))} 分钟`;
+}
+function timeFullAt(idx){
+  if(xKey){
+    const t=parsedTimes[idx];
+    if(t)return t.full||t.time||`第 ${idx+1} 点`;
+  }
+  return `第 ${idx+1} 点`;
+}
+function timeLabelAt(idx){
+  if(xKey){
+    const t=parsedTimes[idx];
+    if(t)return t.time||t.full||`#${idx+1}`;
+  }
+  return `#${idx+1}`;
+}
 function xLabels(){
-  return rows.map((r,index)=>{
-    const t=parseTimeValue(r[xKey]);
-    return index===0?(t.date||t.time||''):(t.time||t.full||'');
+  if(!xKey)return dataRows.map((_,i)=>`#${i+1}`);
+  const multi=timeInfo.multiDate;
+  return parsedTimes.map((t,i)=>{
+    if(!t.time)return t.full||t.date||`#${i+1}`;
+    if(multi){
+      const prev=i>0?parsedTimes[i-1].date:'';
+      return (i===0||t.date!==prev)?`${t.date} ${t.time.slice(0,5)}`:t.time;
+    }
+    return t.time;
   });
 }
 
-function fullX(){
-  return rows.map(r=>{
-    const t=parseTimeValue(r[xKey]);
-    return t.full||t.time||'';
+/* =========================================================
+ * 数据集构建
+ * ======================================================= */
+function cleanHeaderText(v){
+  return String(v===null||v===undefined?'':v).replace(/^\uFEFF/,'').trim();
+}
+
+function matrixToDataset(matrix,fileName){
+  if(!Array.isArray(matrix)||!matrix.length)throw new Error('文件内容为空');
+  const nonEmptyRows=matrix.filter(r=>Array.isArray(r)&&r.some(c=>String(c===null||c===undefined?'':c).trim()!==''));
+  if(nonEmptyRows.length<2)throw new Error('文件中没有可用数据行');
+  const rawHeader=nonEmptyRows[0]||[];
+  const dataMatrix=nonEmptyRows.slice(1);
+  const width=Math.max(rawHeader.length,1);
+  const names=[];
+  const seen={};
+  const notes={renamed:[],dropped:[],rawColumnCount:rawHeader.length,rawRowCount:dataMatrix.length};
+
+  for(let i=0;i<width;i++){
+    let name=cleanHeaderText(rawHeader[i]);
+    const hasData=dataMatrix.some(r=>String(r[i]===null||r[i]===undefined?'':r[i]).trim()!=='');
+    if(!name){
+      if(!hasData){notes.dropped.push(`第 ${i+1} 列（空表头、无数据）`);names.push(null);continue;}
+      name=`列${i+1}`;
+    }
+    if(seen[name]){
+      seen[name]+=1;
+      const next=`${name} (${seen[name]})`;
+      notes.renamed.push({from:name,to:next});
+      name=next;
+    }else{
+      seen[name]=1;
+    }
+    names.push(name);
+  }
+
+  const rows=dataMatrix.map(r=>{
+    const o={};
+    names.forEach((name,i)=>{
+      if(!name)return;
+      let v=r[i];
+      if(typeof v==='string')v=v.trim();
+      o[name]=v===undefined||v===null?'':v;
+    });
+    return o;
+  });
+
+  const columns=names.filter(Boolean);
+  if(!columns.length)throw new Error('未识别到有效字段名');
+  dataRows=rows;
+  allColumns=columns;
+  datasetNotes=notes;
+  currentFileName=fileName||'数据';
+  xKey=detectTimeKey(columns,rows);
+  buildColumnMeta();
+  buildTimeInfo();
+  valueCache=new Map();
+  derivedCache={};
+  recomputeDerived();
+  baseNumericHeaders=buildBaseNumericHeaders();
+  headers=baseNumericHeaders.concat(derivedDefs.map(d=>d.name));
+}
+
+function buildBaseNumericHeaders(){
+  return allColumns.filter(name=>name!==xKey&&columnMeta[name]&&columnMeta[name].type==='numeric');
+}
+
+function buildColumnMeta(){
+  columnMeta={};
+  sentinelTotals={};
+  const total=dataRows.length;
+  allColumns.forEach(name=>{
+    if(name===xKey){
+      let nonEmpty=0;const distinct=new Set();
+      dataRows.forEach(r=>{const s=String(r[name]??'').trim();if(s!==''&&s!=='-'){nonEmpty++;distinct.add(s);}});
+      columnMeta[name]={name,type:'time',total,nonEmpty,validCount:nonEmpty,invalidCount:total-nonEmpty,distinct:distinct.size,
+        min:null,max:null,mean:null,status:'time',constantValue:null,isConst:false,samples:[]};
+      return;
+    }
+    let nonEmpty=0,numericCount=0,sentinelCount=0,missing=0;
+    let sum=0,minV=Infinity,maxV=-Infinity,minIdx=-1,maxIdx=-1;
+    const distinctRaw=new Set(),validSet=new Set(),textSamples=new Set();
+    const numVals=[];
+    dataRows.forEach((r,i)=>{
+      const raw=r[name];
+      const s=String(raw===null||raw===undefined?'':raw).trim();
+      if(s===''||s==='-'||s==='--') {missing++;return;}
+      nonEmpty++;
+      const n=toNumber(raw);
+      if(n===null){textSamples.add(s);return;}
+      numericCount++;
+      distinctRaw.add(s);
+      if(SENTINEL_SET.includes(n)){
+        sentinelCount++;
+        sentinelTotals[n]=(sentinelTotals[n]||0)+1;
+        return;
+      }
+      validSet.add(s);
+      numVals.push(n);
+      sum+=n;
+      if(n<minV){minV=n;minIdx=i;}
+      if(n>maxV){maxV=n;maxIdx=i;}
+    });
+    const isNumeric=nonEmpty>0&&numericCount/nonEmpty>=0.98;
+    let type;
+    if(nonEmpty===0)type='empty';
+    else if(isNumeric)type='numeric';
+    else type='text';
+
+    const validCount=isNumeric?validSet.size===0?0:numVals.length:nonEmpty;
+    const invalidCount=total-validCount;
+    const meta={
+      name,type,total,nonEmpty,
+      numericCount,sentinelCount,
+      validCount,
+      invalidCount,
+      distinct:isNumeric?distinctRaw.size:new Set(textSamples).size,
+      min:isNumeric&&numVals.length?minV:null,
+      max:isNumeric&&numVals.length?maxV:null,
+      mean:isNumeric&&numVals.length?sum/numVals.length:null,
+      minIdx:isNumeric&&numVals.length?minIdx:-1,
+      maxIdx:isNumeric&&numVals.length?maxIdx:-1,
+      constantValue:isNumeric&&validSet.size===1?[...validSet][0]:null,
+      isConst:isNumeric&&validSet.size===1,
+      samples:[...textSamples].slice(0,3),
+      status:'normal'
+    };
+    if(type==='text')meta.status='text';
+    else if(type==='empty')meta.status='empty';
+    else if(nonEmpty===0)meta.status='empty';
+    else if(validCount===0)meta.status='invalid';
+    else if(invalidCount>0)meta.status='partial';
+    else if(meta.isConst)meta.status='const';
+    else meta.status='normal';
+    columnMeta[name]=meta;
   });
 }
 
+function isDerivedKey(key){return Object.prototype.hasOwnProperty.call(derivedCache,key)}
+
+function getNumericArray(key){
+  if(isDerivedKey(key))return derivedCache[key]||[];
+  if(valueCache.has(key))return valueCache.get(key);
+  const arr=dataRows.map(r=>{
+    const v=toNumber(r[key]);
+    if(v===null)return null;
+    if(options.filterInvalid&&SENTINEL_SET.includes(v))return null;
+    return v;
+  });
+  valueCache.set(key,arr);
+  return arr;
+}
+
+function safeRatio(key){
+  const r=Number(configs[key]?.ratio);
+  return Number.isFinite(r)&&r!==0?r:1;
+}
+function displayName(key){
+  const unit=configs[key]?.unit||'';
+  return unit?`${key}（${unit}）`:key;
+}
+function formatDisplayAt(key,idx){
+  const arr=getNumericArray(key);
+  if(!arr||idx<0||idx>=arr.length)return null;
+  const raw=arr[idx];
+  if(raw===null||raw===undefined)return null;
+  const ratio=safeRatio(key);
+  if(isDerivedKey(key))return roundNum(raw/ratio,3);
+  if(ratio===1){
+    const s=String(dataRows[idx]?.[key]??'').trim();
+    return s===''?null:s;
+  }
+  return trimFloatNumber(Number((raw/ratio).toPrecision(12)));
+}
+
+/* =========================================================
+ * 计算曲线：表达式解析与求值
+ * ======================================================= */
+function normalizeExpr(expr){
+  return String(expr||'')
+    .replace(/（/g,'(').replace(/）/g,')').replace(/，/g,',')
+    .replace(/＋/g,'+').replace(/[－—]/g,'-').replace(/×/g,'*').replace(/÷/g,'/');
+}
+
+function compileExpression(expr,validRefs){
+  const s=normalizeExpr(expr);
+  const tokens=[];
+  let i=0;
+  while(i<s.length){
+    const ch=s[i];
+    if(/\s/.test(ch)){i++;continue;}
+    if(ch==='['){
+      const j=s.indexOf(']',i+1);
+      if(j<0)throw new Error('方括号未闭合，应为 [字段名]');
+      const name=s.slice(i+1,j).trim();
+      if(!name)throw new Error('方括号内字段名为空');
+      tokens.push({t:'ref',v:name});
+      i=j+1;continue;
+    }
+    if(/[0-9.]/.test(ch)){
+      const m=/^(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?/.exec(s.slice(i));
+      if(!m)throw new Error(`数字格式不正确：${s.slice(i,i+6)}`);
+      tokens.push({t:'num',v:Number(m[0])});
+      i+=m[0].length;continue;
+    }
+    if(/[a-zA-Z_]/.test(ch)){
+      const m=/^[a-zA-Z_]\w*/.exec(s.slice(i));
+      tokens.push({t:'id',v:m[0]});
+      i+=m[0].length;continue;
+    }
+    if('+-*/(),'.includes(ch)){
+      tokens.push({t:'op',v:ch});i++;continue;
+    }
+    throw new Error(`公式中有无法识别的字符「${ch}」`);
+  }
+  tokens.push({t:'eof'});
+  if(tokens.length===1)throw new Error('公式为空');
+  let pos=0;
+  const peek=()=>tokens[pos];
+  const isOp=(tk,v)=>tk.t==='op'&&tk.v===v;
+
+  function parseExpr(){
+    let node=parseTerm();
+    while(peek().t==='op'&&(peek().v==='+'||peek().v==='-')){
+      const op=tokens[pos++].v;
+      node={t:'bin',op,left:node,right:parseTerm()};
+    }
+    return node;
+  }
+  function parseTerm(){
+    let node=parseFactor();
+    while(peek().t==='op'&&(peek().v==='*'||peek().v==='/')){
+      const op=tokens[pos++].v;
+      node={t:'bin',op,left:node,right:parseFactor()};
+    }
+    return node;
+  }
+  function parseFactor(){
+    const tk=peek();
+    if(tk.t==='op'&&(tk.v==='+'||tk.v==='-')){
+      pos++;
+      return {t:'un',op:tk.v,arg:parseFactor()};
+    }
+    if(tk.t==='num'){pos++;return {t:'num',v:tk.v};}
+    if(tk.t==='ref'){
+      pos++;
+      if(!validRefs.has(tk.v))throw new Error(`字段不存在或不是数值列：[${tk.v}]`);
+      return {t:'ref',name:tk.v};
+    }
+    if(tk.t==='id'){
+      pos++;
+      if(!(peek().t==='op'&&peek().v==='('))throw new Error(`未知标识符「${tk.v}」：引用字段请写成 [字段名]`);
+      pos++;
+      const fn=tk.v.toLowerCase();
+      if(!['abs','sqrt','min','max','round'].includes(fn))throw new Error(`不支持的函数「${tk.v}」（支持 abs / sqrt / min / max / round）`);
+      const args=[];
+      if(isOp(peek(),')')){pos++;}
+      else{
+        while(true){
+          args.push(parseExpr());
+          if(isOp(peek(),',')){pos++;continue;}
+          if(isOp(peek(),')')){pos++;break;}
+          throw new Error(`函数 ${tk.v} 的括号不匹配`);
+        }
+      }
+      if(!args.length)throw new Error(`函数 ${tk.v} 缺少参数`);
+      return {t:'call',name:fn,args};
+    }
+    if(isOp(tk,'(')){
+      pos++;
+      const node=parseExpr();
+      if(!isOp(peek(),')'))throw new Error('括号不匹配');
+      pos++;
+      return node;
+    }
+    if(tk.t==='eof')throw new Error('公式不完整');
+    throw new Error(`公式中意外的符号「${tk.v}」`);
+  }
+  const node=parseExpr();
+  if(peek().t!=='eof')throw new Error('公式存在多余内容或缺少运算符');
+  return {node};
+}
+
+function evalNode(node,rowIdx){
+  switch(node.t){
+    case 'num':return node.v;
+    case 'ref':{
+      const arr=isDerivedKey(node.name)?derivedCache[node.name]:getNumericArray(node.name);
+      if(!arr)return NaN;
+      const v=arr[rowIdx];
+      return v===null||v===undefined?NaN:v;
+    }
+    case 'un':{
+      const v=evalNode(node.arg,rowIdx);
+      return node.op==='-'?-v:v;
+    }
+    case 'bin':{
+      const a=evalNode(node.left,rowIdx);
+      if(!Number.isFinite(a))return NaN;
+      const b=evalNode(node.right,rowIdx);
+      if(!Number.isFinite(b))return NaN;
+      switch(node.op){
+        case '+':return a+b;
+        case '-':return a-b;
+        case '*':return a*b;
+        case '/':return b===0?NaN:a/b;
+      }
+      return NaN;
+    }
+    case 'call':{
+      const vals=node.args.map(a=>evalNode(a,rowIdx));
+      if(vals.some(v=>!Number.isFinite(v)))return NaN;
+      switch(node.name){
+        case 'abs':return Math.abs(vals[0]);
+        case 'sqrt':return vals[0]<0?NaN:Math.sqrt(vals[0]);
+        case 'min':return Math.min(...vals);
+        case 'max':return Math.max(...vals);
+        case 'round':{
+          const dig=vals.length>1?Math.round(vals[1]):0;
+          const f=Math.pow(10,dig);
+          return Math.round(vals[0]*f)/f;
+        }
+      }
+      return NaN;
+    }
+  }
+  return NaN;
+}
+
+function validRefsForDerived(extraName){
+  const set=new Set(baseNumericHeaders.length?baseNumericHeaders:buildBaseNumericHeaders());
+  derivedDefs.forEach(d=>{if(d.name!==extraName&&derivedCache[d.name])set.add(d.name);});
+  return set;
+}
+
+function recomputeDerived(){
+  derivedCache={};
+  if(!dataRows.length)return;
+  const numericSet=new Set(baseNumericHeaders.length?baseNumericHeaders:buildBaseNumericHeaders());
+  derivedDefs.forEach(def=>{
+    try{
+      const valid=new Set([...numericSet,...Object.keys(derivedCache)]);
+      const compiled=compileExpression(def.expr,valid);
+      const arr=new Array(dataRows.length);
+      let n=0;
+      for(let i=0;i<dataRows.length;i++){
+        const v=evalNode(compiled.node,i);
+        if(Number.isFinite(v)){arr[i]=v;n++;}else arr[i]=null;
+      }
+      derivedCache[def.name]=arr;
+      def._error=null;
+      def._validCount=n;
+    }catch(e){
+      derivedCache[def.name]=dataRows.map(()=>null);
+      def._error=e.message;
+      def._validCount=0;
+    }
+  });
+}
+
+/* =========================================================
+ * 配置初始化
+ * ======================================================= */
+function defaultConfigFor(key,index){
+  const def=derivedDefs.find(d=>d.name===key);
+  return {
+    color:COLORS[index%COLORS.length],
+    width:2,
+    ratio:1,
+    unit:def?.unit||'',
+    axis:1,
+    dash:'solid'
+  };
+}
+function ensureConfigs(){
+  headers.forEach((key,index)=>{
+    if(!configs[key]){
+      configs[key]=defaultConfigFor(key,index);
+    }else{
+      const c=configs[key];
+      if(!(Number(c.width)>0))c.width=2;
+      if(!(Number(c.ratio)!==0&&Number.isFinite(Number(c.ratio))))c.ratio=1;
+      if(c.axis!==2)c.axis=1;
+      if(!c.color)c.color=COLORS[index%COLORS.length];
+      if(!c.dash)c.dash='solid';
+      if(c.unit===undefined)c.unit='';
+    }
+  });
+}
+
+function initConfigs(){
+  const saved=window.__MONITOR_TEMPLATE_STATE__||{};
+  const old=clone(configs);
+  const savedConfigs=(saved&&saved.configs)||{};
+  const next={};
+  headers.forEach((key,index)=>{
+    const c=old[key]||savedConfigs[key]||{};
+    const def=derivedDefs.find(d=>d.name===key);
+    next[key]={
+      color:c.color||COLORS[index%COLORS.length],
+      width:Number(c.width)>0?Number(c.width):2,
+      ratio:Number(c.ratio)!==0&&Number.isFinite(Number(c.ratio))?Number(c.ratio):1,
+      unit:c.unit!==undefined&&c.unit!==null?c.unit:(def?.unit||''),
+      axis:Number(c.axis)===2?2:1,
+      dash:c.dash&&LINE_TYPES[c.dash]?c.dash:'solid'
+    };
+  });
+  configs=next;
+  const valid=new Set(headers);
+  for(let no=1;no<=systemCount;no++){
+    const list=Array.isArray(selectedKeys[no])?selectedKeys[no]:[];
+    selectedKeys[no]=list.filter(k=>valid.has(k));
+  }
+}
+
+/* =========================================================
+ * 主题
+ * ======================================================= */
+function themeColors(){
+  const dark=currentTheme==='dark';
+  return {
+    dark,
+    text:dark?'#dbe4f0':'#243247',
+    title:dark?'#f3f7fc':'#0f1e35',
+    muted:dark?'#93a4bc':'#6b7a90',
+    split:dark?'#2f405d':'#dbe4ef',
+    panel:dark?'#151f33':'#ffffff',
+    primary:dark?'#3b82f6':'#2563eb'
+  };
+}
 function applyTheme(theme){
   currentTheme=theme==='dark'?'dark':'light';
   document.documentElement.classList.toggle('dark',currentTheme==='dark');
   $('themeBtn').textContent=currentTheme==='dark'?'☀️ 白天模式':'🌙 黑夜模式';
-  Object.keys(charts).forEach(k=>{
-    const no=Number(k);
-    if(rows.length)drawChart(no);
-    else emptyChart(charts[no],`${no}#系统：请先导入数据`);
-  });
+  for(let no=1;no<=systemCount;no++){
+    if(dataRows.length)drawChart(no);
+    else drawEmptyState(no);
+  }
 }
 
-function createSystemPanel(no){
-  const section=document.createElement('section');
-  section.className='system-panel';
-  section.dataset.system=no;
-  section.innerHTML=`
-    <div class="system-header">
-      <h2 class="system-title">${no}#系统</h2>
-      <div class="system-actions">
-        <details class="curve-selector">
-          <summary>显示曲线</summary>
-          <div id="dropdown${no}" class="curve-dropdown"></div>
-        </details>
-        <button class="secondary" onclick="openSettings(${no})">⚙ 曲线设置</button>
-        <button class="image-button" onclick="saveChartImage(${no})">💾 保存图片</button>
-        <button class="image-button" onclick="copyChartImage(${no})">📋 复制图片</button>
-      </div>
-    </div>
-    <div class="chart-box"><div id="chart${no}" class="chart"></div></div>
-  `;
-  $('systems').appendChild(section);
-  charts[no]=echarts.init(document.getElementById(`chart${no}`));
-  emptyChart(charts[no],`${no}#系统：请先导入数据`);
-}
-
-function updateAddButton(){
-  const btn=$('addSystemBtn');
-  const removeBtn=$('removeSystemBtn');
-  const hintEl=$('systemHint');
-  btn.disabled=systemCount>=MAX_SYSTEMS;
-  removeBtn.disabled=systemCount<=MIN_SYSTEMS;
+/* =========================================================
+ * 系统面板
+ * ======================================================= */
+function updateSystemToolbar(){
+  $('addSystemBtn').disabled=systemCount>=MAX_SYSTEMS;
+  $('removeSystemBtn').disabled=systemCount<=MIN_SYSTEMS;
+  $('linkZoomChk').checked=!!options.linkZoom;
+  $('filterInvalidChk').checked=options.filterInvalid!==false;
   let hint=`当前 ${systemCount} / ${MAX_SYSTEMS} 个系统`;
   if(systemCount>=MAX_SYSTEMS)hint+='（已达上限）';
   else if(systemCount<=MIN_SYSTEMS)hint+=`（至少保留 ${MIN_SYSTEMS} 个）`;
-  hintEl.textContent=hint;
+  $('systemHint').textContent=hint;
 }
 
 function buildSystemUI(){
@@ -575,657 +1516,1479 @@ function buildSystemUI(){
   });
   for(let no=1;no<=systemCount;no++){
     if(!Array.isArray(selectedKeys[no]))selectedKeys[no]=[];
+    if(!selectorState[no])selectorState[no]={q:'',cat:'all',hideInvalid:true};
     createSystemPanel(no);
     renderDropdown(no);
+    drawEmptyState(no);
   }
-  updateAddButton();
+  updateSystemToolbar();
+}
+
+function createSystemPanel(no){
+  const section=document.createElement('section');
+  section.className='system-panel';
+  section.dataset.system=no;
+  section.innerHTML=`
+    <div class="system-header">
+      <div class="system-heading">
+        <span class="system-badge">${no}#</span>
+        <h2 class="system-title">曲线系统</h2>
+        <span class="sel-count-inline js-count">已选 0 条曲线</span>
+      </div>
+      <div class="system-actions">
+        <details class="curve-selector">
+          <summary><span>📈 显示曲线</span><span class="sel-count-inline js-sel-count">0</span><span class="caret">▼</span></summary>
+          <div class="curve-dropdown js-dropdown"></div>
+        </details>
+        <button class="btn ghost sm js-settings" type="button">⚙ 曲线设置</button>
+        <button class="btn ghost sm js-reset" type="button" title="恢复横纵轴默认缩放">↺ 重置缩放</button>
+        <button class="btn ghost sm js-fullscreen" type="button" title="全屏查看该图表">⛶ 全屏</button>
+        <button class="btn ghost sm js-save-img" type="button">💾 保存图片</button>
+        <button class="btn ghost sm js-copy-img" type="button">📋 复制图片</button>
+      </div>
+    </div>
+    <div class="chart-box"><div id="chart${no}" class="chart"></div></div>
+    <div class="stats-panel" data-stats="${no}">
+      <div class="stats-head">
+        <button class="stats-toggle js-stats-toggle" type="button"><span class="arrow">▼</span><span>📊 统计分析</span></button>
+        <span class="stats-scope js-scope">未选择曲线</span>
+        <span class="stats-spacer"></span>
+        <label class="inline-check" title="勾选后统计范围跟随图表横轴缩放区间，取消则统计全部数据"><input type="checkbox" class="js-follow" checked> 跟随缩放</label>
+        <span class="stats-actions">
+          <button class="btn xs ghost js-export-stats" type="button">导出统计 CSV</button>
+          <button class="btn xs ghost js-export-data" type="button">导出区间数据 CSV</button>
+        </span>
+      </div>
+      <div class="stats-body">
+        <div class="stats-table-wrap">
+          <table class="stats-table">
+            <thead>
+              <tr>
+                <th>曲线</th>
+                <th title="缩放区间内最后一个有效点">末值</th>
+                <th>最小值</th>
+                <th>最大值</th>
+                <th>平均值</th>
+                <th>标准差</th>
+                <th>极差</th>
+                <th title="相邻两个有效采样点之间的最大绝对变化">最大单步变化</th>
+                <th title="窗口内有效点数 / 总点数">有效点</th>
+              </tr>
+            </thead>
+            <tbody class="js-stats-body">
+              <tr><td colspan="9" class="empty-cell">导入数据并选择曲线后，在此显示统计分析</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  `;
+  $('systems').appendChild(section);
+  charts[no]=echarts.init(section.querySelector(`#chart${no}`));
+
+  const detailsEl=section.querySelector('details.curve-selector');
+  detailsEl.addEventListener('toggle',()=>{
+    if(detailsEl.open)renderDropdown(no);
+  });
+  section.querySelector('.js-settings').addEventListener('click',()=>openSettings(no));
+  section.querySelector('.js-reset').addEventListener('click',()=>resetZoom(no));
+  section.querySelector('.js-fullscreen').addEventListener('click',()=>toggleFullscreen(no));
+  section.querySelector('.js-save-img').addEventListener('click',()=>saveChartImage(no));
+  section.querySelector('.js-copy-img').addEventListener('click',()=>copyChartImage(no));
+  section.querySelector('.js-stats-toggle').addEventListener('click',()=>{
+    section.querySelector('.stats-panel').classList.toggle('collapsed');
+  });
+  section.querySelector('.js-follow').addEventListener('change',()=>renderStats(no));
+  section.querySelector('.js-export-stats').addEventListener('click',()=>exportStatsCsv(no));
+  section.querySelector('.js-export-data').addEventListener('click',()=>exportRangeCsv(no));
+}
+
+function disposeSystem(no){
+  const chart=charts[no];
+  if(chart){
+    try{chart.off('datazoom');chart.dispose()}catch(e){}
+    delete charts[no];
+  }
+  const panel=document.querySelector(`.system-panel[data-system="${no}"]`);
+  if(panel)panel.remove();
+  delete selectedKeys[no];
+  delete selectorState[no];
+  delete zoomState[no];
+  delete statsTimers[no];
 }
 
 function addSystem(){
   if(systemCount>=MAX_SYSTEMS)return notify(`最多只能新增到 ${MAX_SYSTEMS} 个系统。`);
   systemCount+=1;
   selectedKeys[systemCount]=[];
+  selectorState[systemCount]={q:'',cat:'all',hideInvalid:true};
   createSystemPanel(systemCount);
   renderDropdown(systemCount);
   drawChart(systemCount);
-  updateAddButton();
-  document.querySelector(`[data-system="${systemCount}"]`)?.scrollIntoView({behavior:'smooth',block:'start'});
+  renderStats(systemCount);
+  updatePanelBadges(systemCount);
+  updateSystemToolbar();
+  if(options.linkZoom&&linkedZoom)applyZoomToChart(systemCount,linkedZoom);
+  document.querySelector(`.system-panel[data-system="${systemCount}"]`)?.scrollIntoView({behavior:'smooth',block:'start'});
 }
 
 function removeSystem(){
   if(systemCount<=MIN_SYSTEMS)return notify(`至少保留 ${MIN_SYSTEMS} 个系统。`);
-  const no=systemCount;
-  const chart=charts[no];
-  if(chart){
-    try{chart.dispose()}catch(e){}
-    delete charts[no];
-  }
-  const panel=document.querySelector(`[data-system="${no}"]`);
-  if(panel)panel.remove();
-  delete selectedKeys[no];
+  disposeSystem(systemCount);
   systemCount-=1;
-  updateAddButton();
+  updateSystemToolbar();
 }
 
-$('themeBtn').onclick=()=>applyTheme(currentTheme==='dark'?'light':'dark');
-$('addSystemBtn').onclick=addSystem;
-$('removeSystemBtn').onclick=removeSystem;
+function updatePanelBadges(no){
+  const section=document.querySelector(`.system-panel[data-system="${no}"]`);
+  if(!section)return;
+  const count=(selectedKeys[no]||[]).filter(k=>configs[k]).length;
+  const c1=section.querySelector('.js-count');
+  const c2=section.querySelector('.js-sel-count');
+  if(c1)c1.textContent=`已选 ${count} 条曲线`;
+  if(c2)c2.textContent=String(count);
+}
 
-/* 点击“显示曲线”面板以外的任意位置时自动收起下拉框（捕获阶段监听，图表区域点击也能触达） */
+function syncSystem(no){
+  drawChart(no);
+  renderStats(no);
+  updatePanelBadges(no);
+  updateSelectorFooter(no);
+}
+
+function toggleFullscreen(no){
+  const el=document.querySelector(`.system-panel[data-system="${no}"]`);
+  if(!el)return;
+  try{
+    if(document.fullscreenElement===el)document.exitFullscreen();
+    else if(el.requestFullscreen)el.requestFullscreen();
+  }catch(e){notify('当前浏览器不支持全屏','error')}
+}
+document.addEventListener('fullscreenchange',()=>{
+  setTimeout(()=>{
+    for(let no=1;no<=systemCount;no++){
+      const section=document.querySelector(`.system-panel[data-system="${no}"]`);
+      if(section&&section.querySelector('.chart-box'))charts[no]?.resize();
+    }
+  },80);
+});
+
+/* =========================================================
+ * 曲线选择下拉面板
+ * ======================================================= */
+function itemMatches(no,key,state){
+  if(state.cat!=='all'){
+    const cat=CATEGORIES.find(c=>c.id===state.cat);
+    if(cat&&cat.test&&!cat.test(key))return false;
+  }
+  if(state.q){
+    const q=state.q.toLowerCase();
+    if(!key.toLowerCase().includes(q))return false;
+  }
+  if(state.hideInvalid){
+    const meta=columnMeta[key];
+    if(meta&&meta.type==='numeric'&&meta.validCount===0)return false;
+  }
+  return true;
+}
+
+function renderDropdown(no){
+  const section=document.querySelector(`.system-panel[data-system="${no}"]`);
+  const box=section?.querySelector('.js-dropdown');
+  if(!box)return;
+  box.innerHTML='';
+  if(!headers.length){
+    box.innerHTML='<div class="sel-empty">导入数据后可在此选择曲线</div>';
+    return;
+  }
+  const state=selectorState[no]||(selectorState[no]={q:'',cat:'all',hideInvalid:true});
+
+  const top=document.createElement('div');
+  top.className='sel-top';
+  const search=document.createElement('input');
+  search.type='search';
+  search.className='sel-search';
+  search.placeholder='搜索曲线名称或关键字（如 温度、转速、Comp1）';
+  search.value=state.q;
+  search.autocomplete='off';
+  search.addEventListener('input',()=>{state.q=search.value.trim();renderSelectorList(no);});
+  const btnAll=document.createElement('button');
+  btnAll.type='button';btnAll.className='btn xs ghost';btnAll.textContent='全选当前';
+  btnAll.addEventListener('click',()=>{
+    visibleSelectorKeys(no).forEach(k=>{if(!selectedKeys[no].includes(k))selectedKeys[no].push(k);});
+    renderSelectorList(no);syncSystem(no);
+  });
+  const btnClear=document.createElement('button');
+  btnClear.type='button';btnClear.className='btn xs ghost';btnClear.textContent='清空';
+  btnClear.addEventListener('click',()=>{
+    selectedKeys[no]=[];
+    renderSelectorList(no);syncSystem(no);
+  });
+  const hideLabel=document.createElement('label');
+  hideLabel.className='sel-hide';
+  const hideChk=document.createElement('input');
+  hideChk.type='checkbox';hideChk.checked=state.hideInvalid;
+  hideChk.addEventListener('change',()=>{state.hideInvalid=hideChk.checked;renderSelectorList(no);});
+  hideLabel.append(hideChk,document.createTextNode('隐藏全无效字段'));
+  top.append(search,btnAll,btnClear,hideLabel);
+
+  const cats=document.createElement('div');
+  cats.className='sel-cats';
+
+  const list=document.createElement('div');
+  list.className='sel-list';
+
+  const footer=document.createElement('div');
+  footer.className='sel-footer';
+
+  box.append(top,cats,list,footer);
+  box._state=state;
+  renderSelectorCats(no);
+  renderSelectorList(no);
+}
+
+function renderSelectorCats(no){
+  const section=document.querySelector(`.system-panel[data-system="${no}"]`);
+  const box=section?.querySelector('.js-dropdown');
+  if(!box)return;
+  const state=box._state;
+  const catsEl=box.querySelector('.sel-cats');
+  if(!catsEl)return;
+  catsEl.innerHTML='';
+  CATEGORIES.forEach(cat=>{
+    const count=cat.test?headers.filter(k=>cat.test(k)).length:headers.length;
+    if(!count)return;
+    const chip=document.createElement('span');
+    chip.className='chip'+(state.cat===cat.id?' active':'');
+    chip.textContent=`${cat.label} ${count}`;
+    chip.addEventListener('click',()=>{
+      state.cat=cat.id;
+      renderSelectorCats(no);
+      renderSelectorList(no);
+    });
+    catsEl.appendChild(chip);
+  });
+}
+
+function visibleSelectorKeys(no){
+  const state=selectorState[no]||{q:'',cat:'all',hideInvalid:true};
+  return headers.filter(k=>itemMatches(no,k,state));
+}
+
+function renderSelectorList(no){
+  const section=document.querySelector(`.system-panel[data-system="${no}"]`);
+  const box=section?.querySelector('.js-dropdown');
+  if(!box)return;
+  const state=box._state||selectorState[no];
+  const listEl=box.querySelector('.sel-list');
+  if(!listEl)return;
+  listEl.innerHTML='';
+  const visible=visibleSelectorKeys(no);
+  if(!visible.length){
+    listEl.innerHTML='<div class="sel-empty">没有匹配的曲线，试试更换关键词或分类</div>';
+  }
+  let frag=document.createDocumentFragment();
+  visible.forEach(key=>{
+    const label=document.createElement('label');
+    const checked=(selectedKeys[no]||[]).includes(key);
+    const meta=columnMeta[key];
+    const cls=['sel-item'];
+    if(checked)cls.push('checked');
+    if(meta&&meta.type==='numeric'&&meta.validCount===0)cls.push('dim');
+    label.className=cls.join(' ');
+    label.title=key;
+    const input=document.createElement('input');
+    input.type='checkbox';
+    input.checked=checked;
+    input.addEventListener('change',()=>{
+      if(input.checked){
+        if(!selectedKeys[no].includes(key))selectedKeys[no].push(key);
+      }else{
+        selectedKeys[no]=selectedKeys[no].filter(k=>k!==key);
+      }
+      label.classList.toggle('checked',input.checked);
+      syncSystem(no);
+    });
+    const dot=document.createElement('span');
+    dot.className='sel-dot';
+    dot.style.background=configs[key]?.color||'#94a3b8';
+    const name=document.createElement('span');
+    name.className='sel-name';
+    name.textContent=key;
+    label.append(input,dot,name);
+    if(isDerivedKey(key)){
+      const tag=document.createElement('span');tag.className='tag purple';tag.textContent='计算';label.appendChild(tag);
+    }
+    if(meta){
+      if(meta.type==='numeric'&&meta.validCount===0){
+        const tag=document.createElement('span');tag.className='tag red';tag.textContent='全无效';label.appendChild(tag);
+      }else if(meta.isConst){
+        const tag=document.createElement('span');tag.className='tag amber';tag.textContent='常量';label.appendChild(tag);
+      }
+    }
+    frag.appendChild(label);
+  });
+  listEl.appendChild(frag);
+  updateSelectorFooter(no);
+}
+
+function updateSelectorFooter(no){
+  const section=document.querySelector(`.system-panel[data-system="${no}"]`);
+  const box=section?.querySelector('.js-dropdown');
+  if(!box||!box.querySelector('.sel-footer'))return;
+  const state=box._state||selectorState[no];
+  const visible=visibleSelectorKeys(no).length;
+  const selected=(selectedKeys[no]||[]).filter(k=>headers.includes(k)).length;
+  box.querySelector('.sel-footer').innerHTML=
+    `<span>显示 ${visible} / ${headers.length} 条曲线</span><span>已选 <b>${selected}</b> 条</span>`;
+  const badge=section.querySelector('.js-sel-count');
+  if(badge)badge.textContent=String(selected);
+}
+
+/* 点击“显示曲线”面板以外的任意位置时自动收起下拉框 */
 function closeCurveSelectors(e){
   document.querySelectorAll('details.curve-selector[open]').forEach(d=>{
     if(!d.contains(e.target))d.removeAttribute('open');
   });
 }
 document.addEventListener('pointerdown',closeCurveSelectors,true);
-document.addEventListener('click',closeCurveSelectors,true);
 
-function initConfigs(useTemplate=false){
-  const saved=window.__MONITOR_TEMPLATE_STATE__||{};
-  const old=clone(configs);
-  const oldSelected=clone(selectedKeys);
-  const savedConfigs=saved.configs||{};
-
-  configs={};
-
-  headers.filter(k=>k!==xKey).forEach((key,index)=>{
-    const c=old[key]||savedConfigs[key]||{};
-    configs[key]={
-      color:c.color||COLORS[index%COLORS.length],
-      width:Number(c.width)>0?Number(c.width):2,
-      ratio:Number(c.ratio)!==0&&Number.isFinite(Number(c.ratio))?Number(c.ratio):1,
-      unit:c.unit||'',
-      axis:Number(c.axis)===2?2:1
-    };
+/* =========================================================
+ * 图表绘制
+ * ======================================================= */
+function calcYAxisDensity(){
+  const h=document.querySelector('.chart-box')?.clientHeight||460;
+  return Math.max(4,Math.min(9,Math.floor(h/52)));
+}
+function pickInterval(count){
+  if(count<=12)return 0;
+  return Math.max(1,Math.ceil(count/12)-1);
+}
+function drawEmptyState(no){
+  const chart=charts[no];
+  if(!chart)return;
+  const c=themeColors();
+  chart.clear();
+  chart.off('datazoom');
+  chart.setOption({
+    title:{
+      text:`${no}#系统`,
+      subtext:dataRows.length?'点击右上角「📈 显示曲线」勾选要绘制的字段':'请先导入 CSV / Excel 数据文件',
+      left:'center',top:'40%',itemGap:10,
+      textStyle:{color:c.title,fontSize:17,fontWeight:600},
+      subtextStyle:{color:c.muted,fontSize:13,fontWeight:'normal'}
+    },
+    xAxis:{show:false},yAxis:{show:false},series:[]
   });
+}
 
-  const valid=headers.filter(k=>k!==xKey);
-  const source=useTemplate?(saved.selectedKeys||{}):oldSelected;
-  const nextSelected={};
+function getXZoomFromChart(chart){
+  try{
+    const opt=chart.getOption();
+    const dz=opt.dataZoom||[];
+    const xz=dz.find(z=>z.xAxisIndex!==undefined);
+    if(!xz)return {start:0,end:100};
+    const start=Number(xz.start);
+    const end=xz.end===undefined||xz.end===null?100:Number(xz.end);
+    return {start:Number.isFinite(start)?start:0,end:Number.isFinite(end)?end:100};
+  }catch(e){return {start:0,end:100}}
+}
 
-  for(let no=1;no<=systemCount;no++){
-    const list=source[no];
-    nextSelected[no]=Array.isArray(list)?list.filter(k=>valid.includes(k)):[];
+function updateXAxisDensity(no){
+  const chart=charts[no];
+  if(!chart||!dataRows.length)return;
+  const z=getXZoomFromChart(chart);
+  const visible=Math.max(1,Math.round(dataRows.length*(z.end-z.start)/100));
+  const interval=pickInterval(visible);
+  try{
+    chart.setOption({
+      xAxis:{axisLabel:{interval},axisTick:{interval},splitLine:{interval}},
+      yAxis:(chart.getOption().yAxis||[]).map(()=>({splitNumber:calcYAxisDensity()}))
+    },{lazyUpdate:true,silent:true});
+  }catch(e){}
+}
+
+function scheduleStats(no){
+  if(statsTimers[no])clearTimeout(statsTimers[no]);
+  statsTimers[no]=setTimeout(()=>{statsTimers[no]=null;renderStats(no);},70);
+}
+
+function applyZoomToChart(no,z){
+  const chart=charts[no];
+  if(!chart)return;
+  try{
+    const opt=chart.getOption();
+    const dz=(opt.dataZoom||[]).map(d=>d.xAxisIndex!==undefined?{start:z.start,end:z.end}:{});
+    if(dz.some(d=>d.start!==undefined)){
+      chart.setOption({dataZoom:dz},{lazyUpdate:true,silent:true});
+      zoomState[no]={start:z.start,end:z.end};
+      updateXAxisDensity(no);
+      scheduleStats(no);
+    }
+  }catch(e){}
+}
+
+function handleDataZoom(no){
+  const chart=charts[no];
+  if(!chart||!dataRows.length)return;
+  const z=getXZoomFromChart(chart);
+  zoomState[no]={start:z.start,end:z.end};
+  if(options.linkZoom&&!applyingLink){
+    linkedZoom={start:z.start,end:z.end};
+    applyingLink=true;
+    for(let o=1;o<=systemCount;o++){
+      if(o===no||!charts[o])continue;
+      zoomState[o]={start:z.start,end:z.end};
+      applyZoomToChart(o,z);
+    }
+    setTimeout(()=>{applyingLink=false;},40);
   }
-
-  selectedKeys=nextSelected;
-
-  if(saved.theme)currentTheme=saved.theme==='dark'?'dark':'light';
+  updateXAxisDensity(no);
+  scheduleStats(no);
 }
 
-function displayName(key){
-  const unit=configs[key]?.unit||'';
-  return unit?`${key}（${unit}）`:key;
-}
-
-function renderDropdown(no){
-  const box=$(`dropdown${no}`);
-  box.innerHTML='';
-  const fields=headers.filter(k=>k!==xKey);
-
-  if(!fields.length){
-    box.innerHTML='<div class="empty-option">没有可选择的曲线字段</div>';
+function drawChart(no){
+  const chart=charts[no];
+  if(!chart)return;
+  const keys=(selectedKeys[no]||[]).filter(k=>configs[k]&&headers.includes(k));
+  if(!keys.length){
+    zoomState[no]=zoomState[no]||{start:0,end:100};
+    drawEmptyState(no);
     return;
   }
+  const c=themeColors();
+  const labels=xLabels();
+  const z=(options.linkZoom&&linkedZoom)?linkedZoom:(zoomState[no]||{start:0,end:100});
 
-  fields.forEach(key=>{
-    const label=document.createElement('label');
-    const input=document.createElement('input');
+  const zoomKeys=keys;
+  const primaryKeys=zoomKeys.filter(k=>configs[k].axis!==2);
+  const secondaryKeys=zoomKeys.filter(k=>configs[k].axis===2);
+  const hasSecondAxis=secondaryKeys.length>0;
 
-    input.type='checkbox';
-    input.value=key;
-    input.checked=selectedKeys[no].includes(key);
-
-    input.onchange=()=>{
-      if(input.checked&&!selectedKeys[no].includes(key)){
-        selectedKeys[no].push(key);
-      }else if(!input.checked){
-        selectedKeys[no]=selectedKeys[no].filter(k=>k!==key);
-      }
-      drawChart(no);
+  const series=zoomKeys.map(key=>{
+    const cfg=configs[key];
+    const ratio=safeRatio(key);
+    const width=Number(cfg.width)>0?Number(cfg.width):2;
+    const arr=getNumericArray(key);
+    return {
+      name:displayName(key),
+      type:'line',
+      yAxisIndex:cfg.axis===2?1:0,
+      smooth:false,
+      showSymbol:false,
+      connectNulls:false,
+      symbol:'circle',
+      symbolSize:5,
+      unit:cfg.unit||'',
+      animation:true,
+      animationDuration:160,
+      animationDurationUpdate:100,
+      lineStyle:{color:cfg.color,width:width,type:LINE_TYPES[cfg.dash]?cfg.dash:'solid'},
+      itemStyle:{color:cfg.color},
+      emphasis:{focus:'series'},
+      data:arr.map(v=>v===null||v===undefined?null:v/ratio)
     };
+  });
 
-    label.append(input,document.createTextNode(displayName(key)));
-    box.appendChild(label);
+  const units=[...new Set(primaryKeys.map(k=>configs[k]?.unit||'').filter(Boolean))];
+  const secondUnits=[...new Set(secondaryKeys.map(k=>configs[k]?.unit||'').filter(Boolean))];
+  const anyRatio=false;
+
+  const buildYAxis=(axisUnits,secondary,visible,axisKeys)=>{
+    const hasRatio=axisKeys.some(k=>safeRatio(k)!==1);
+    let nm='';
+    if(axisUnits.length===1)nm=hasRatio?`${axisUnits[0]}（换算值）`:axisUnits[0];
+    else if(hasRatio)nm='换算值';
+    return {
+      type:'value',
+      scale:true,
+      show:visible,
+      position:secondary?'right':'left',
+      splitNumber:calcYAxisDensity(),
+      minInterval:0,
+      name:nm||undefined,
+      nameLocation:'middle',
+      nameGap:50,
+      nameTextStyle:{color:c.muted,fontSize:12},
+      axisLabel:{
+        color:c.muted,
+        hideOverlap:true,
+        formatter:v=>{
+          const n=Number(v);
+          return Number.isFinite(n)?trimFloatNumber(n):v;
+        }
+      },
+      axisLine:{show:true,lineStyle:{color:c.split}},
+      axisTick:{show:true},
+      minorTick:{show:true,splitNumber:2},
+      splitLine:{show:!secondary,lineStyle:{type:'dashed',color:c.split,opacity:.8}},
+      minorSplitLine:{show:!secondary,lineStyle:{type:'dotted',color:c.split,opacity:.4}}
+    };
+  };
+
+  const yAxis=[buildYAxis(units,false,primaryKeys.length>0||!hasSecondAxis,primaryKeys)];
+  if(hasSecondAxis)yAxis.push(buildYAxis(secondUnits,true,true,secondaryKeys));
+
+  const sliderStyle={
+    borderColor:'transparent',
+    backgroundColor:c.dark?'rgba(148,163,184,.08)':'rgba(148,163,184,.12)',
+    fillerColor:c.dark?'rgba(59,130,246,.26)':'rgba(37,99,235,.18)',
+    handleStyle:{color:c.primary,borderColor:c.primary,opacity:.9},
+    moveHandleStyle:{color:c.primary,opacity:.55},
+    showDataShadow:false,
+    dataBackground:{lineStyle:{color:'transparent'},areaStyle:{color:'transparent'}},
+    selectedDataBackground:{lineStyle:{color:'transparent'},areaStyle:{color:'transparent'}},
+    emphasis:{handleStyle:{color:c.primary,borderColor:c.primary},moveHandleStyle:{color:c.primary}}
+  };
+
+  const dataZoom=[
+    {type:'inside',xAxisIndex:0,start:z.start,end:z.end,filterMode:'none',realtime:true,
+      zoomOnMouseWheel:true,moveOnMouseMove:true,moveOnMouseWheel:false,preventDefaultMouseMove:true,throttle:16},
+    {type:'slider',xAxisIndex:0,start:z.start,end:z.end,bottom:24,height:18,filterMode:'none',realtime:true,
+      showDetail:false,...sliderStyle},
+    {type:'inside',yAxisIndex:0,start:0,end:100,filterMode:'none',realtime:true,
+      zoomOnMouseWheel:true,moveOnMouseMove:true,moveOnMouseWheel:false,throttle:16},
+    {type:'slider',yAxisIndex:0,start:0,end:100,right:hasSecondAxis?32:8,width:14,filterMode:'none',realtime:true,
+      showDetail:false,...sliderStyle}
+  ];
+  if(hasSecondAxis){
+    dataZoom.push(
+      {type:'inside',yAxisIndex:1,start:0,end:100,filterMode:'none',realtime:true,
+        zoomOnMouseWheel:true,moveOnMouseMove:true,moveOnMouseWheel:false,throttle:16},
+      {type:'slider',yAxisIndex:1,start:0,end:100,right:8,width:14,filterMode:'none',realtime:true,
+        showDetail:false,...sliderStyle}
+    );
+  }
+
+  chart.clear();
+  chart.setOption({
+    animation:true,
+    animationDuration:160,
+    animationDurationUpdate:100,
+    backgroundColor:'transparent',
+    textStyle:{color:c.text},
+    title:{
+      text:`${no}#系统`,
+      left:'center',
+      top:10,
+      textStyle:{color:c.title,fontSize:16,fontWeight:600}
+    },
+    tooltip:{
+      trigger:'axis',
+      confine:true,
+      transitionDuration:.12,
+      backgroundColor:c.dark?'rgba(15,25,44,.94)':'rgba(255,255,255,.97)',
+      borderColor:c.split,
+      padding:[9,12],
+      textStyle:{color:c.text,fontSize:12.5},
+      extraCssText:'box-shadow:0 8px 24px rgba(0,0,0,.18);border-radius:9px;',
+      axisPointer:{type:'line',lineStyle:{color:c.muted,width:1,type:'dashed'}},
+      formatter(params){
+        if(!Array.isArray(params))params=[params];
+        if(!params.length)return '';
+        const index=params[0].dataIndex;
+        let html=`<div style="margin-bottom:4px;font-weight:600">${escapeHtml(timeFullAt(index))}</div>`;
+        params.forEach(item=>{
+          const key=zoomKeys[item.seriesIndex];
+          if(!key)return;
+          const arr=getNumericArray(key);
+          const raw=arr[index];
+          const valText=formatDisplayAt(key,index);
+          if(valText===null)return;
+          const ratio=safeRatio(key);
+          const unit=configs[key]?.unit||'';
+          let delta='';
+          if(index>0){
+            const prevRaw=arr[index-1];
+            if(prevRaw!==null&&prevRaw!==undefined){
+              const d=raw/ratio-prevRaw/ratio;
+              if(Math.abs(d)>1e-9){
+                const up=d>0;
+                delta=`<span style="margin-left:5px;font-size:11px;color:${up?'#ef4444':'#10b981'}">${up?'▲ +':'▼ '}${roundNum(d,3)}</span>`;
+              }
+            }
+          }
+          html+=`<div style="display:flex;align-items:center;gap:6px;line-height:1.85;min-width:200px">
+            <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${item.color};flex-shrink:0"></span>
+            <span>${escapeHtml(item.seriesName)}</span>
+            <span style="margin-left:auto;padding-left:16px;font-weight:700">${escapeHtml(valText)}${escapeHtml(unit)}</span>${delta}
+          </div>`;
+        });
+        return html;
+      }
+    },
+    legend:{
+      type:'scroll',
+      orient:'vertical',
+      right:hasSecondAxis?68:36,
+      top:'middle',
+      width:152,
+      itemWidth:18,
+      itemHeight:10,
+      textStyle:{color:c.text,fontSize:12.5},
+      pageTextStyle:{color:c.muted},
+      pageIconColor:c.muted,
+      pageIconInactiveColor:c.split,
+      pageIconSize:10
+    },
+    grid:{left:58,right:hasSecondAxis?262:202,top:56,bottom:84,containLabel:true},
+    xAxis:{
+      type:'category',
+      boundaryGap:false,
+      data:labels,
+      axisLabel:{color:c.muted,hideOverlap:true,interval:pickInterval(labels.length)},
+      axisLine:{lineStyle:{color:c.split}},
+      axisTick:{show:true,interval:pickInterval(labels.length),alignWithLabel:true,lineStyle:{color:c.split}},
+      splitLine:{show:true,interval:pickInterval(labels.length),lineStyle:{type:'dashed',color:c.split,opacity:.55}}
+    },
+    yAxis,
+    dataZoom,
+    series
+  },true);
+
+  zoomState[no]={start:z.start,end:z.end};
+  chart.off('datazoom');
+  chart.on('datazoom',()=>handleDataZoom(no));
+}
+
+function resetZoom(no){
+  const z={start:0,end:100};
+  zoomState[no]=z;
+  if(options.linkZoom){
+    linkedZoom=z;
+    applyingLink=true;
+    for(let o=1;o<=systemCount;o++){
+      zoomState[o]=z;
+      if(o!==no)applyZoomToChart(o,z);
+    }
+    setTimeout(()=>{applyingLink=false;},40);
+  }
+  const chart=charts[no];
+  if(chart){
+    try{chart.dispatchAction({type:'dataZoom',start:0,end:100});}catch(e){}
+    updateXAxisDensity(no);
+    scheduleStats(no);
+  }
+}
+
+/* =========================================================
+ * 统计分析
+ * ======================================================= */
+function getStatsScope(no){
+  const total=dataRows.length;
+  const section=document.querySelector(`.system-panel[data-system="${no}"]`);
+  const follow=section?.querySelector('.js-follow')?.checked!==false;
+  if(!total)return {start:0,end:-1,follow,total:0,zoomed:false};
+  const chart=charts[no];
+  if(follow&&chart){
+    const z=getXZoomFromChart(chart);
+    if(z.start>0||z.end<100){
+      const start=Math.max(0,Math.min(total-1,Math.floor(total*z.start/100)));
+      const end=Math.max(start,Math.min(total-1,Math.ceil(total*z.end/100)-1));
+      return {start,end,follow,total,zoomed:true};
+    }
+  }
+  return {start:0,end:total-1,follow,total,zoomed:false};
+}
+
+function computeStatsForKey(key,start,end){
+  const arr=getNumericArray(key);
+  const ratio=safeRatio(key);
+  const total=end>=start?end-start+1:0;
+  let n=0,sum=0,min=Infinity,max=-Infinity,minIdx=-1,maxIdx=-1;
+  let first=null,firstIdx=-1,last=null,lastIdx=-1,prev=null,prevIdx=-1;
+  let jumpAbs=-1,jumpDelta=0,jumpIdx=-1;
+  for(let i=start;i<=end;i++){
+    const raw=arr[i];
+    if(raw===null||raw===undefined){prev=null;continue;}
+    const v=raw/ratio;
+    n++;sum+=v;
+    if(v<min){min=v;minIdx=i;}
+    if(v>max){max=v;maxIdx=i;}
+    if(first===null){first=v;firstIdx=i;}
+    last=v;lastIdx=i;
+    if(prev!==null){
+      const d=v-prev;
+      if(Math.abs(d)>jumpAbs){jumpAbs=Math.abs(d);jumpDelta=d;jumpIdx=i;}
+    }
+    prev=v;prevIdx=i;
+  }
+  if(!n)return {n:0,total};
+  const mean=sum/n;
+  let sq=0;
+  for(let i=start;i<=end;i++){
+    const raw=arr[i];
+    if(raw===null||raw===undefined)continue;
+    const d=raw/ratio-mean;
+    sq+=d*d;
+  }
+  const std=Math.sqrt(sq/n);
+  return {
+    n,total,first,firstIdx,last,lastIdx,min,minIdx,max,maxIdx,
+    mean,std,range:max-min,jumpAbs,jumpDelta,jumpIdx,hasJump:jumpIdx>=0
+  };
+}
+
+function renderStats(no){
+  const section=document.querySelector(`.system-panel[data-system="${no}"]`);
+  if(!section)return;
+  const tbody=section.querySelector('.js-stats-body');
+  const scopeEl=section.querySelector('.js-scope');
+  if(!tbody||!scopeEl)return;
+  if(!dataRows.length){
+    scopeEl.textContent='暂无数据';
+    tbody.innerHTML='<tr><td colspan="9" class="empty-cell">导入数据并选择曲线后，在此显示统计分析</td></tr>';
+    return;
+  }
+  const keys=(selectedKeys[no]||[]).filter(k=>configs[k]&&headers.includes(k));
+  if(!keys.length){
+    scopeEl.textContent='未选择曲线';
+    tbody.innerHTML='<tr><td colspan="9" class="empty-cell">请在上方「📈 显示曲线」中勾选曲线</td></tr>';
+    return;
+  }
+  const scope=getStatsScope(no);
+  if(scope.zoomed){
+    scopeEl.textContent=`缩放区间 ${timeLabelAt(scope.start)} – ${timeLabelAt(scope.end)} · ${scope.end-scope.start+1} 点`;
+  }else{
+    scopeEl.textContent=`全部数据 · ${scope.total} 点`;
+  }
+
+  tbody.innerHTML=keys.map(key=>{
+    const cfg=configs[key];
+    const st=computeStatsForKey(key,scope.start,scope.end);
+    const swatch=`<span class="curve-swatch" style="background:${escapeHtml(cfg.color)}"></span>`;
+    const nameCell=`<td><div class="curve-cell">${swatch}<span class="name" title="${escapeHtml(key)}">${escapeHtml(displayName(key))}</span>${isDerivedKey(key)?'<span class="tag purple">计算</span>':''}</div></td>`;
+    if(!st.n){
+      return `<tr>${nameCell}<td colspan="8" class="empty-cell">当前统计范围内无有效数据（可能全部为无效值）</td></tr>`;
+    }
+    const exact=(idx)=>escapeHtml(formatDisplayAt(key,idx)??'—');
+    const jumpHtml=st.hasJump
+      ?`<span class="${st.jumpDelta>0?'delta-up':'delta-down'}">${st.jumpDelta>0?'+':''}${roundNum(st.jumpDelta,3)}</span><small>@${escapeHtml(timeLabelAt(st.jumpIdx))}</small>`
+      :'<span class="val-empty">—</span>';
+    return `<tr>
+      ${nameCell}
+      <td>${exact(st.lastIdx)}<small>${escapeHtml(timeLabelAt(st.lastIdx))}</small></td>
+      <td>${exact(st.minIdx)}<small>${escapeHtml(timeLabelAt(st.minIdx))}</small></td>
+      <td>${exact(st.maxIdx)}<small>${escapeHtml(timeLabelAt(st.maxIdx))}</small></td>
+      <td>${roundNum(st.mean,3)}</td>
+      <td>${roundNum(st.std,3)}</td>
+      <td>${roundNum(st.range,3)}</td>
+      <td>${jumpHtml}</td>
+      <td>${st.n} / ${st.total}</td>
+    </tr>`;
+  }).join('');
+}
+
+/* =========================================================
+ * CSV 导出
+ * ======================================================= */
+function csvCell(v){
+  const s=String(v===null||v===undefined?'':v);
+  return /[",\r\n]/.test(s)?`"${s.replace(/"/g,'""')}"`:s;
+}
+function downloadText(name,text,mime='text/html;charset=utf-8'){
+  const blob=new Blob([text],{type:mime});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;
+  a.download=name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1200);
+}
+function downloadCsv(name,rowsArr){
+  const text='\uFEFF'+rowsArr.map(r=>r.map(csvCell).join(',')).join('\r\n');
+  downloadText(name,text,'text/csv;charset=utf-8');
+}
+function fileBaseName(){
+  return String(currentFileName||'数据').replace(/\.[^.]+$/,'').replace(/[\\/:*?"<>|]/g,'_');
+}
+function timestampTag(){
+  const d=new Date();
+  return `${d.getFullYear()}${pad2(d.getMonth()+1)}${pad2(d.getDate())}_${pad2(d.getHours())}${pad2(d.getMinutes())}${pad2(d.getSeconds())}`;
+}
+
+function exportStatsCsv(no){
+  if(!dataRows.length)return notify('请先导入数据','error');
+  const keys=(selectedKeys[no]||[]).filter(k=>configs[k]&&headers.includes(k));
+  if(!keys.length)return notify('请先选择曲线','error');
+  const scope=getStatsScope(no);
+  const scopeText=scope.zoomed?`${timeFullAt(scope.start)} ~ ${timeFullAt(scope.end)}`:'全部数据';
+  const rowsArr=[['系统','曲线','单位','统计范围','有效点数','总点数','首值','末值','末值时间','最小值','最小值时间','最大值','最大值时间','平均值','标准差','极差','最大单步变化','最大跳变时间']];
+  keys.forEach(key=>{
+    const cfg=configs[key];
+    const st=computeStatsForKey(key,scope.start,scope.end);
+    if(!st.n){
+      rowsArr.push([`${no}#系统`,key,cfg.unit||'',scopeText,0,st.total,'','','','','','','','','','','','']);
+      return;
+    }
+    rowsArr.push([
+      `${no}#系统`,key,cfg.unit||'',scopeText,st.n,st.total,
+      formatDisplayAt(key,st.firstIdx)??'',formatDisplayAt(key,st.lastIdx)??'',timeLabelAt(st.lastIdx),
+      formatDisplayAt(key,st.minIdx)??'',timeLabelAt(st.minIdx),
+      formatDisplayAt(key,st.maxIdx)??'',timeLabelAt(st.maxIdx),
+      roundNum(st.mean,3),roundNum(st.std,3),roundNum(st.range,3),
+      st.hasJump?roundNum(st.jumpDelta,3):'',st.hasJump?timeLabelAt(st.jumpIdx):''
+    ]);
+  });
+  downloadCsv(`${fileBaseName()}_${no}号系统_统计_${timestampTag()}.csv`,rowsArr);
+  notify(`已导出 ${no}#系统统计 CSV`,'success');
+}
+
+function exportRangeCsv(no){
+  if(!dataRows.length)return notify('请先导入数据','error');
+  const keys=(selectedKeys[no]||[]).filter(k=>configs[k]&&headers.includes(k));
+  if(!keys.length)return notify('请先选择曲线','error');
+  const scope=getStatsScope(no);
+  const header=['时间（原始）',...keys.map(k=>displayName(k))];
+  const rowsArr=[header];
+  for(let i=scope.start;i<=scope.end;i++){
+    const row=[timeFullAt(i)];
+    keys.forEach(key=>{
+      const t=formatDisplayAt(key,i);
+      row.push(t===null?'':t);
+    });
+    rowsArr.push(row);
+  }
+  downloadCsv(`${fileBaseName()}_${no}号系统_区间数据_${timestampTag()}.csv`,rowsArr);
+  notify(`已导出 ${no}#系统 ${scope.end-scope.start+1} 行区间数据`,'success');
+}
+
+/* =========================================================
+ * 数据概览与质量报告
+ * ======================================================= */
+function statusOfMeta(meta){
+  if(!meta)return {label:'—',cls:''};
+  switch(meta.status){
+    case 'time':return {label:'时间轴',cls:'blue'};
+    case 'invalid':return {label:'全无效',cls:'red'};
+    case 'partial':return {label:'部分无效',cls:'amber'};
+    case 'const':return {label:'常量',cls:'amber'};
+    case 'text':return {label:'文本',cls:''};
+    case 'empty':return {label:'仅空',cls:''};
+    default:return {label:'正常',cls:'green'};
+  }
+}
+
+function sentinelSummaryText(){
+  const keys=Object.keys(sentinelTotals);
+  if(!keys.length)return '';
+  return keys.sort((a,b)=>sentinelTotals[b]-sentinelTotals[a])
+    .map(k=>`${k} × ${sentinelTotals[k]}`).join('、');
+}
+
+function renderOverview(){
+  const el=$('overview');
+  if(!dataRows.length){
+    el.classList.add('hidden');
+    el.innerHTML='';
+    return;
+  }
+  el.classList.remove('hidden');
+  const numericCols=allColumns.filter(n=>n!==xKey&&columnMeta[n]?.type==='numeric');
+  const textCols=allColumns.filter(n=>columnMeta[n]?.type==='text');
+  const invalidCols=numericCols.filter(n=>columnMeta[n].validCount===0);
+  const constCols=numericCols.filter(n=>columnMeta[n].isConst);
+  const partialCols=numericCols.filter(n=>columnMeta[n].status==='partial');
+  const sentinelTotal=Object.values(sentinelTotals).reduce((a,b)=>a+b,0);
+  const sentinelCols=numericCols.filter(n=>columnMeta[n].sentinelCount>0).length;
+
+  const timeRange=timeInfo.hasTime?`${timeInfo.start} → ${timeInfo.end}`:'—';
+  const dateSub=timeInfo.dateText||(timeInfo.dates&&timeInfo.dates.length?`日期：${timeInfo.dates[0]}${timeInfo.multiDate?` 等 ${timeInfo.dates.length} 天`:''}`:'未识别到时间列');
+  const intervalValue=timeInfo.hasTime?`≈ ${timeInfo.intervalText}`:'—';
+  const invalidValue=options.filterInvalid?(sentinelTotal?`已过滤 ${fmtInt(sentinelTotal)} 个`:'未发现无效值'):(sentinelTotal?`未过滤 · 检出 ${fmtInt(sentinelTotal)} 个`:'未发现无效值');
+  const invalidSub=sentinelTotal?`覆盖 ${sentinelCols} 个字段${options.filterInvalid?' · 可关闭过滤':' · 当前未过滤'}`:'未发现 3276.7 / 65535 等无效值';
+
+  const cards=[
+    {label:'数据行数',value:fmtInt(dataRows.length),sub:`原始 ${datasetNotes.rawColumnCount} 列 · ${allColumns.length} 列有效字段`,cls:''},
+    {label:'可绘制曲线',value:fmtInt(headers.length),sub:`数值字段 ${numericCols.length}${derivedDefs.length?` · 计算曲线 ${derivedDefs.length}`:''}${textCols.length?` · 文本列 ${textCols.length}`:''}`,cls:''},
+    {label:'时间范围',value:timeRange,sub:dateSub,cls:'time'},
+    {label:'持续时长',value:timeInfo.hasTime?timeInfo.durationText:'—',sub:timeInfo.hasTime?`首拍 ${timeInfo.start} · 末拍 ${timeInfo.end}`:'未识别到时间列',cls:'mid'},
+    {label:'采样间隔',value:intervalValue,sub:timeInfo.hasTime?timeInfo.intervalNote:'—',cls:'mid'},
+    {label:'无效值（哨兵值）',value:invalidValue,sub:invalidSub,cls:'mid'}
+  ];
+
+  const pieces=[];
+  if(invalidCols.length)pieces.push(`<b class="red">${invalidCols.length}</b> 个字段全程为无效值`);
+  else if(sentinelTotal)pieces.push(`<b>${fmtInt(sentinelTotal)}</b> 个无效值分布在 ${sentinelCols} 个字段`);
+  if(partialCols.length)pieces.push(`${partialCols.length} 个字段含部分无效值`);
+  if(constCols.length)pieces.push(`${constCols.length} 个字段全程为常量`);
+  if(datasetNotes.renamed.length)pieces.push(`重复字段 ${datasetNotes.renamed.length} 个已自动重命名（${datasetNotes.renamed.map(r=>`${escapeHtml(r.from)} → ${escapeHtml(r.to)}`).join('；')}）`);
+  if(datasetNotes.dropped.length)pieces.push(`空列 ${datasetNotes.dropped.length} 列已忽略`);
+  if(textCols.length)pieces.push(`文本列 ${textCols.length} 个（不参与绘图）`);
+
+  let banner='';
+  if(pieces.length){
+    const sentTxt=sentinelTotal?`<br>已识别无效值：${escapeHtml(sentinelSummaryText())}${options.filterInvalid?'（已在绘图与统计中过滤）':'（当前未过滤，可在右上角开启）'}`:'';
+    banner=`<div class="quality-banner">
+      <span class="qb-label">🩺 数据体检</span>
+      <span class="qb-text">${pieces.join('，')}。${sentTxt}</span>
+      <button class="btn ghost sm" id="openQualityBtn" type="button">查看质量报告 →</button>
+    </div>`;
+  }else{
+    banner=`<div class="quality-banner">
+      <span class="qb-label">🩺 数据体检</span>
+      <span class="qb-text">未发现重复字段、空列或无效值，${numericCols.length} 个数值字段均可正常绘制。</span>
+      <button class="btn ghost sm" id="openQualityBtn" type="button">查看质量报告 →</button>
+    </div>`;
+  }
+
+  el.innerHTML=`<div class="overview-grid">${cards.map(card=>`
+    <div class="stat-card">
+      <div class="stat-label">${card.label}</div>
+      <div class="stat-value ${card.cls}">${escapeHtml(card.value)}</div>
+      <div class="stat-sub">${escapeHtml(card.sub)}</div>
+    </div>`).join('')}</div>${banner}`;
+  const qb=$('openQualityBtn');
+  if(qb)qb.addEventListener('click',openQualityModal);
+}
+
+const qualityState={q:'',filter:'all'};
+
+function filteredQualityColumns(){
+  const q=qualityState.q.toLowerCase();
+  const filter=qualityState.filter;
+  return allColumns.filter(name=>{
+    const meta=columnMeta[name];
+    if(!meta)return false;
+    if(q&&!name.toLowerCase().includes(q))return false;
+    switch(filter){
+      case 'all':return true;
+      case 'issues':return ['invalid','partial','empty','text'].includes(meta.status);
+      case 'invalid':return meta.status==='invalid';
+      case 'partial':return meta.status==='partial';
+      case 'const':return meta.status==='const';
+      case 'text':return meta.status==='text';
+      case 'normal':return meta.status==='normal';
+      default:return true;
+    }
   });
 }
 
+function renderQualityRows(){
+  const tbody=$('qualityBody');
+  const summary=$('qualitySummary');
+  if(!tbody||!summary)return;
+  const numericCols=allColumns.filter(n=>n!==xKey&&columnMeta[n]?.type==='numeric');
+  const textCols=allColumns.filter(n=>columnMeta[n]?.type==='text');
+  const invalidCols=numericCols.filter(n=>columnMeta[n].validCount===0);
+  const constCols=numericCols.filter(n=>columnMeta[n].isConst);
+  const partialCols=numericCols.filter(n=>columnMeta[n].status==='partial');
+  const sentinelTotal=Object.values(sentinelTotals).reduce((a,b)=>a+b,0);
+  summary.innerHTML=`
+    共 <b>${allColumns.length}</b> 列（含时间列），${fmtInt(dataRows.length)} 行。数值字段 <b>${numericCols.length}</b>、文本字段 <b>${textCols.length}</b>、全无效 <b>${invalidCols.length}</b>、部分无效 <b>${partialCols.length}</b>、常量 <b>${constCols.length}</b>。
+    ${datasetNotes.renamed.length?`<br>重复字段已重命名：${datasetNotes.renamed.map(r=>`「${escapeHtml(r.from)}」→「${escapeHtml(r.to)}」`).join('、')}。`:''}
+    ${datasetNotes.dropped.length?`已忽略：${datasetNotes.dropped.map(escapeHtml).join('、')}。`:''}
+    ${sentinelTotal?`<br>识别到的无效值：${escapeHtml(sentinelSummaryText())}（${options.filterInvalid?'已过滤':'当前未过滤'}）。`:''}
+  `;
+  const list=filteredQualityColumns();
+  const renamedTo=new Set(datasetNotes.renamed.map(r=>r.to));
+  tbody.innerHTML=list.map(name=>{
+    const meta=columnMeta[name];
+    const st=statusOfMeta(meta);
+    let valid='—',invalid='—',distinct='—',min='—',max='—',mean='—',note='';
+    if(meta.type==='time'){
+      valid=fmtInt(meta.validCount);invalid=fmtInt(meta.invalidCount);distinct=fmtInt(meta.distinct);
+      note=timeInfo.hasTime?`${timeInfo.startFull||timeInfo.start} ~ ${timeInfo.endFull||timeInfo.end}`:'';
+    }else if(meta.type==='numeric'){
+      valid=fmtInt(meta.validCount);invalid=fmtInt(meta.invalidCount);distinct=fmtInt(meta.distinct);
+      if(meta.min!==null){min=roundNum(meta.min,3);max=roundNum(meta.max,3);mean=roundNum(meta.mean,3);}
+      if(meta.status==='invalid')note=`全部为无效值（${meta.sentinelCount?`${fmtInt(meta.sentinelCount)} 个哨兵值 ${meta.constantValue??''}`:'无有效数值'}）`;
+      else if(meta.status==='const')note=`常量 ${meta.constantValue}`;
+      else if(meta.status==='partial')note=`含无效/空值 ${fmtInt(meta.invalidCount)} 个${meta.sentinelCount?`（哨兵值 ${fmtInt(meta.sentinelCount)} 个）`:''}`;
+      else if(meta.min!==null&&meta.minIdx>=0&&meta.maxIdx>=0)note=`最小 ${timeLabelAt(meta.minIdx)} · 最大 ${timeLabelAt(meta.maxIdx)}`;
+    }else if(meta.type==='text'){
+      valid=fmtInt(meta.validCount);invalid=fmtInt(meta.invalidCount);distinct=fmtInt(meta.distinct);
+      note=meta.samples.length?`示例：${meta.samples.join('、')}`:'';
+    }else{
+      valid='0';invalid=fmtInt(meta.invalidCount);distinct='0';note='整列为空';
+    }
+    if(renamedTo.has(name))note=(note?note+' · ':'')+'表头重复，已自动重命名';
+    return `<tr>
+      <td class="name" title="${escapeHtml(name)}">${escapeHtml(name)}</td>
+      <td>${meta.type==='numeric'?'数值':meta.type==='time'?'时间轴':meta.type==='text'?'文本':'空'}</td>
+      <td class="num">${valid}</td>
+      <td class="num">${invalid}</td>
+      <td class="num">${distinct}</td>
+      <td class="num">${min}</td>
+      <td class="num">${max}</td>
+      <td class="num">${mean}</td>
+      <td><span class="tag ${st.cls}">${st.label}</span></td>
+      <td class="note" title="${escapeHtml(note)}">${escapeHtml(note)}</td>
+    </tr>`;
+  }).join('')||'<tr><td colspan="10" style="text-align:center;color:var(--muted);padding:22px">没有符合条件的字段</td></tr>';
+  $('qualityCount').textContent=`当前显示 ${list.length} / ${allColumns.length} 个字段`;
+}
+
+function openQualityModal(){
+  $('qualitySearch').value=qualityState.q;
+  $('qualityFilter').value=qualityState.filter;
+  renderQualityRows();
+  openModal('qualityMask');
+}
+
+function exportQualityCsv(){
+  if(!dataRows.length)return notify('请先导入数据','error');
+  const rowsArr=[['字段名','类型','有效点','无效/空','去重值','最小值','最大值','平均值','状态','提示/示例']];
+  allColumns.forEach(name=>{
+    const meta=columnMeta[name];
+    const st=statusOfMeta(meta);
+    const isNum=meta.type==='numeric';
+    rowsArr.push([
+      name,meta.type==='numeric'?'数值':meta.type==='time'?'时间轴':meta.type==='text'?'文本':'空',
+      meta.validCount,meta.invalidCount,meta.distinct,
+      isNum&&meta.min!==null?roundNum(meta.min,3):'',
+      isNum&&meta.max!==null?roundNum(meta.max,3):'',
+      isNum&&meta.mean!==null?roundNum(meta.mean,3):'',
+      st.label,
+      meta.type==='text'?meta.samples.join('、'):(meta.type==='numeric'?`无效值 ${meta.sentinelCount} 个`:'' )
+    ]);
+  });
+  downloadCsv(`${fileBaseName()}_数据质量报告_${timestampTag()}.csv`,rowsArr);
+  notify('已导出数据质量报告 CSV','success');
+}
+
+/* =========================================================
+ * 弹窗通用
+ * ======================================================= */
+function openModal(id){$(id)?.classList.add('show')}
+function closeModal(id){$(id)?.classList.remove('show')}
+function closeAllModals(){document.querySelectorAll('.mask.show').forEach(m=>m.classList.remove('show'))}
+document.querySelectorAll('[data-close]').forEach(btn=>{
+  btn.addEventListener('click',()=>closeModal(btn.dataset.close));
+});
+document.querySelectorAll('.mask').forEach(mask=>{
+  mask.addEventListener('click',e=>{if(e.target===mask)mask.classList.remove('show')});
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAllModals()});
+
+/* =========================================================
+ * 曲线设置
+ * ======================================================= */
+let settingsSystem=1;
+
+function openSettings(no){
+  const keys=(selectedKeys[no]||[]).filter(k=>configs[k]);
+  if(!keys.length)return notify(`请先在 ${no}#系统的「📈 显示曲线」中选择曲线。`,'error');
+  settingsSystem=no;
+  tempConfigs=clone(configs);
+  const tbody=$('settingRows');
+  tbody.innerHTML='';
+  keys.forEach(key=>{
+    const c=tempConfigs[key];
+    const tr=document.createElement('tr');
+    tr.dataset.key=key;
+
+    const tdSystem=document.createElement('td');
+    tdSystem.className='sys';
+    tdSystem.textContent=`${no}#系统`;
+
+    const tdKey=document.createElement('td');
+    tdKey.className='key';
+    tdKey.title=key;
+    tdKey.textContent=key;
+
+    const tdColor=document.createElement('td');
+    const color=document.createElement('input');
+    color.type='color';color.value=c.color;color.dataset.type='color';
+    tdColor.appendChild(color);
+
+    const tdWidth=document.createElement('td');
+    const width=document.createElement('input');
+    width.type='number';width.min='0.5';width.step='0.5';width.value=c.width;width.dataset.type='width';
+    tdWidth.appendChild(width);
+
+    const tdDash=document.createElement('td');
+    const dash=document.createElement('select');
+    dash.dataset.type='dash';
+    Object.keys(LINE_TYPES).forEach(k=>{
+      const opt=document.createElement('option');
+      opt.value=k;opt.textContent=LINE_TYPES[k];opt.selected=(c.dash||'solid')===k;
+      dash.appendChild(opt);
+    });
+    tdDash.appendChild(dash);
+
+    const tdRatio=document.createElement('td');
+    const ratio=document.createElement('input');
+    ratio.type='number';ratio.step='any';ratio.value=c.ratio;ratio.dataset.type='ratio';
+    ratio.title='显示值 = 原始值 ÷ 比例';
+    tdRatio.appendChild(ratio);
+
+    const tdUnit=document.createElement('td');
+    const unit=document.createElement('input');
+    unit.type='text';unit.placeholder='例如 ℃';unit.value=c.unit||'';unit.dataset.type='unit';
+    tdUnit.appendChild(unit);
+
+    const tdAxis=document.createElement('td');
+    const axis=document.createElement('input');
+    axis.type='checkbox';axis.checked=c.axis===2;axis.title='勾选后该曲线绘制到右侧第二纵坐标轴';axis.dataset.type='axis';
+    tdAxis.appendChild(axis);
+
+    tr.append(tdSystem,tdKey,tdColor,tdWidth,tdDash,tdRatio,tdUnit,tdAxis);
+    tbody.appendChild(tr);
+  });
+  $('settingsScope').textContent=`· ${no}#系统 · ${keys.length} 条曲线`;
+  openModal('settingsMask');
+}
+
+$('cancelBtn').onclick=()=>closeModal('settingsMask');
+
+$('applyBtn').onclick=()=>{
+  document.querySelectorAll('#settingRows tr').forEach(tr=>{
+    const key=tr.dataset.key;
+    if(!tempConfigs[key])return;
+    tr.querySelectorAll('[data-type]').forEach(input=>{
+      const type=input.dataset.type;
+      if(type==='axis'){tempConfigs[key].axis=input.checked?2:1;return;}
+      if(type==='width'){
+        let v=Number(input.value);
+        if(!Number.isFinite(v)||v<=0)v=2;
+        tempConfigs[key].width=v;return;
+      }
+      if(type==='ratio'){
+        let v=Number(input.value);
+        if(!Number.isFinite(v)||v===0)v=1;
+        tempConfigs[key].ratio=v;return;
+      }
+      if(type==='color'){tempConfigs[key].color=input.value;return;}
+      if(type==='dash'){tempConfigs[key].dash=input.value;return;}
+      if(type==='unit'){tempConfigs[key].unit=String(input.value).trim();return;}
+    });
+  });
+  configs=tempConfigs;
+  closeModal('settingsMask');
+  for(let no=1;no<=systemCount;no++){
+    renderDropdown(no);
+    drawChart(no);
+    renderStats(no);
+  }
+};
+
+$('autoAxisBtn').onclick=()=>{
+  const rows=[...document.querySelectorAll('#settingRows tr')];
+  if(!rows.length)return;
+  const units=rows.map(tr=>({
+    tr,key:tr.dataset.key,
+    unit:String(tr.querySelector('[data-type="unit"]').value||'').trim()
+  }));
+  const firstUnit=units[0].unit;
+  let left=0,right=0;
+  units.forEach(item=>{
+    const onRight=!!item.unit&&item.unit!==firstUnit;
+    item.tr.querySelector('[data-type="axis"]').checked=onRight;
+    if(onRight)right++;else left++;
+  });
+  const primary=firstUnit||'无单位';
+  notify(`已按单位分配：左轴 ${primary} ${left} 条${right?`，右轴 ${right} 条`:''}`,'success');
+};
+
+/* =========================================================
+ * 计算曲线弹窗
+ * ======================================================= */
+function previewDerived(){
+  const el=$('dvPreview');
+  if(!el)return null;
+  const expr=$('dvExpr').value.trim();
+  if(!expr){
+    el.textContent='输入公式后显示校验结果与预览';
+    el.className='derived-preview';
+    return null;
+  }
+  let compiled;
+  try{
+    compiled=compileExpression(expr,validRefsForDerived(null));
+  }catch(e){
+    el.textContent=`✗ ${e.message}`;
+    el.className='derived-preview err';
+    return null;
+  }
+  if(!dataRows.length){
+    el.textContent='✓ 公式语法正确（导入数据后自动计算）';
+    el.className='derived-preview ok';
+    return {compiled,arr:null,valid:0};
+  }
+  const arr=new Array(dataRows.length);
+  let valid=0,firstIdx=-1;
+  for(let i=0;i<dataRows.length;i++){
+    const v=evalNode(compiled.node,i);
+    if(Number.isFinite(v)){arr[i]=v;valid++;if(firstIdx<0)firstIdx=i;}
+    else arr[i]=null;
+  }
+  if(firstIdx<0){
+    el.textContent='✓ 公式语法正确，但按当前数据计算后没有有效结果（可能引用了全无效字段或除数为 0）';
+    el.className='derived-preview err';
+  }else{
+    el.textContent=`✓ 语法正确 · 有效 ${fmtInt(valid)} / ${fmtInt(dataRows.length)} 点 · 示例：${timeFullAt(firstIdx)} → ${roundNum(arr[firstIdx],3)}`;
+    el.className='derived-preview ok';
+  }
+  return {compiled,arr,valid};
+}
+let previewTimer=null;
+$('dvExpr').addEventListener('input',()=>{
+  if(previewTimer)clearTimeout(previewTimer);
+  previewTimer=setTimeout(previewDerived,140);
+});
+$('dvPicker').addEventListener('change',()=>{
+  const name=$('dvPicker').value;
+  if(!name)return;
+  const input=$('dvExpr');
+  const token=`[${name}]`;
+  const start=input.selectionStart??input.value.length;
+  const end=input.selectionEnd??input.value.length;
+  input.value=input.value.slice(0,start)+token+input.value.slice(end);
+  input.focus();
+  input.selectionStart=input.selectionEnd=start+token.length;
+  $('dvPicker').value='';
+  previewDerived();
+});
+
+function renderDerivedList(){
+  const box=$('derivedList');
+  if(!box)return;
+  if(!derivedDefs.length){
+    box.innerHTML='<div class="hint" style="padding:4px 0 8px">尚未添加计算曲线。</div>';
+  }else{
+    box.innerHTML=derivedDefs.map((d,idx)=>{
+      const err=d._error;
+      const meta=err?`⚠ ${escapeHtml(err)}`:`有效 ${fmtInt(d._validCount||0)} / ${fmtInt(dataRows.length)} 点`;
+      return `<div class="derived-item ${err?'err':''}">
+        <span class="d-name">${escapeHtml(d.name)}${d.unit?`（${escapeHtml(d.unit)}）`:''}</span>
+        <span class="d-formula">${escapeHtml(d.expr)}</span>
+        <span class="d-meta">${meta}</span>
+        <span class="spacer"></span>
+        <button class="btn xs ghost" type="button" data-del-derived="${idx}">删除</button>
+      </div>`;
+    }).join('');
+    box.querySelectorAll('[data-del-derived]').forEach(btn=>{
+      btn.addEventListener('click',()=>deleteDerived(Number(btn.dataset.delDerived)));
+    });
+  }
+  const picker=$('dvPicker');
+  if(picker){
+    const prev=picker.value;
+    picker.innerHTML='<option value="">选择字段…</option>';
+    const frag=document.createDocumentFragment();
+    headers.forEach(name=>{
+      const opt=document.createElement('option');
+      opt.value=name;opt.textContent=name;
+      frag.appendChild(opt);
+    });
+    picker.appendChild(frag);
+    picker.value=prev|| '';
+  }
+}
+
+function openDerivedModal(){
+  renderDerivedList();
+  previewDerived();
+  openModal('derivedMask');
+}
+
+function refreshAfterDerivedChange(){
+  baseNumericHeaders=buildBaseNumericHeaders();
+  headers=baseNumericHeaders.concat(derivedDefs.map(d=>d.name));
+  // 清理已不存在的配置
+  Object.keys(configs).forEach(k=>{if(!headers.includes(k))delete configs[k];});
+  ensureConfigs();
+  for(let no=1;no<=systemCount;no++){
+    selectedKeys[no]=(selectedKeys[no]||[]).filter(k=>headers.includes(k));
+    renderDropdown(no);
+    drawChart(no);
+    renderStats(no);
+    updatePanelBadges(no);
+  }
+  renderOverview();
+  renderDerivedList();
+}
+
+function addDerived(){
+  const name=$('dvName').value.trim();
+  const expr=$('dvExpr').value.trim();
+  const unit=$('dvUnit').value.trim();
+  const el=$('dvPreview');
+  if(!name){el.textContent='✗ 请填写曲线名称';el.className='derived-preview err';$('dvName').focus();return;}
+  if(name===xKey||/^时间$/.test(name)){el.textContent='✗ 曲线名称不能与时间列相同';el.className='derived-preview err';return;}
+  if(allColumns.includes(name)||derivedDefs.some(d=>d.name===name)){el.textContent=`✗ 已存在同名字段「${name}」，请换一个名称`;el.className='derived-preview err';return;}
+  if(!expr){el.textContent='✗ 请填写公式';el.className='derived-preview err';$('dvExpr').focus();return;}
+  const preview=previewDerived();
+  if(!preview){return;}
+  derivedDefs.push({name,expr,unit});
+  recomputeDerived();
+  const last=derivedDefs[derivedDefs.length-1];
+  if(last._error){
+    derivedDefs.pop();recomputeDerived();
+    el.textContent=`✗ ${last._error}`;el.className='derived-preview err';
+    return;
+  }
+  refreshAfterDerivedChange();
+  $('dvName').value='';$('dvUnit').value='';$('dvExpr').value='';
+  el.textContent='输入公式后显示校验结果与预览';el.className='derived-preview';
+  notify(`已添加计算曲线「${name}」，可在各系统的「📈 显示曲线」中勾选`,'success');
+}
+
+function deleteDerived(idx){
+  const def=derivedDefs[idx];
+  if(!def)return;
+  derivedDefs.splice(idx,1);
+  delete configs[def.name];
+  recomputeDerived();
+  refreshAfterDerivedChange();
+  notify(`已删除计算曲线「${def.name}」`);
+}
+
+$('dvAddBtn').addEventListener('click',addDerived);
+$('dvName').addEventListener('keydown',e=>{if(e.key==='Enter')$('dvExpr').focus()});
+$('dvExpr').addEventListener('keydown',e=>{if(e.key==='Enter')addDerived()});
+
+/* =========================================================
+ * 图片导出
+ * ======================================================= */
 function getImage(no){
   const chart=charts[no];
   if(!chart)throw 0;
   return chart.getDataURL({
     type:'png',
     pixelRatio:2,
-    backgroundColor:currentTheme==='dark'?'#1f2937':'#fff'
+    backgroundColor:currentTheme==='dark'?'#151f33':'#ffffff'
   });
 }
-
 function saveChartImage(no){
   try{
     const a=document.createElement('a');
     a.href=getImage(no);
-    a.download=`${no}号系统-${Date.now()}.png`;
+    a.download=`${fileBaseName()}_${no}号系统_曲线_${timestampTag()}.png`;
     document.body.appendChild(a);
     a.click();
     a.remove();
-  }catch(e){notify('图片保存失败')}
+  }catch(e){notify('图片保存失败','error')}
 }
-
 async function copyChartImage(no){
   try{
     if(!navigator.clipboard||typeof ClipboardItem==='undefined')throw 0;
     const blob=await(await fetch(getImage(no))).blob();
     await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);
-    notify(`${no}号系统图表图片已复制到剪贴板。`);
+    notify(`${no}#系统图表图片已复制到剪贴板。`,'success');
   }catch(e){
-    notify('图片复制失败，请使用 HTTPS、localhost 或现代浏览器。');
+    notify('图片复制失败，请使用 HTTPS、localhost 或现代浏览器。','error');
   }
 }
 
-/* 根据当前可视数据量动态计算横轴标签及网格间距 */
-function calcXAxisDensity(){
-  const count=rows.length;
-  if(count<=12)return {label:0,grid:0};
-  if(count<=30)return {label:1,grid:1};
-  if(count<=60)return {label:2,grid:2};
-  if(count<=120)return {label:4,grid:4};
-  if(count<=240)return {label:9,grid:9};
-  return {label:Math.ceil(count/24)-1,grid:Math.ceil(count/24)-1};
-}
-
-/* 根据纵轴可视范围动态计算纵轴主刻度数量 */
-function calcYAxisDensity(){
-  const h=document.querySelector('.chart-box')?.clientHeight||480;
-  return Math.max(4,Math.min(10,Math.floor(h/55)));
-}
-
-/* 仅清理浮点运算噪声（如 0.30000000000000004），不改变原始小数位 */
-function trimFloatNumber(n){
-  if(!Number.isFinite(n))return '';
-  return String(Number(n.toPrecision(15)));
-}
-
-/* 提示框显示值：比例为 1 时直接使用原始文本，保留原有小数位；否则仅做比例换算 */
-function formatDisplayValue(key,raw){
-  if(raw===null||raw===undefined)return null;
-  const text=String(raw).trim();
-  if(text===''||text==='-')return null;
-
-  const ratio=Number(configs[key]?.ratio);
-  const safe=Number.isFinite(ratio)&&ratio!==0?ratio:1;
-  if(safe===1)return text;
-
-  const n=toNumber(raw);
-  if(n===null)return text;
-  return trimFloatNumber(n/safe);
-}
-
-function drawChart(no){
-  const chart=charts[no];
-  if(!chart)return;
-  const keys=selectedKeys[no]||[];
-  const dark=currentTheme==='dark';
-  const text=dark?'#e5e7eb':'#263238';
-  const muted=dark?'#aab4c3':'#718096';
-  const split=dark?'#374151':'#d9e2ec';
-
-  if(!keys.length){
-    chart.clear();
-    chart.setOption({
-      title:{
-        text:rows.length?`${no}#系统：请选择曲线`:`${no}#系统：请先导入数据`,
-        left:'center',
-        top:'middle',
-        textStyle:{color:muted,fontSize:18,fontWeight:'normal'}
-      },
-      xAxis:{show:false},
-      yAxis:{show:false},
-      series:[]
-    });
-    return;
+/* =========================================================
+ * 文件读取与解析
+ * ======================================================= */
+function decodeCsv(buffer){
+  try{
+    return {text:new TextDecoder('utf-8',{fatal:true}).decode(buffer).replace(/^\uFEFF/,''),encoding:'UTF-8'};
+  }catch(e){
+    return {text:new TextDecoder('gb18030').decode(buffer).replace(/^\uFEFF/,''),encoding:'GB18030'};
   }
-
-  const density=calcXAxisDensity();
-  const labels=xLabels();
-  const full=fullX();
-
-  const shownKeys=keys.filter(k=>configs[k]);
-  const primaryKeys=shownKeys.filter(k=>configs[k].axis!==2);
-  const secondaryKeys=shownKeys.filter(k=>configs[k].axis===2);
-  const hasSecondAxis=secondaryKeys.length>0;
-
-  const series=shownKeys.map(key=>{
-    const c=configs[key];
-
-    const ratio=Number(c.ratio);
-    const safe=Number.isFinite(ratio)&&ratio!==0?ratio:1;
-
-    return {
-      name:displayName(key),
-      type:'line',
-      yAxisIndex:c.axis===2?1:0,
-      smooth:true,
-      showSymbol:false,
-      connectNulls:false,
-      symbol:'circle',
-      symbolSize:4,
-      unit:c.unit||'',
-      animation:true,
-      animationDuration:180,
-      animationDurationUpdate:120,
-      lineStyle:{color:c.color,width:Number(c.width)>0?Number(c.width):2},
-      itemStyle:{color:c.color},
-      data:rows.map(r=>{
-        const v=toNumber(r[key]);
-        return v===null?null:v/safe;
-      })
-    };
-  });
-
-  const units=[...new Set(primaryKeys.map(k=>configs[k]?.unit||'').filter(Boolean))];
-  const secondUnits=[...new Set(secondaryKeys.map(k=>configs[k]?.unit||'').filter(Boolean))];
-
-  const yAxisLabel={
-    color:muted,
-    hideOverlap:true,
-    formatter:v=>{
-      const n=Number(v);
-      return Number.isFinite(n)?trimFloatNumber(n):v;
-    }
-  };
-
-  const buildYAxis=(axisUnits,secondary,visible)=>({
-    type:'value',
-    scale:true,
-    show:visible,
-    position:secondary?'right':'left',
-    splitNumber:calcYAxisDensity(),
-    minInterval:0,
-    name:axisUnits.length===1?`修正后数值（${axisUnits[0]}）`:'修正后数值',
-    nameLocation:'middle',
-    nameGap:48,
-    nameTextStyle:{color:muted,fontSize:13},
-    axisLabel:yAxisLabel,
-    axisLine:{lineStyle:{color:muted}},
-    axisTick:{show:true},
-    minorTick:{show:true,splitNumber:2},
-    splitLine:{
-      show:!secondary,
-      lineStyle:{type:'dashed',color:split,opacity:.85}
-    },
-    minorSplitLine:{
-      show:!secondary,
-      lineStyle:{type:'dotted',color:split,opacity:.45}
-    }
-  });
-
-  const yAxis=[buildYAxis(units,false,primaryKeys.length>0||!hasSecondAxis)];
-  if(hasSecondAxis)yAxis.push(buildYAxis(secondUnits,true,true));
-
-  chart.clear();
-  chart.setOption({
-    animation:true,
-    animationDuration:180,
-    animationDurationUpdate:120,
-    backgroundColor:'transparent',
-
-    title:{
-      text:`${no}#系统`,
-      left:'center',
-      top:12,
-      textStyle:{color:text}
-    },
-
-    textStyle:{color:text},
-
-    tooltip:{
-      trigger:'axis',
-      confine:true,
-      transitionDuration:.15,
-      formatter(params){
-        if(!Array.isArray(params))params=[params];
-        const index=params[0]?.dataIndex||0;
-        let html=`<div style="margin-bottom:5px">${full[index]||''}</div>`;
-
-        params.forEach(item=>{
-          const key=shownKeys[item.seriesIndex];
-          if(!key)return;
-          const value=formatDisplayValue(key,rows[index]?.[key]);
-          if(value===null)return;
-          const unit=configs[key]?.unit||'';
-
-          html+=`
-            <div>
-              <span style="
-                display:inline-block;
-                width:9px;height:9px;
-                margin-right:5px;
-                border-radius:50%;
-                background:${item.color};
-              "></span>
-              ${item.seriesName}：<b>${value}${unit}</b>
-            </div>`;
-        });
-
-        return html;
-      }
-    },
-
-    legend:{
-      type:'scroll',
-      orient:'vertical',
-      right:hasSecondAxis?58:12,
-      top:'middle',
-      width:145,
-      textStyle:{color:text}
-    },
-
-    toolbox:{
-      right:18,
-      feature:{restore:{title:'还原'}},
-      iconStyle:{borderColor:muted}
-    },
-
-    grid:{
-      left:75,
-      right:hasSecondAxis?265:175,
-      top:65,
-      bottom:95,
-      containLabel:true
-    },
-
-    xAxis:{
-      type:'category',
-      boundaryGap:false,
-      data:labels,
-      axisLabel:{
-        color:muted,
-        hideOverlap:true,
-        interval:density.label,
-        animation:true
-      },
-      axisLine:{lineStyle:{color:muted}},
-      axisTick:{show:true,interval:density.grid,alignWithLabel:true},
-      splitLine:{
-        show:true,
-        interval:density.grid,
-        lineStyle:{
-          type:'dashed',
-          color:split,
-          opacity:.65
-        }
-      }
-    },
-
-    yAxis,
-
-    dataZoom:[
-      {
-        type:'inside',
-        xAxisIndex:0,
-        start:0,
-        end:100,
-        filterMode:'none',
-        realtime:true,
-        zoomOnMouseWheel:true,
-        moveOnMouseMove:true,
-        moveOnMouseWheel:false,
-        preventDefaultMouseMove:true,
-        throttle:16
-      },
-      {
-        type:'slider',
-        xAxisIndex:0,
-        start:0,
-        end:100,
-        bottom:35,
-        filterMode:'none',
-        realtime:true,
-        animation:true,
-        animationDurationUpdate:160,
-        throttle:16
-      },
-      {
-        type:'inside',
-        yAxisIndex:0,
-        start:0,
-        end:100,
-        filterMode:'none',
-        realtime:true,
-        zoomOnMouseWheel:true,
-        moveOnMouseMove:true,
-        throttle:16
-      },
-      {
-        type:'slider',
-        yAxisIndex:0,
-        start:0,
-        end:100,
-        right:hasSecondAxis?32:8,
-        width:18,
-        filterMode:'none',
-        realtime:true,
-        animation:true,
-        animationDurationUpdate:160,
-        throttle:16
-      },
-      ...(hasSecondAxis?[
-        {
-          type:'inside',
-          yAxisIndex:1,
-          start:0,
-          end:100,
-          filterMode:'none',
-          realtime:true,
-          zoomOnMouseWheel:true,
-          moveOnMouseMove:true,
-          throttle:16
-        },
-        {
-          type:'slider',
-          yAxisIndex:1,
-          start:0,
-          end:100,
-          right:8,
-          width:18,
-          filterMode:'none',
-          realtime:true,
-          animation:true,
-          animationDurationUpdate:160,
-          throttle:16
-        }
-      ]:[])
-    ],
-
-    series
-  },true);
-
-  /*
-   * 缩放过程中不重绘整张图，只让 ECharts 自己实时更新坐标轴。
-   * 这样可以避免拖动时闪烁，获得类似图片查看器的顺滑缩放手感。
-   */
-  chart.off('datazoom');
-  chart.on('datazoom',()=>{
-    const option=chart.getOption();
-    const zoom=option.dataZoom||[];
-    const xZoom=zoom.find(z=>z.xAxisIndex!==undefined);
-    const xStart=xZoom?.start??0;
-    const xEnd=xZoom?.end??100;
-    const visible=Math.max(
-      1,
-      Math.round(rows.length*(xEnd-xStart)/100)
-    );
-
-    const next={
-      xAxis:{
-        axisLabel:{
-          interval:visible<=12?0:
-            visible<=30?1:
-            visible<=60?2:
-            visible<=120?4:
-            Math.ceil(visible/24)-1
-        },
-        axisTick:{
-          interval:visible<=12?0:
-            visible<=30?1:
-            visible<=60?2:
-            visible<=120?4:
-            Math.ceil(visible/24)-1
-        },
-        splitLine:{
-          interval:visible<=12?0:
-            visible<=30?1:
-            visible<=60?2:
-            visible<=120?4:
-            Math.ceil(visible/24)-1
-        }
-      },
-      yAxis:(option.yAxis||[]).map(()=>({splitNumber:calcYAxisDensity()}))
-    };
-
-    chart.setOption(next,{lazyUpdate:true,silent:true});
-  });
 }
 
-function initData(data){
-  const first=!headers.length;
+function setDropZoneLoaded(fileName,rows,cols,extra){
+  const drop=$('fileDrop');
+  drop.classList.add('compact');
+  $('dropTitle').textContent=`✅ 已加载：${fileName}`;
+  $('dropSub').textContent=`${fmtInt(rows)} 行 × ${cols} 列${extra?' · '+extra:''} · 点击或拖拽可更换文件`;
+}
+function resetDropZone(){
+  const drop=$('fileDrop');
+  drop.classList.remove('compact');
+  $('dropTitle').textContent='📂 点击选择文件，或将文件拖到这里';
+  $('dropSub').textContent='支持 CSV、XLSX、XLS 格式 · 自动识别 UTF-8 / GBK / GB18030 · 本地解析，数据不上传';
+}
 
-  rows=data
-    .filter(r=>r&&typeof r==='object')
-    .map(r=>{
-      const o={};
-      Object.keys(r).forEach(k=>{
-        const key=String(k).replace(/^\uFEFF/,'').trim();
-        o[key]=r[k];
+function parseCsv(file){
+  const reader=new FileReader();
+  reader.onload=e=>{
+    try{
+      const {text,encoding}=decodeCsv(e.target.result);
+      Papa.parse(text,{
+        header:false,
+        skipEmptyLines:'greedy',
+        dynamicTyping:false,
+        complete:r=>{
+          try{
+            loadDataset(r.data,file.name,encoding);
+          }catch(err){notify(err.message||'CSV 数据解析失败','error')}
+        },
+        error:()=>notify('CSV 文件解析失败。','error')
       });
-      return o;
-    });
-
-  if(!rows.length)return notify('文件中没有可用数据。');
-
-  headers=Object.keys(rows[0]).map(k=>String(k).trim()).filter(Boolean);
-  if(!headers.length)return notify('未识别到字段名。');
-
-  xKey=headers.includes('时间')?'时间':headers[0];
-  initConfigs(first);
-  applyTheme(currentTheme);
-  for(let no=1;no<=systemCount;no++){
-    renderDropdown(no);
-  }
+    }catch(err){notify('CSV 文件编码无法识别或解析失败。','error')}
+  };
+  reader.onerror=()=>notify('文件读取失败。','error');
+  reader.readAsArrayBuffer(file);
 }
 
-function openSettings(no){
-  const keys=selectedKeys[no];
-  if(!keys.length)return notify(`请先在${no}#系统的“显示曲线”中选择曲线。`);
-
-  tempConfigs=clone(configs);
-  const tbody=$('settingRows');
-  tbody.innerHTML='';
-
-  keys.forEach(key=>{
-    const c=tempConfigs[key];
-    const tr=document.createElement('tr');
-
-    const cell=(value)=>{
-      const td=document.createElement('td');
-      td.textContent=value;
-      return td;
-    };
-
-    const color=document.createElement('input');
-    color.type='color';
-    color.value=c.color;
-    color.dataset.key=key;
-    color.dataset.type='color';
-
-    const width=document.createElement('input');
-    width.type='number';
-    width.min='.5';
-    width.step='.5';
-    width.value=c.width;
-    width.dataset.key=key;
-    width.dataset.type='width';
-
-    const ratio=document.createElement('input');
-    ratio.type='number';
-    ratio.step='.1';
-    ratio.value=c.ratio;
-    ratio.dataset.key=key;
-    ratio.dataset.type='ratio';
-
-    const unit=document.createElement('input');
-    unit.type='text';
-    unit.placeholder='例如 ℃';
-    unit.value=c.unit||'';
-    unit.dataset.key=key;
-    unit.dataset.type='unit';
-
-    const axis=document.createElement('input');
-    axis.type='checkbox';
-    axis.checked=c.axis===2;
-    axis.title='勾选后该曲线绘制到右侧第二纵坐标轴';
-    axis.dataset.key=key;
-    axis.dataset.type='axis';
-
-    const td=(input)=>{
-      const cell=document.createElement('td');
-      cell.appendChild(input);
-      return cell;
-    };
-
-    tr.append(cell(`${no}#系统`),cell(key),td(color),td(width),td(ratio),td(unit),td(axis));
-    tbody.appendChild(tr);
-  });
-
-  $('mask').style.display='flex';
+function parseExcel(file){
+  const reader=new FileReader();
+  reader.onload=e=>{
+    try{
+      const book=XLSX.read(e.target.result,{type:'array',cellDates:true});
+      const sheet=book.Sheets[book.SheetNames[0]];
+      const matrix=XLSX.utils.sheet_to_json(sheet,{header:1,defval:'',raw:true,blankrows:false});
+      loadDataset(matrix,file.name,'Excel');
+    }catch(err){notify(err.message||'Excel 文件解析失败。','error')}
+  };
+  reader.onerror=()=>notify('文件读取失败。','error');
+  reader.readAsArrayBuffer(file);
 }
 
-function closeSettings(){$('mask').style.display='none'}
-$('cancelBtn').onclick=closeSettings;
+function processFile(file){
+  if(!file)return;
+  const name=file.name.toLowerCase();
+  if(name.endsWith('.csv'))return parseCsv(file);
+  if(name.endsWith('.xlsx')||name.endsWith('.xls'))return parseExcel(file);
+  notify('请选择 CSV、XLSX 或 XLS 文件。','error');
+}
 
-$('applyBtn').onclick=()=>{
-  document.querySelectorAll('#settingRows input').forEach(input=>{
-    const key=input.dataset.key;
-    const type=input.dataset.type;
-
-    if(type==='axis'){
-      tempConfigs[key].axis=input.checked?2:1;
-      return;
-    }
-
-    let value=input.value;
-
-    if(type==='width'){
-      value=Number(value);
-      if(!Number.isFinite(value)||value<=0)value=2;
-    }
-
-    if(type==='ratio'){
-      value=Number(value);
-      if(!Number.isFinite(value)||value===0)value=1;
-    }
-
-    tempConfigs[key][type]=value;
-  });
-
-  configs=tempConfigs;
-  closeSettings();
+function loadDataset(matrix,fileName,encoding){
+  matrixToDataset(matrix,fileName);
+  zoomState={};
+  linkedZoom=null;
+  Object.keys(statsTimers).forEach(k=>{clearTimeout(statsTimers[k]);delete statsTimers[k];});
+  initConfigs();
+  setDropZoneLoaded(fileName,dataRows.length,datasetNotes.rawColumnCount,encoding);
   for(let no=1;no<=systemCount;no++){
+    selectorState[no]={q:'',cat:'all',hideInvalid:true};
     renderDropdown(no);
     drawChart(no);
+    renderStats(no);
+    updatePanelBadges(no);
   }
-};
+  renderOverview();
+  notify(`已加载 ${fileName}：${fmtInt(dataRows.length)} 行 × ${allColumns.length} 列${encoding?`（${encoding}）`:''}`,'success');
+}
 
-$('mask').onclick=e=>{
-  if(e.target===$('mask'))closeSettings();
-};
+$('fileInput').addEventListener('change',e=>{
+  const file=e.target.files?.[0];
+  processFile(file);
+  e.target.value='';
+});
+const drop=$('fileDrop');
+drop.addEventListener('click',e=>{
+  if(e.target!==$('fileInput'))$('fileInput').click();
+});
+drop.addEventListener('dragover',e=>{e.preventDefault();drop.classList.add('dragover');});
+drop.addEventListener('dragleave',()=>drop.classList.remove('dragover'));
+drop.addEventListener('drop',e=>{
+  e.preventDefault();
+  drop.classList.remove('dragover');
+  processFile(e.dataTransfer.files?.[0]);
+});
 
+/* =========================================================
+ * 配置导出与保存
+ * ======================================================= */
 function getState(){
   return {
+    version:2,
     configs:clone(configs),
     selectedKeys:clone(selectedKeys),
     theme:currentTheme,
-    systemCount
+    systemCount,
+    options:clone(options),
+    derived:derivedDefs.map(d=>({name:d.name,expr:d.expr,unit:d.unit||''}))
   };
 }
 
@@ -1240,44 +3003,43 @@ function escapeJson(v){
 
 function buildExportHtml(){
   const root=document.documentElement.cloneNode(true);
-
-  /* 导出干净模板：去掉运行时生成的系统面板、设置行与旧的状态脚本，避免重复叠加 */
-  const systems=root.querySelector('#systems');
-  if(systems)systems.innerHTML='';
-  const settingRows=root.querySelector('#settingRows');
-  if(settingRows)settingRows.innerHTML='';
+  const clear=sel=>root.querySelectorAll(sel).forEach(el=>{el.innerHTML=''});
+  clear('#systems');
+  clear('#settingRows');
+  clear('#overview');
+  clear('#qualityBody');
+  clear('#derivedList');
+  clear('#dvPicker');
+  root.querySelectorAll('.mask.show').forEach(m=>m.classList.remove('show'));
   root.querySelectorAll('details.curve-selector[open]').forEach(d=>d.removeAttribute('open'));
-  root.querySelectorAll('head script:not([src])').forEach(s=>s.remove());
-
-  const state=
-    `<script id="monitor-state-script">window.__MONITOR_TEMPLATE_STATE__=${escapeJson(getState())};<\/script>`;
-  /* 状态脚本放在 <meta charset> 之后、正文脚本之前，保证中文键名编码正确 */
+  root.querySelectorAll('script#monitor-state-script').forEach(s=>s.remove());
+  root.querySelectorAll('#toastWrap .toast').forEach(t=>t.remove());
+  const fileNameEl=root.querySelector('#dropTitle');
+  if(fileNameEl)fileNameEl.textContent='📂 点击选择文件，或将文件拖到这里';
+  const dropSubEl=root.querySelector('#dropSub');
+  if(dropSubEl)dropSubEl.textContent='支持 CSV、XLSX、XLS 格式 · 自动识别 UTF-8 / GBK / GB18030 · 本地解析，数据不上传';
+  const dropEl=root.querySelector('#fileDrop');
+  if(dropEl)dropEl.classList.remove('compact');
+  const overview=root.querySelector('#overview');
+  if(overview)overview.classList.add('hidden');
+  const qualitySummary=root.querySelector('#qualitySummary');
+  if(qualitySummary)qualitySummary.textContent='';
+  const qualityCount=root.querySelector('#qualityCount');
+  if(qualityCount)qualityCount.textContent='';
+  const dvPreview=root.querySelector('#dvPreview');
+  if(dvPreview){dvPreview.textContent='输入公式后显示校验结果与预览';dvPreview.className='derived-preview';}
+  const qs=root.querySelector('#qualitySearch');
+  if(qs)qs.setAttribute('value','');
+  const state=`<script id="monitor-state-script">window.__MONITOR_TEMPLATE_STATE__=${escapeJson(getState())};<\/script>`;
   return root.outerHTML.replace('<meta charset="UTF-8">',`<meta charset="UTF-8">\n${state}`);
 }
 
-function downloadText(name,text){
-  const blob=new Blob([text],{type:'text/html;charset=utf-8'});
-  const url=URL.createObjectURL(blob);
-  const a=document.createElement('a');
-  a.href=url;
-  a.download=name;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(()=>URL.revokeObjectURL(url),1000);
-}
-
-$('exportBtn').onclick=()=>{
-  downloadText(
-    '数据曲线工具-已保存配置.html',
-    '<!DOCTYPE html>\n'+buildExportHtml()
-  );
-  notify('HTML 已保存。');
-};
-
-$('copyBtn').onclick=async()=>{
+$('exportBtn').addEventListener('click',()=>{
+  downloadText('数据曲线分析工具-已保存配置.html','<!DOCTYPE html>\n'+buildExportHtml());
+  notify('HTML 已保存。','success');
+});
+$('copyBtn').addEventListener('click',async()=>{
   const html='<!DOCTYPE html>\n'+buildExportHtml();
-
   try{
     await navigator.clipboard.writeText(html);
   }catch(e){
@@ -1287,107 +3049,69 @@ $('copyBtn').onclick=async()=>{
     textarea.style.left='-9999px';
     document.body.appendChild(textarea);
     textarea.select();
-    document.execCommand('copy');
+    try{document.execCommand('copy')}catch(err){}
     textarea.remove();
   }
-
-  notify('完整 HTML 代码已经复制到剪贴板。');
-};
-
-function decodeCsv(buffer){
-  try{
-    return new TextDecoder('utf-8',{fatal:true}).decode(buffer).replace(/^\uFEFF/,'');
-  }catch(e){
-    return new TextDecoder('gb18030').decode(buffer).replace(/^\uFEFF/,'');
-  }
-}
-
-function parseCsv(file){
-  const reader=new FileReader();
-
-  reader.onload=e=>{
-    try{
-      Papa.parse(decodeCsv(e.target.result),{
-        header:true,
-        skipEmptyLines:'greedy',
-        dynamicTyping:false,
-        complete:r=>{
-          if(!r.data?.length)return notify('文件中没有可用数据。');
-          initData(r.data);
-        },
-        error:()=>notify('CSV 文件解析失败。')
-      });
-    }catch(e){notify('CSV 文件编码无法识别或解析失败。')}
-  };
-
-  reader.readAsArrayBuffer(file);
-}
-
-function parseExcel(file){
-  const reader=new FileReader();
-
-  reader.onload=e=>{
-    try{
-      const book=XLSX.read(e.target.result,{type:'array',cellDates:true});
-      const sheet=book.Sheets[book.SheetNames[0]];
-      const data=XLSX.utils.sheet_to_json(sheet,{defval:''});
-      if(!data.length)return notify('文件中没有可用数据。');
-      initData(data);
-    }catch(e){notify('Excel 文件解析失败。')}
-  };
-
-  reader.readAsArrayBuffer(file);
-}
-
-function processFile(file){
-  if(!file)return;
-  const name=file.name.toLowerCase();
-
-  if(name.endsWith('.csv'))return parseCsv(file);
-  if(name.endsWith('.xlsx')||name.endsWith('.xls'))return parseExcel(file);
-
-  notify('请选择 CSV、XLSX 或 XLS 文件。');
-}
-
-$('fileInput').onchange=e=>processFile(e.target.files[0]);
-
-const drop=$('fileDrop');
-
-drop.onclick=e=>{
-  if(e.target!==$('fileInput'))$('fileInput').click();
-};
-
-drop.ondragover=e=>{
-  e.preventDefault();
-  drop.classList.add('dragover');
-};
-
-drop.ondragleave=()=>drop.classList.remove('dragover');
-
-drop.ondrop=e=>{
-  e.preventDefault();
-  drop.classList.remove('dragover');
-  processFile(e.dataTransfer.files[0]);
-};
-
-window.addEventListener('resize',()=>{
-  Object.keys(charts).forEach(k=>charts[k].resize());
+  notify('完整 HTML 代码已经复制到剪贴板。','success');
 });
 
-function emptyChart(chart,title){
-  chart.setOption({
-    title:{
-      text:title,
-      left:'center',
-      top:'middle',
-      textStyle:{color:'#94a3b8',fontSize:18,fontWeight:'normal'}
-    },
-    xAxis:{show:false},
-    yAxis:{show:false},
-    series:[]
-  });
-}
+/* =========================================================
+ * 事件绑定
+ * ======================================================= */
+$('themeBtn').addEventListener('click',()=>applyTheme(currentTheme==='dark'?'light':'dark'));
+$('derivedBtn').addEventListener('click',openDerivedModal);
+$('addSystemBtn').addEventListener('click',addSystem);
+$('removeSystemBtn').addEventListener('click',removeSystem);
 
+$('linkZoomChk').addEventListener('change',e=>{
+  options.linkZoom=e.target.checked;
+  if(options.linkZoom){
+    // 以 1# 系统当前缩放为基准同步
+    const base=charts[1]?getXZoomFromChart(charts[1]):{start:0,end:100};
+    linkedZoom=base;
+    applyingLink=true;
+    for(let no=1;no<=systemCount;no++){
+      zoomState[no]={start:base.start,end:base.end};
+      if(no!==1)applyZoomToChart(no,base);
+    }
+    setTimeout(()=>{applyingLink=false;},40);
+    notify('已开启联动缩放：缩放任一系统横轴，其余系统同步');
+  }else{
+    linkedZoom=null;
+    notify('已关闭联动缩放');
+  }
+});
+
+$('filterInvalidChk').addEventListener('change',e=>{
+  options.filterInvalid=e.target.checked;
+  if(!dataRows.length)return;
+  valueCache=new Map();
+  recomputeDerived();
+  for(let no=1;no<=systemCount;no++){
+    renderDropdown(no);
+    drawChart(no);
+    renderStats(no);
+  }
+  renderOverview();
+  if($('qualityMask').classList.contains('show'))renderQualityRows();
+  notify(options.filterInvalid?'已开启无效值过滤（3276.7 / 65535 等不再参与绘图与统计）':'已关闭无效值过滤：无效值将按原始数值绘制','success');
+});
+
+$('qualitySearch').addEventListener('input',e=>{qualityState.q=e.target.value.trim();renderQualityRows();});
+$('qualityFilter').addEventListener('change',e=>{qualityState.filter=e.target.value;renderQualityRows();});
+$('exportQualityBtn').addEventListener('click',exportQualityCsv);
+
+let resizeTimer=null;
+window.addEventListener('resize',()=>{
+  if(resizeTimer)clearTimeout(resizeTimer);
+  resizeTimer=setTimeout(()=>{
+    for(let no=1;no<=systemCount;no++)charts[no]?.resize();
+  },80);
+});
+
+/* =========================================================
+ * 应用初始化
+ * ======================================================= */
 function initApp(){
   const saved=window.__MONITOR_TEMPLATE_STATE__||{};
   const savedCount=Number(saved.systemCount);
@@ -1397,13 +3121,54 @@ function initApp(){
 
   selectedKeys={};
   for(let no=1;no<=systemCount;no++){
-    const list=saved.selectedKeys?.[no];
+    const list=saved.selectedKeys?saved.selectedKeys[no]:null;
     selectedKeys[no]=Array.isArray(list)?list.slice():[];
+    selectorState[no]={q:'',cat:'all',hideInvalid:true};
   }
 
+  options={
+    filterInvalid:saved.options&&saved.options.filterInvalid===false?false:true,
+    linkZoom:!!(saved.options&&saved.options.linkZoom)
+  };
+  derivedDefs=Array.isArray(saved.derived)
+    ?saved.derived.filter(d=>d&&d.name&&d.expr).map(d=>({name:String(d.name),expr:String(d.expr),unit:String(d.unit||'')}))
+    :[];
+
+  if(saved.theme)currentTheme=saved.theme==='dark'?'dark':'light';
+  if(saved.configs)configs=clone(saved.configs);
+
   buildSystemUI();
-  applyTheme(saved.theme||'light');
+  resetDropZone();
+  applyTheme(currentTheme);
 }
+
+/* 供自动化测试与调试使用（只读接口） */
+window.__CURVE_TOOL__={
+  get rows(){return dataRows},
+  get headers(){return headers.slice()},
+  get allColumns(){return allColumns.slice()},
+  get columnMeta(){return columnMeta},
+  get xKey(){return xKey},
+  get selectedKeys(){return clone(selectedKeys)},
+  get configs(){return clone(configs)},
+  get options(){return clone(options)},
+  get derivedDefs(){return clone(derivedDefs.map(d=>({name:d.name,expr:d.expr,unit:d.unit||'',error:d._error||null})))},
+  get timeInfo(){return clone(timeInfo)},
+  get notes(){return clone(datasetNotes)},
+  get sentinelTotals(){return clone(sentinelTotals)},
+  get charts(){return charts},
+  getNumericArray,
+  getStats:(no)=>{const s=getStatsScope(no);return s},
+  getStatsKeys:(no,keys)=>{
+    const s=getStatsScope(no);
+    return keys.map(k=>({key:k,...computeStatsForKey(k,s.start,s.end)}));
+  },
+  drawChart,
+  renderStats,
+  getState,
+  buildExportHtml,
+  loadDataset
+};
 
 initApp();
 </script>
