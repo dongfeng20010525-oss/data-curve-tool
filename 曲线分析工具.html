@@ -1,0 +1,1327 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>数据曲线工具</title>
+
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+
+<style>
+:root{
+  --body-bg:#f3f6fa;
+  --panel-bg:#fff;
+  --sub-bg:#fbfcfe;
+  --text:#263238;
+  --title:#1f2d3d;
+  --muted:#718096;
+  --border:#e3e8ef;
+  --input-bg:#fff;
+  --primary:#1677ff;
+  --primary-hover:#0958d9;
+  --secondary:#64748b;
+  --shadow:rgba(31,45,61,.08)
+}
+html.dark{
+  --body-bg:#111827;
+  --panel-bg:#1f2937;
+  --sub-bg:#182230;
+  --text:#e5e7eb;
+  --title:#f8fafc;
+  --muted:#aab4c3;
+  --border:#374151;
+  --input-bg:#273449;
+  --primary:#3b82f6;
+  --primary-hover:#60a5fa;
+  --shadow:rgba(0,0,0,.3)
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  padding:24px;
+  color:var(--text);
+  background:var(--body-bg);
+  font-family:"Microsoft YaHei",Arial,sans-serif;
+  transition:.25s
+}
+.container{
+  width:100%;
+  max-width:1400px;
+  margin:auto;
+  padding:24px;
+  background:var(--panel-bg);
+  border:1px solid var(--border);
+  border-radius:14px;
+  box-shadow:0 8px 30px var(--shadow)
+}
+.topbar{
+  display:flex;
+  justify-content:flex-end;
+  gap:8px;
+  margin-bottom:4px
+}
+h1{
+  margin:0 0 8px;
+  text-align:center;
+  font-size:26px;
+  color:var(--title)
+}
+.desc{
+  margin:0 0 20px;
+  text-align:center;
+  color:var(--muted);
+  font-size:14px
+}
+.toolbar{
+  display:flex;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:8px;
+  margin:16px 0
+}
+button{
+  padding:9px 16px;
+  border:0;
+  border-radius:5px;
+  color:#fff;
+  background:var(--primary);
+  cursor:pointer;
+  font-family:inherit;
+  transition:.15s
+}
+button:hover{background:var(--primary-hover)}
+button.secondary{background:var(--secondary)}
+button.secondary:hover{background:#475569}
+button.theme-button{
+  color:var(--text);
+  background:var(--input-bg);
+  border:1px solid var(--border)
+}
+button.theme-button:hover{
+  color:var(--primary);
+  border-color:var(--primary)
+}
+button.image-button{
+  padding:8px 12px;
+  font-size:13px
+}
+button:disabled{
+  opacity:.5;
+  cursor:not-allowed
+}
+.system-add-bar{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:12px;
+  flex-wrap:wrap;
+  margin-top:18px
+}
+.system-count-hint{
+  color:var(--muted);
+  font-size:13px
+}
+.file-drop{
+  min-height:150px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-direction:column;
+  gap:10px;
+  padding:24px;
+  border:2px dashed #8db8f5;
+  border-radius:12px;
+  color:#3567a8;
+  background:#f5f9ff;
+  text-align:center;
+  cursor:pointer;
+  transition:.2s
+}
+.file-drop:hover,
+.file-drop.dragover{
+  border-color:var(--primary);
+  background:#eaf3ff;
+  color:var(--primary)
+}
+html.dark .file-drop{
+  color:#bfdbfe;
+  background:#172554;
+  border-color:#4169a1
+}
+html.dark .file-drop:hover,
+html.dark .file-drop.dragover{background:#1e3a5f}
+.file-drop strong{font-size:18px}
+.file-drop span{color:var(--muted);font-size:13px}
+#fileInput{display:none}
+.system-panel{
+  margin-top:20px;
+  padding:16px;
+  border:1px solid var(--border);
+  border-radius:10px;
+  background:var(--sub-bg)
+}
+.system-header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+  margin-bottom:12px
+}
+.system-title{
+  margin:0;
+  color:var(--title);
+  font-size:20px
+}
+.system-actions{
+  display:flex;
+  gap:8px;
+  align-items:center;
+  flex-wrap:wrap
+}
+.curve-selector{position:relative;z-index:20}
+.curve-selector summary{
+  min-width:150px;
+  padding:8px 14px;
+  border:1px solid var(--border);
+  border-radius:5px;
+  color:var(--text);
+  background:var(--input-bg);
+  cursor:pointer;
+  list-style:none;
+  user-select:none
+}
+.curve-selector summary::-webkit-details-marker{display:none}
+.curve-selector summary:after{
+  content:"▼";
+  float:right;
+  margin-left:20px;
+  font-size:11px;
+  color:var(--muted)
+}
+.curve-selector[open] summary{
+  color:var(--primary);
+  border-color:var(--primary)
+}
+.curve-dropdown{
+  position:absolute;
+  top:42px;
+  right:0;
+  width:min(820px,calc(100vw - 40px));
+  max-height:360px;
+  overflow:auto;
+  padding:10px;
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:4px 8px;
+  border:1px solid var(--border);
+  border-radius:7px;
+  background:var(--panel-bg);
+  box-shadow:0 8px 25px rgba(0,0,0,.2)
+}
+.curve-dropdown label{
+  min-width:0;
+  display:flex;
+  align-items:center;
+  gap:6px;
+  padding:8px 6px;
+  border-radius:4px;
+  cursor:pointer;
+  font-size:14px;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis
+}
+.curve-dropdown label:hover{background:rgba(100,116,139,.15)}
+.curve-dropdown input{accent-color:var(--primary)}
+.empty-option{
+  grid-column:1/-1;
+  padding:8px;
+  color:var(--muted);
+  font-size:13px
+}
+.chart-box{
+  position:relative;
+  height:480px;
+  border:1px solid var(--border);
+  border-radius:8px;
+  overflow:hidden;
+  background:var(--panel-bg)
+}
+.chart{width:100%;height:100%}
+.mask{
+  position:fixed;
+  inset:0;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  z-index:100;
+  background:rgba(0,0,0,.48)
+}
+.modal{
+  width:min(900px,94vw);
+  max-height:82vh;
+  overflow:auto;
+  padding:20px;
+  border-radius:10px;
+  background:var(--panel-bg);
+  box-shadow:0 15px 50px rgba(0,0,0,.25)
+}
+.modal h2{
+  margin:0 0 8px;
+  color:var(--title);
+  font-size:20px
+}
+.modal p{color:var(--muted);font-size:13px}
+table{
+  width:100%;
+  border-collapse:collapse;
+  margin-top:14px
+}
+th,td{
+  padding:9px 6px;
+  border-bottom:1px solid var(--border);
+  text-align:left;
+  font-size:14px
+}
+th{
+  background:rgba(100,116,139,.1);
+  color:var(--title)
+}
+td input[type=text],
+td input[type=number]{
+  width:100%;
+  min-width:65px;
+  padding:6px;
+  border:1px solid var(--border);
+  border-radius:4px;
+  color:var(--text);
+  background:var(--input-bg)
+}
+td input[type=color]{
+  width:42px;
+  height:30px;
+  padding:1px;
+  border:1px solid var(--border)
+}
+.modal-actions{
+  display:flex;
+  justify-content:flex-end;
+  gap:10px;
+  margin-top:18px
+}
+@media(max-width:700px){
+  body{padding:8px}
+  .container{padding:14px}
+  h1{font-size:21px}
+  .chart-box{height:400px}
+  .curve-dropdown{
+    right:auto;
+    left:0;
+    width:calc(100vw - 32px);
+    grid-template-columns:repeat(2,minmax(0,1fr))
+  }
+  .system-actions{width:100%}
+  .system-actions>button{flex:1}
+  th,td{padding:6px 3px;font-size:12px}
+  td input[type=number]{min-width:48px}
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+  <div class="topbar">
+    <button id="themeBtn" class="theme-button">🌙 黑夜模式</button>
+  </div>
+
+  <h1>数据曲线工具</h1>
+
+  <p class="desc">
+    支持选择或拖拽 CSV / Excel（.xlsx / .xls）文件，本地解析，数据不上传。
+  </p>
+
+  <div class="toolbar">
+    <button id="exportBtn">💾 保存配置为 HTML</button>
+    <button id="copyBtn" class="secondary">📋 复制完整 HTML 代码</button>
+  </div>
+
+  <label class="file-drop" id="fileDrop">
+    <strong>📂 点击选择文件，或将文件拖到这里</strong>
+    <span>支持 CSV、XLSX、XLS 格式文件，自动识别 UTF-8 / GBK / GB18030</span>
+    <input id="fileInput" type="file" accept=".csv,.xlsx,.xls">
+  </label>
+
+  <div id="systems"></div>
+
+  <div class="system-add-bar">
+    <button id="addSystemBtn" type="button">＋ 新增系统</button>
+    <span id="systemHint" class="system-count-hint"></span>
+  </div>
+</div>
+
+<div id="mask" class="mask">
+  <div class="modal">
+    <h2>⚙ 曲线设置</h2>
+    <p>显示值 = 原始值 ÷ 比例。鼠标悬浮提示与坐标轴保留原始小数位，不四舍五入。</p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>系统</th>
+          <th>曲线名</th>
+          <th>颜色</th>
+          <th>线宽</th>
+          <th>比例</th>
+          <th>单位</th>
+        </tr>
+      </thead>
+      <tbody id="settingRows"></tbody>
+    </table>
+
+    <div class="modal-actions">
+      <button id="cancelBtn" class="secondary">取消</button>
+      <button id="applyBtn">应用</button>
+    </div>
+  </div>
+</div>
+
+<script>
+window.__MONITOR_TEMPLATE_STATE__=window.__MONITOR_TEMPLATE_STATE__||null;
+
+const COLORS=[
+  '#5470c6','#91cc75','#fac858','#ee6666','#73c0de',
+  '#3ba272','#fc8452','#9a60b4','#ea7ccc'
+];
+
+const MAX_SYSTEMS=10;
+
+let rows=[],headers=[],xKey='时间',configs={},tempConfigs={};
+let currentTheme='light';
+let systemCount=2;
+let selectedKeys={1:[],2:[]};
+const charts={};
+
+const $=id=>document.getElementById(id);
+
+function notify(msg){alert(msg)}
+function clone(v){return JSON.parse(JSON.stringify(v||{}))}
+
+function toNumber(v){
+  if(v===null||v===undefined||v==='')return null;
+  if(typeof v==='string')v=v.replace(/,/g,'').trim();
+  const n=Number(v);
+  return Number.isFinite(n)?n:null;
+}
+
+function parseTimeValue(value){
+  if(value===null||value===undefined||value===''){
+    return {time:'',date:'',full:''};
+  }
+
+  if(value instanceof Date&&!isNaN(value)){
+    const y=value.getFullYear();
+    const m=String(value.getMonth()+1).padStart(2,'0');
+    const d=String(value.getDate()).padStart(2,'0');
+    const h=String(value.getHours()).padStart(2,'0');
+    const i=String(value.getMinutes()).padStart(2,'0');
+    const s=String(value.getSeconds()).padStart(2,'0');
+    return {
+      time:`${h}:${i}:${s}`,
+      date:`${y}-${m}-${d}`,
+      full:`${y}-${m}-${d} ${h}:${i}:${s}`
+    };
+  }
+
+  if(typeof value==='number'&&value>20000&&value<80000){
+    const date=new Date(Math.round((value-25569)*86400*1000));
+    if(!isNaN(date))return parseTimeValue(date);
+  }
+
+  const text=String(value).trim();
+  let m=text.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?\s+(\d{6})$/);
+
+  if(m){
+    const h=String(m[1]).padStart(2,'0');
+    const i=m[2],s=m[3]||'00',code=m[4];
+    const y=2000+Number(code.slice(0,2));
+    const mo=code.slice(2,4),d=code.slice(4,6);
+    return {
+      time:`${h}:${i}:${s}`,
+      date:`${y}-${mo}-${d}`,
+      full:`${y}-${mo}-${d} ${h}:${i}:${s}`
+    };
+  }
+
+  m=text.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?\s+(\d{1,2})月(\d{1,2})日?$/);
+
+  if(m){
+    const h=String(m[1]).padStart(2,'0');
+    const i=m[2],s=m[3]||'00';
+    const mo=String(m[4]).padStart(2,'0');
+    const d=String(m[5]).padStart(2,'0');
+    return {
+      time:`${h}:${i}:${s}`,
+      date:`${mo}月${d}`,
+      full:`${mo}月${d} ${h}:${i}:${s}`
+    };
+  }
+
+  m=text.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2}).*?(\d{1,2}):(\d{2})(?::(\d{2}))?$/);
+
+  if(m){
+    const y=m[1],mo=String(m[2]).padStart(2,'0');
+    const d=String(m[3]).padStart(2,'0');
+    const h=String(m[4]).padStart(2,'0');
+    const i=m[5],s=m[6]||'00';
+    return {
+      time:`${h}:${i}:${s}`,
+      date:`${y}-${mo}-${d}`,
+      full:`${y}-${mo}-${d} ${h}:${i}:${s}`
+    };
+  }
+
+  m=text.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?$/);
+
+  if(m){
+    const h=String(m[1]).padStart(2,'0');
+    const i=m[2],s=m[3]||'00';
+    return {time:`${h}:${i}:${s}`,date:'',full:`${h}:${i}:${s}`};
+  }
+
+  const date=new Date(text);
+  if(!isNaN(date))return parseTimeValue(date);
+
+  return {time:text,date:'',full:text};
+}
+
+function xLabels(){
+  return rows.map((r,index)=>{
+    const t=parseTimeValue(r[xKey]);
+    return index===0?(t.date||t.time||''):(t.time||t.full||'');
+  });
+}
+
+function fullX(){
+  return rows.map(r=>{
+    const t=parseTimeValue(r[xKey]);
+    return t.full||t.time||'';
+  });
+}
+
+function applyTheme(theme){
+  currentTheme=theme==='dark'?'dark':'light';
+  document.documentElement.classList.toggle('dark',currentTheme==='dark');
+  $('themeBtn').textContent=currentTheme==='dark'?'☀️ 白天模式':'🌙 黑夜模式';
+  Object.keys(charts).forEach(k=>{
+    const no=Number(k);
+    if(rows.length)drawChart(no);
+    else emptyChart(charts[no],`${no}#系统：请先导入数据`);
+  });
+}
+
+function createSystemPanel(no){
+  const section=document.createElement('section');
+  section.className='system-panel';
+  section.dataset.system=no;
+  section.innerHTML=`
+    <div class="system-header">
+      <h2 class="system-title">${no}#系统</h2>
+      <div class="system-actions">
+        <details class="curve-selector">
+          <summary>显示曲线</summary>
+          <div id="dropdown${no}" class="curve-dropdown"></div>
+        </details>
+        <button class="secondary" onclick="openSettings(${no})">⚙ 曲线设置</button>
+        <button class="image-button" onclick="saveChartImage(${no})">💾 保存图片</button>
+        <button class="image-button" onclick="copyChartImage(${no})">📋 复制图片</button>
+      </div>
+    </div>
+    <div class="chart-box"><div id="chart${no}" class="chart"></div></div>
+  `;
+  $('systems').appendChild(section);
+  charts[no]=echarts.init(document.getElementById(`chart${no}`));
+  emptyChart(charts[no],`${no}#系统：请先导入数据`);
+}
+
+function updateAddButton(){
+  const btn=$('addSystemBtn');
+  const hint=$('systemHint');
+  btn.disabled=systemCount>=MAX_SYSTEMS;
+  hint.textContent=`当前 ${systemCount} / ${MAX_SYSTEMS} 个系统${systemCount>=MAX_SYSTEMS?'（已达上限）':''}`;
+}
+
+function buildSystemUI(){
+  $('systems').innerHTML='';
+  Object.keys(charts).forEach(k=>{
+    try{charts[k].dispose()}catch(e){}
+    delete charts[k];
+  });
+  for(let no=1;no<=systemCount;no++){
+    if(!Array.isArray(selectedKeys[no]))selectedKeys[no]=[];
+    createSystemPanel(no);
+    renderDropdown(no);
+  }
+  updateAddButton();
+}
+
+function addSystem(){
+  if(systemCount>=MAX_SYSTEMS)return notify(`最多只能新增到 ${MAX_SYSTEMS} 个系统。`);
+  systemCount+=1;
+  selectedKeys[systemCount]=[];
+  createSystemPanel(systemCount);
+  renderDropdown(systemCount);
+  drawChart(systemCount);
+  updateAddButton();
+  document.querySelector(`[data-system="${systemCount}"]`)?.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+$('themeBtn').onclick=()=>applyTheme(currentTheme==='dark'?'light':'dark');
+$('addSystemBtn').onclick=addSystem;
+
+/* 点击“显示曲线”面板以外的任意位置时自动收起下拉框（捕获阶段监听，图表区域点击也能触达） */
+function closeCurveSelectors(e){
+  document.querySelectorAll('details.curve-selector[open]').forEach(d=>{
+    if(!d.contains(e.target))d.removeAttribute('open');
+  });
+}
+document.addEventListener('pointerdown',closeCurveSelectors,true);
+document.addEventListener('click',closeCurveSelectors,true);
+
+function initConfigs(useTemplate=false){
+  const saved=window.__MONITOR_TEMPLATE_STATE__||{};
+  const old=clone(configs);
+  const oldSelected=clone(selectedKeys);
+  const savedConfigs=saved.configs||{};
+
+  configs={};
+
+  headers.filter(k=>k!==xKey).forEach((key,index)=>{
+    const c=old[key]||savedConfigs[key]||{};
+    configs[key]={
+      color:c.color||COLORS[index%COLORS.length],
+      width:Number(c.width)>0?Number(c.width):2,
+      ratio:Number(c.ratio)!==0&&Number.isFinite(Number(c.ratio))?Number(c.ratio):1,
+      unit:c.unit||''
+    };
+  });
+
+  const valid=headers.filter(k=>k!==xKey);
+  const source=useTemplate?(saved.selectedKeys||{}):oldSelected;
+  const nextSelected={};
+
+  for(let no=1;no<=systemCount;no++){
+    const list=source[no];
+    nextSelected[no]=Array.isArray(list)?list.filter(k=>valid.includes(k)):[];
+  }
+
+  selectedKeys=nextSelected;
+
+  if(saved.theme)currentTheme=saved.theme==='dark'?'dark':'light';
+}
+
+function displayName(key){
+  const unit=configs[key]?.unit||'';
+  return unit?`${key}（${unit}）`:key;
+}
+
+function renderDropdown(no){
+  const box=$(`dropdown${no}`);
+  box.innerHTML='';
+  const fields=headers.filter(k=>k!==xKey);
+
+  if(!fields.length){
+    box.innerHTML='<div class="empty-option">没有可选择的曲线字段</div>';
+    return;
+  }
+
+  fields.forEach(key=>{
+    const label=document.createElement('label');
+    const input=document.createElement('input');
+
+    input.type='checkbox';
+    input.value=key;
+    input.checked=selectedKeys[no].includes(key);
+
+    input.onchange=()=>{
+      if(input.checked&&!selectedKeys[no].includes(key)){
+        selectedKeys[no].push(key);
+      }else if(!input.checked){
+        selectedKeys[no]=selectedKeys[no].filter(k=>k!==key);
+      }
+      drawChart(no);
+    };
+
+    label.append(input,document.createTextNode(displayName(key)));
+    box.appendChild(label);
+  });
+}
+
+function getImage(no){
+  const chart=charts[no];
+  if(!chart)throw 0;
+  return chart.getDataURL({
+    type:'png',
+    pixelRatio:2,
+    backgroundColor:currentTheme==='dark'?'#1f2937':'#fff'
+  });
+}
+
+function saveChartImage(no){
+  try{
+    const a=document.createElement('a');
+    a.href=getImage(no);
+    a.download=`${no}号系统-${Date.now()}.png`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  }catch(e){notify('图片保存失败')}
+}
+
+async function copyChartImage(no){
+  try{
+    if(!navigator.clipboard||typeof ClipboardItem==='undefined')throw 0;
+    const blob=await(await fetch(getImage(no))).blob();
+    await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);
+    notify(`${no}号系统图表图片已复制到剪贴板。`);
+  }catch(e){
+    notify('图片复制失败，请使用 HTTPS、localhost 或现代浏览器。');
+  }
+}
+
+/* 根据当前可视数据量动态计算横轴标签及网格间距 */
+function calcXAxisDensity(){
+  const count=rows.length;
+  if(count<=12)return {label:0,grid:0};
+  if(count<=30)return {label:1,grid:1};
+  if(count<=60)return {label:2,grid:2};
+  if(count<=120)return {label:4,grid:4};
+  if(count<=240)return {label:9,grid:9};
+  return {label:Math.ceil(count/24)-1,grid:Math.ceil(count/24)-1};
+}
+
+/* 根据纵轴可视范围动态计算纵轴主刻度数量 */
+function calcYAxisDensity(){
+  const h=document.querySelector('.chart-box')?.clientHeight||480;
+  return Math.max(4,Math.min(10,Math.floor(h/55)));
+}
+
+/* 仅清理浮点运算噪声（如 0.30000000000000004），不改变原始小数位 */
+function trimFloatNumber(n){
+  if(!Number.isFinite(n))return '';
+  return String(Number(n.toPrecision(15)));
+}
+
+/* 提示框显示值：比例为 1 时直接使用原始文本，保留原有小数位；否则仅做比例换算 */
+function formatDisplayValue(key,raw){
+  if(raw===null||raw===undefined)return null;
+  const text=String(raw).trim();
+  if(text===''||text==='-')return null;
+
+  const ratio=Number(configs[key]?.ratio);
+  const safe=Number.isFinite(ratio)&&ratio!==0?ratio:1;
+  if(safe===1)return text;
+
+  const n=toNumber(raw);
+  if(n===null)return text;
+  return trimFloatNumber(n/safe);
+}
+
+function drawChart(no){
+  const chart=charts[no];
+  if(!chart)return;
+  const keys=selectedKeys[no]||[];
+  const dark=currentTheme==='dark';
+  const text=dark?'#e5e7eb':'#263238';
+  const muted=dark?'#aab4c3':'#718096';
+  const split=dark?'#374151':'#d9e2ec';
+
+  if(!keys.length){
+    chart.clear();
+    chart.setOption({
+      title:{
+        text:rows.length?`${no}#系统：请选择曲线`:`${no}#系统：请先导入数据`,
+        left:'center',
+        top:'middle',
+        textStyle:{color:muted,fontSize:18,fontWeight:'normal'}
+      },
+      xAxis:{show:false},
+      yAxis:{show:false},
+      series:[]
+    });
+    return;
+  }
+
+  const density=calcXAxisDensity();
+  const labels=xLabels();
+  const full=fullX();
+
+  const shownKeys=keys.filter(k=>configs[k]);
+
+  const series=shownKeys.map(key=>{
+    const c=configs[key];
+
+    const ratio=Number(c.ratio);
+    const safe=Number.isFinite(ratio)&&ratio!==0?ratio:1;
+
+    return {
+      name:displayName(key),
+      type:'line',
+      smooth:true,
+      showSymbol:false,
+      connectNulls:false,
+      symbol:'circle',
+      symbolSize:4,
+      unit:c.unit||'',
+      animation:true,
+      animationDuration:180,
+      animationDurationUpdate:120,
+      lineStyle:{color:c.color,width:Number(c.width)>0?Number(c.width):2},
+      itemStyle:{color:c.color},
+      data:rows.map(r=>{
+        const v=toNumber(r[key]);
+        return v===null?null:v/safe;
+      })
+    };
+  });
+
+  const units=[...new Set(keys.map(k=>configs[k]?.unit||'').filter(Boolean))];
+
+  chart.clear();
+  chart.setOption({
+    animation:true,
+    animationDuration:180,
+    animationDurationUpdate:120,
+    backgroundColor:'transparent',
+
+    title:{
+      text:`${no}#系统`,
+      left:'center',
+      top:12,
+      textStyle:{color:text}
+    },
+
+    textStyle:{color:text},
+
+    tooltip:{
+      trigger:'axis',
+      confine:true,
+      transitionDuration:.15,
+      formatter(params){
+        if(!Array.isArray(params))params=[params];
+        const index=params[0]?.dataIndex||0;
+        let html=`<div style="margin-bottom:5px">${full[index]||''}</div>`;
+
+        params.forEach(item=>{
+          const key=shownKeys[item.seriesIndex];
+          if(!key)return;
+          const value=formatDisplayValue(key,rows[index]?.[key]);
+          if(value===null)return;
+          const unit=configs[key]?.unit||'';
+
+          html+=`
+            <div>
+              <span style="
+                display:inline-block;
+                width:9px;height:9px;
+                margin-right:5px;
+                border-radius:50%;
+                background:${item.color};
+              "></span>
+              ${item.seriesName}：<b>${value}${unit}</b>
+            </div>`;
+        });
+
+        return html;
+      }
+    },
+
+    legend:{
+      type:'scroll',
+      orient:'vertical',
+      right:12,
+      top:'middle',
+      width:145,
+      textStyle:{color:text}
+    },
+
+    toolbox:{
+      right:18,
+      feature:{restore:{title:'还原'}},
+      iconStyle:{borderColor:muted}
+    },
+
+    grid:{
+      left:75,
+      right:175,
+      top:65,
+      bottom:95,
+      containLabel:true
+    },
+
+    xAxis:{
+      type:'category',
+      boundaryGap:false,
+      data:labels,
+      axisLabel:{
+        color:muted,
+        hideOverlap:true,
+        interval:density.label,
+        animation:true
+      },
+      axisLine:{lineStyle:{color:muted}},
+      axisTick:{show:true,interval:density.grid,alignWithLabel:true},
+      splitLine:{
+        show:true,
+        interval:density.grid,
+        lineStyle:{
+          type:'dashed',
+          color:split,
+          opacity:.65
+        }
+      }
+    },
+
+    yAxis:{
+      type:'value',
+      scale:true,
+      splitNumber:calcYAxisDensity(),
+      minInterval:0,
+      name:units.length===1?`修正后数值（${units[0]}）`:'修正后数值',
+      nameLocation:'middle',
+      nameGap:48,
+      nameTextStyle:{color:muted,fontSize:13},
+      axisLabel:{
+        color:muted,
+        hideOverlap:true,
+        formatter:v=>{
+          const n=Number(v);
+          return Number.isFinite(n)?trimFloatNumber(n):v;
+        }
+      },
+      axisLine:{lineStyle:{color:muted}},
+      axisTick:{show:true},
+      minorTick:{show:true,splitNumber:2},
+      splitLine:{
+        show:true,
+        lineStyle:{type:'dashed',color:split,opacity:.85}
+      },
+      minorSplitLine:{
+        show:true,
+        lineStyle:{type:'dotted',color:split,opacity:.45}
+      }
+    },
+
+    dataZoom:[
+      {
+        type:'inside',
+        xAxisIndex:0,
+        start:0,
+        end:100,
+        filterMode:'none',
+        realtime:true,
+        zoomOnMouseWheel:true,
+        moveOnMouseMove:true,
+        moveOnMouseWheel:false,
+        preventDefaultMouseMove:true,
+        throttle:16
+      },
+      {
+        type:'slider',
+        xAxisIndex:0,
+        start:0,
+        end:100,
+        bottom:35,
+        filterMode:'none',
+        realtime:true,
+        animation:true,
+        animationDurationUpdate:160,
+        throttle:16
+      },
+      {
+        type:'inside',
+        yAxisIndex:0,
+        start:0,
+        end:100,
+        filterMode:'none',
+        realtime:true,
+        zoomOnMouseWheel:true,
+        moveOnMouseMove:true,
+        throttle:16
+      },
+      {
+        type:'slider',
+        yAxisIndex:0,
+        start:0,
+        end:100,
+        right:8,
+        width:18,
+        filterMode:'none',
+        realtime:true,
+        animation:true,
+        animationDurationUpdate:160,
+        throttle:16
+      }
+    ],
+
+    series
+  },true);
+
+  /*
+   * 缩放过程中不重绘整张图，只让 ECharts 自己实时更新坐标轴。
+   * 这样可以避免拖动时闪烁，获得类似图片查看器的顺滑缩放手感。
+   */
+  chart.off('datazoom');
+  chart.on('datazoom',()=>{
+    const option=chart.getOption();
+    const zoom=option.dataZoom||[];
+    const xZoom=zoom.find(z=>z.xAxisIndex!==undefined);
+    const xStart=xZoom?.start??0;
+    const xEnd=xZoom?.end??100;
+    const visible=Math.max(
+      1,
+      Math.round(rows.length*(xEnd-xStart)/100)
+    );
+
+    const next={
+      xAxis:{
+        axisLabel:{
+          interval:visible<=12?0:
+            visible<=30?1:
+            visible<=60?2:
+            visible<=120?4:
+            Math.ceil(visible/24)-1
+        },
+        axisTick:{
+          interval:visible<=12?0:
+            visible<=30?1:
+            visible<=60?2:
+            visible<=120?4:
+            Math.ceil(visible/24)-1
+        },
+        splitLine:{
+          interval:visible<=12?0:
+            visible<=30?1:
+            visible<=60?2:
+            visible<=120?4:
+            Math.ceil(visible/24)-1
+        }
+      },
+      yAxis:{splitNumber:calcYAxisDensity()}
+    };
+
+    chart.setOption(next,{lazyUpdate:true,silent:true});
+  });
+}
+
+function initData(data){
+  const first=!headers.length;
+
+  rows=data
+    .filter(r=>r&&typeof r==='object')
+    .map(r=>{
+      const o={};
+      Object.keys(r).forEach(k=>{
+        const key=String(k).replace(/^\uFEFF/,'').trim();
+        o[key]=r[k];
+      });
+      return o;
+    });
+
+  if(!rows.length)return notify('文件中没有可用数据。');
+
+  headers=Object.keys(rows[0]).map(k=>String(k).trim()).filter(Boolean);
+  if(!headers.length)return notify('未识别到字段名。');
+
+  xKey=headers.includes('时间')?'时间':headers[0];
+  initConfigs(first);
+  applyTheme(currentTheme);
+  for(let no=1;no<=systemCount;no++){
+    renderDropdown(no);
+  }
+}
+
+function openSettings(no){
+  const keys=selectedKeys[no];
+  if(!keys.length)return notify(`请先在${no}#系统的“显示曲线”中选择曲线。`);
+
+  tempConfigs=clone(configs);
+  const tbody=$('settingRows');
+  tbody.innerHTML='';
+
+  keys.forEach(key=>{
+    const c=tempConfigs[key];
+    const tr=document.createElement('tr');
+
+    const cell=(value)=>{
+      const td=document.createElement('td');
+      td.textContent=value;
+      return td;
+    };
+
+    const color=document.createElement('input');
+    color.type='color';
+    color.value=c.color;
+    color.dataset.key=key;
+    color.dataset.type='color';
+
+    const width=document.createElement('input');
+    width.type='number';
+    width.min='.5';
+    width.step='.5';
+    width.value=c.width;
+    width.dataset.key=key;
+    width.dataset.type='width';
+
+    const ratio=document.createElement('input');
+    ratio.type='number';
+    ratio.step='.1';
+    ratio.value=c.ratio;
+    ratio.dataset.key=key;
+    ratio.dataset.type='ratio';
+
+    const unit=document.createElement('input');
+    unit.type='text';
+    unit.placeholder='例如 ℃';
+    unit.value=c.unit||'';
+    unit.dataset.key=key;
+    unit.dataset.type='unit';
+
+    const td=(input)=>{
+      const cell=document.createElement('td');
+      cell.appendChild(input);
+      return cell;
+    };
+
+    tr.append(cell(`${no}#系统`),cell(key),td(color),td(width),td(ratio),td(unit));
+    tbody.appendChild(tr);
+  });
+
+  $('mask').style.display='flex';
+}
+
+function closeSettings(){$('mask').style.display='none'}
+$('cancelBtn').onclick=closeSettings;
+
+$('applyBtn').onclick=()=>{
+  document.querySelectorAll('#settingRows input').forEach(input=>{
+    const key=input.dataset.key;
+    const type=input.dataset.type;
+    let value=input.value;
+
+    if(type==='width'){
+      value=Number(value);
+      if(!Number.isFinite(value)||value<=0)value=2;
+    }
+
+    if(type==='ratio'){
+      value=Number(value);
+      if(!Number.isFinite(value)||value===0)value=1;
+    }
+
+    tempConfigs[key][type]=value;
+  });
+
+  configs=tempConfigs;
+  closeSettings();
+  for(let no=1;no<=systemCount;no++){
+    renderDropdown(no);
+    drawChart(no);
+  }
+};
+
+$('mask').onclick=e=>{
+  if(e.target===$('mask'))closeSettings();
+};
+
+function getState(){
+  return {
+    configs:clone(configs),
+    selectedKeys:clone(selectedKeys),
+    theme:currentTheme,
+    systemCount
+  };
+}
+
+function escapeJson(v){
+  return JSON.stringify(v)
+    .replace(/</g,'\\u003c')
+    .replace(/>/g,'\\u003e')
+    .replace(/&/g,'\\u0026')
+    .replace(/\u2028/g,'\\u2028')
+    .replace(/\u2029/g,'\\u2029');
+}
+
+function buildExportHtml(){
+  const root=document.documentElement.cloneNode(true);
+
+  /* 导出干净模板：去掉运行时生成的系统面板、设置行与旧的状态脚本，避免重复叠加 */
+  const systems=root.querySelector('#systems');
+  if(systems)systems.innerHTML='';
+  const settingRows=root.querySelector('#settingRows');
+  if(settingRows)settingRows.innerHTML='';
+  root.querySelectorAll('details.curve-selector[open]').forEach(d=>d.removeAttribute('open'));
+  root.querySelectorAll('head script:not([src])').forEach(s=>s.remove());
+
+  const state=
+    `<script id="monitor-state-script">window.__MONITOR_TEMPLATE_STATE__=${escapeJson(getState())};<\/script>`;
+  /* 状态脚本放在 <meta charset> 之后、正文脚本之前，保证中文键名编码正确 */
+  return root.outerHTML.replace('<meta charset="UTF-8">',`<meta charset="UTF-8">\n${state}`);
+}
+
+function downloadText(name,text){
+  const blob=new Blob([text],{type:'text/html;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;
+  a.download=name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+$('exportBtn').onclick=()=>{
+  downloadText(
+    '数据曲线工具-已保存配置.html',
+    '<!DOCTYPE html>\n'+buildExportHtml()
+  );
+  notify('HTML 已保存。');
+};
+
+$('copyBtn').onclick=async()=>{
+  const html='<!DOCTYPE html>\n'+buildExportHtml();
+
+  try{
+    await navigator.clipboard.writeText(html);
+  }catch(e){
+    const textarea=document.createElement('textarea');
+    textarea.value=html;
+    textarea.style.position='fixed';
+    textarea.style.left='-9999px';
+    document.body.appendChild(textarea);
+    textarea.select();
+    document.execCommand('copy');
+    textarea.remove();
+  }
+
+  notify('完整 HTML 代码已经复制到剪贴板。');
+};
+
+function decodeCsv(buffer){
+  try{
+    return new TextDecoder('utf-8',{fatal:true}).decode(buffer).replace(/^\uFEFF/,'');
+  }catch(e){
+    return new TextDecoder('gb18030').decode(buffer).replace(/^\uFEFF/,'');
+  }
+}
+
+function parseCsv(file){
+  const reader=new FileReader();
+
+  reader.onload=e=>{
+    try{
+      Papa.parse(decodeCsv(e.target.result),{
+        header:true,
+        skipEmptyLines:'greedy',
+        dynamicTyping:false,
+        complete:r=>{
+          if(!r.data?.length)return notify('文件中没有可用数据。');
+          initData(r.data);
+        },
+        error:()=>notify('CSV 文件解析失败。')
+      });
+    }catch(e){notify('CSV 文件编码无法识别或解析失败。')}
+  };
+
+  reader.readAsArrayBuffer(file);
+}
+
+function parseExcel(file){
+  const reader=new FileReader();
+
+  reader.onload=e=>{
+    try{
+      const book=XLSX.read(e.target.result,{type:'array',cellDates:true});
+      const sheet=book.Sheets[book.SheetNames[0]];
+      const data=XLSX.utils.sheet_to_json(sheet,{defval:''});
+      if(!data.length)return notify('文件中没有可用数据。');
+      initData(data);
+    }catch(e){notify('Excel 文件解析失败。')}
+  };
+
+  reader.readAsArrayBuffer(file);
+}
+
+function processFile(file){
+  if(!file)return;
+  const name=file.name.toLowerCase();
+
+  if(name.endsWith('.csv'))return parseCsv(file);
+  if(name.endsWith('.xlsx')||name.endsWith('.xls'))return parseExcel(file);
+
+  notify('请选择 CSV、XLSX 或 XLS 文件。');
+}
+
+$('fileInput').onchange=e=>processFile(e.target.files[0]);
+
+const drop=$('fileDrop');
+
+drop.onclick=e=>{
+  if(e.target!==$('fileInput'))$('fileInput').click();
+};
+
+drop.ondragover=e=>{
+  e.preventDefault();
+  drop.classList.add('dragover');
+};
+
+drop.ondragleave=()=>drop.classList.remove('dragover');
+
+drop.ondrop=e=>{
+  e.preventDefault();
+  drop.classList.remove('dragover');
+  processFile(e.dataTransfer.files[0]);
+};
+
+window.addEventListener('resize',()=>{
+  Object.keys(charts).forEach(k=>charts[k].resize());
+});
+
+function emptyChart(chart,title){
+  chart.setOption({
+    title:{
+      text:title,
+      left:'center',
+      top:'middle',
+      textStyle:{color:'#94a3b8',fontSize:18,fontWeight:'normal'}
+    },
+    xAxis:{show:false},
+    yAxis:{show:false},
+    series:[]
+  });
+}
+
+function initApp(){
+  const saved=window.__MONITOR_TEMPLATE_STATE__||{};
+  const savedCount=Number(saved.systemCount);
+  systemCount=Number.isInteger(savedCount)
+    ?Math.min(MAX_SYSTEMS,Math.max(2,savedCount))
+    :2;
+
+  selectedKeys={};
+  for(let no=1;no<=systemCount;no++){
+    const list=saved.selectedKeys?.[no];
+    selectedKeys[no]=Array.isArray(list)?list.slice():[];
+  }
+
+  buildSystemUI();
+  applyTheme(saved.theme||'light');
+}
+
+initApp();
+</script>
+</body>
+</html>
