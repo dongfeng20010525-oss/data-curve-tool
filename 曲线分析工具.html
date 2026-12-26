@@ -2271,15 +2271,65 @@ function updateAxisButton(no){
   const html=`${svgIcon('swap')} 第二纵轴${cnt>0?` · ${cnt}`:''}`;
   if(lbl)lbl.innerHTML=html;else btn.innerHTML=html;
   btn.title=cnt>0
-    ?`右侧第二纵轴已启用（${cnt} 条曲线），点击将右轴曲线全部移回左轴`
-    :'一键启用右侧第二纵轴：不同单位自动分到右轴，单位相同时把最后一条曲线移到右轴';
+    ?`右侧第二纵轴已启用（${cnt} 条曲线）；再次点击：若左右分配与数值量级不一致会先自动重新分组，否则全部移回左轴`
+    :'一键启用右侧第二纵轴：按数值量级自动分组（量级相差 8 倍以上分居左右轴），量级接近时按单位或末条曲线分配';
+}
+/* 以显示值的均方根衡量曲线典型量级（自动忽略空值与已过滤的哨兵值） */
+function curveMagnitude(key){
+  const arr=getNumericArray(key);
+  if(!arr||!arr.length)return 0;
+  const ratio=safeRatio(key);
+  let sum=0,n=0;
+  for(let i=0;i<arr.length;i++){
+    const v=arr[i];
+    if(v===null||v===undefined)continue;
+    if(SENTINEL_SET.includes(v))continue;
+    const d=v/ratio;
+    if(!Number.isFinite(d))continue;
+    sum+=d*d;n++;
+  }
+  return n?Math.sqrt(sum/n):0;
+}
+/* 将已选曲线按数值量级排序，在相邻量级差距最大处切成两组；差距不足 8 倍时返回 null */
+function autoScaleAxisSplit(keys){
+  if(keys.length<2)return null;
+  const EPS=1e-9;
+  const items=keys.map(k=>({k,scale:curveMagnitude(k)}));
+  items.sort((a,b)=>a.scale-b.scale);
+  let bestIdx=-1,bestRatio=0;
+  for(let i=1;i<items.length;i++){
+    const lo=Math.max(items[i-1].scale,EPS);
+    const hi=Math.max(items[i].scale,EPS);
+    const ratio=hi/lo;
+    if(ratio>bestRatio){bestRatio=ratio;bestIdx=i;}
+  }
+  if(bestIdx<1||bestRatio<8)return null;
+  const lowSet=new Set(items.slice(0,bestIdx).map(x=>x.k));
+  // 首次选中的曲线所在组优先留在左轴，另一组放到右轴
+  const leftSet=lowSet.has(keys[0])?lowSet:new Set(items.slice(bestIdx).map(x=>x.k));
+  const leftKeys=keys.filter(k=>leftSet.has(k));
+  const rightKeys=keys.filter(k=>!leftSet.has(k));
+  if(!leftKeys.length||!rightKeys.length)return null;
+  return {leftKeys,rightKeys,ratio:bestRatio};
 }
 function toggleSecondAxis(no){
   const keys=(selectedKeys[no]||[]).filter(k=>configs[k]&&headers.includes(k));
   if(!keys.length)return notify('请先选择曲线，再启用第二纵轴。','error');
   const right=keys.filter(k=>configs[k].axis===2);
+  const split=autoScaleAxisSplit(keys);
   let msg='';
-  if(right.length){
+  if(split){
+    const matches=keys.every(k=>(configs[k].axis===2)===split.rightKeys.includes(k));
+    if(right.length&&matches){
+      right.forEach(k=>{configs[k].axis=1;});
+      msg=`已关闭第二纵轴：${right.length} 条曲线移回左轴`;
+    }else{
+      split.leftKeys.forEach(k=>{configs[k].axis=1;});
+      split.rightKeys.forEach(k=>{configs[k].axis=2;});
+      const ratioTxt=split.ratio>=100?fmtInt(Math.round(split.ratio)):roundNum(split.ratio,1);
+      msg=`已按数值量级自动分配左右纵轴（约 ${ratioTxt} 倍差距）：左轴 ${split.leftKeys.map(displayName).join('、')}；右轴 ${split.rightKeys.map(displayName).join('、')}`;
+    }
+  }else if(right.length){
     right.forEach(k=>{configs[k].axis=1;});
     msg=`已关闭第二纵轴：${right.length} 条曲线移回左轴`;
   }else{
