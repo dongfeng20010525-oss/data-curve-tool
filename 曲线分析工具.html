@@ -152,16 +152,19 @@ button,input,select,textarea{font-family:inherit}
   transition:.18s;
 }
 .drop-zone:hover,.drop-zone.dragover{border-color:var(--primary);background:var(--primary-soft)}
+.drop-zone:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
 .drop-zone strong{font-size:15.5px;color:var(--drop-text)}
 .drop-zone span{font-size:12.5px;color:var(--muted)}
+.drop-paste{margin-top:2px}
 .drop-zone.compact{
-  flex-direction:row;justify-content:flex-start;text-align:left;
-  min-height:0;padding:10px 16px;gap:10px;
+  flex-direction:row;justify-content:flex-start;align-items:center;flex-wrap:wrap;text-align:left;
+  min-height:0;padding:10px 16px;gap:8px 10px;
   border-style:solid;border-color:var(--border);background:var(--panel-bg);
 }
 .drop-zone.compact strong{font-size:13.5px;color:var(--title)}
 .drop-zone.compact:hover{border-color:var(--primary);background:var(--primary-soft)}
 .drop-zone.compact .drop-icon{font-size:18px}
+.drop-zone.compact .drop-paste{margin-top:0;margin-left:auto}
 .drop-text{display:flex;flex-direction:column;gap:2px;min-width:0}
 #fileInput{display:none}
 
@@ -270,16 +273,9 @@ button,input,select,textarea{font-family:inherit}
   display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
   margin-bottom:10px;
 }
-.system-heading{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
-.system-badge{
-  display:inline-flex;align-items:center;justify-content:center;
-  height:26px;min-width:36px;padding:0 8px;
-  border-radius:8px;
-  font-size:13px;font-weight:700;color:#fff;
-  background:linear-gradient(135deg,#2563eb,#0ea5e9);
-}
+.system-heading{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
 .system-title{
-  margin:0;font-size:16px;color:var(--title);
+  margin:0;font-size:16px;font-weight:700;color:var(--title);
   padding:2px 6px;border:1px solid transparent;border-radius:6px;outline:none;
   max-width:min(360px,50vw);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
   cursor:text;transition:background .15s,border-color .15s,box-shadow .15s;
@@ -652,11 +648,12 @@ html.dark .delta-down{color:#34d399}
 </header>
 
 <main class="main">
-  <label class="drop-zone" id="fileDrop">
-    <strong id="dropTitle">📂 点击选择文件，或将文件拖到这里</strong>
-    <span id="dropSub">支持 CSV、XLSX、XLS 格式 · 自动识别 UTF-8 / GBK / GB18030 · 本地解析，数据不上传</span>
+  <div class="drop-zone" id="fileDrop" tabindex="0" role="button" aria-label="选择或拖拽数据文件，或粘贴剪贴板数据">
+    <strong id="dropTitle">📂 点击选择、拖拽文件，或按 Ctrl+V 粘贴</strong>
+    <span id="dropSub">支持 CSV / XLSX / XLS，也可粘贴剪贴板中的 CSV、TSV 或 Excel 单元格文本 · 自动识别 UTF-8 / GBK / GB18030 · 本地解析，数据不上传</span>
+    <button id="pasteBtn" class="btn ghost xs drop-paste" type="button" title="从剪贴板读取数据；若浏览器不允许读取剪贴板，可直接按 Ctrl+V 粘贴">📋 粘贴剪贴板</button>
     <input id="fileInput" type="file" accept=".csv,.xlsx,.xls">
-  </label>
+  </div>
 
   <section id="overview" class="overview hidden"></section>
 
@@ -1525,8 +1522,9 @@ function applyTheme(theme){
 /* =========================================================
  * 系统面板
  * ======================================================= */
-const SYSTEM_DEFAULT_TITLE='曲线系统';
-const SYSTEM_NAME_MAX=24;
+const SYSTEM_TITLE_SUFFIX='曲线系统';
+const SYSTEM_NAME_MAX=32;
+function defaultSystemTitle(no){return `${no}# ${SYSTEM_TITLE_SUFFIX}`;}
 function sanitizeSystemName(raw){
   return String(raw===null||raw===undefined?'':raw)
     .replace(/[\r\n\t]+/g,' ')
@@ -1534,13 +1532,15 @@ function sanitizeSystemName(raw){
     .trim()
     .slice(0,SYSTEM_NAME_MAX);
 }
+function isDefaultSystemTitle(no,val){
+  const s=sanitizeSystemName(val);
+  return !s||s===defaultSystemTitle(no)||s===SYSTEM_TITLE_SUFFIX||s===`${no}#`||s===`${no}#系统`;
+}
 function systemPanelTitle(no){
-  return sanitizeSystemName(systemNames[no])||SYSTEM_DEFAULT_TITLE;
+  return sanitizeSystemName(systemNames[no])||defaultSystemTitle(no);
 }
 function systemChartTitle(no){
-  const name=sanitizeSystemName(systemNames[no]);
-  if(!name)return `${no}#系统`;
-  return name.startsWith(`${no}#`)?name:`${no}# · ${name}`;
+  return systemPanelTitle(no);
 }
 function updateSystemToolbar(){
   $('addSystemBtn').disabled=systemCount>=MAX_SYSTEMS;
@@ -1576,9 +1576,8 @@ function createSystemPanel(no){
   section.innerHTML=`
     <div class="system-header">
       <div class="system-heading">
-        <span class="system-badge">${no}#</span>
-        <h2 class="system-title" contenteditable="plaintext-only" spellcheck="false" role="textbox" aria-label="系统名称，可点击修改" title="点击可自定义系统名称（Enter 保存，Esc 取消）" data-placeholder="${SYSTEM_DEFAULT_TITLE}">${escapeHtml(systemPanelTitle(no))}</h2>
-        <button class="name-edit js-rename" type="button" title="自定义系统名称" aria-label="自定义系统名称">✎ 改名</button>
+        <h2 class="system-title" contenteditable="plaintext-only" spellcheck="false" role="textbox" aria-label="系统序号与名称，可点击修改" title="点击可编辑系统序号和名称（Enter 保存，Esc 取消）" data-placeholder="${escapeHtml(defaultSystemTitle(no))}">${escapeHtml(systemPanelTitle(no))}</h2>
+        <button class="name-edit js-rename" type="button" title="编辑系统序号和名称" aria-label="编辑系统序号和名称">✎ 改名</button>
         <span class="sel-count-inline js-count">已选 0 条曲线</span>
       </div>
       <div class="system-actions">
@@ -1679,7 +1678,7 @@ function createSystemPanel(no){
     }
     const before=sanitizeSystemName(systemNames[no]);
     const val=sanitizeSystemName(titleEl.textContent);
-    if(!val||val===SYSTEM_DEFAULT_TITLE){
+    if(isDefaultSystemTitle(no,val)){
       delete systemNames[no];
     }else{
       systemNames[no]=val;
@@ -1688,7 +1687,7 @@ function createSystemPanel(no){
     const after=sanitizeSystemName(systemNames[no]);
     if(before!==after){
       if(dataRows.length)drawChart(no);else drawEmptyState(no);
-      notify(`系统 ${no}# 已重命名为「${systemPanelTitle(no)}」`,'success');
+      notify(`系统已重命名为「${systemPanelTitle(no)}」`,'success');
     }
   });
   section.querySelector('.js-rename').addEventListener('click',()=>titleEl.focus());
@@ -3068,17 +3067,20 @@ function decodeCsv(buffer){
   }
 }
 
+const DROP_DEFAULT_TITLE='📂 点击选择、拖拽文件，或按 Ctrl+V 粘贴';
+const DROP_DEFAULT_SUB='支持 CSV / XLSX / XLS，也可粘贴剪贴板中的 CSV、TSV 或 Excel 单元格文本 · 自动识别 UTF-8 / GBK / GB18030 · 本地解析，数据不上传';
+
 function setDropZoneLoaded(fileName,rows,cols,extra){
   const drop=$('fileDrop');
   drop.classList.add('compact');
   $('dropTitle').textContent=`✅ 已加载：${fileName}`;
-  $('dropSub').textContent=`${fmtInt(rows)} 行 × ${cols} 列${extra?' · '+extra:''} · 点击或拖拽可更换文件`;
+  $('dropSub').textContent=`${fmtInt(rows)} 行 × ${cols} 列${extra?' · '+extra:''} · 点击 / 拖拽 / Ctrl+V 可更换数据`;
 }
 function resetDropZone(){
   const drop=$('fileDrop');
   drop.classList.remove('compact');
-  $('dropTitle').textContent='📂 点击选择文件，或将文件拖到这里';
-  $('dropSub').textContent='支持 CSV、XLSX、XLS 格式 · 自动识别 UTF-8 / GBK / GB18030 · 本地解析，数据不上传';
+  $('dropTitle').textContent=DROP_DEFAULT_TITLE;
+  $('dropSub').textContent=DROP_DEFAULT_SUB;
 }
 
 function parseCsv(file){
@@ -3119,10 +3121,131 @@ function parseExcel(file){
 
 function processFile(file){
   if(!file)return;
-  const name=file.name.toLowerCase();
+  const name=(file.name||'').toLowerCase();
   if(name.endsWith('.csv'))return parseCsv(file);
   if(name.endsWith('.xlsx')||name.endsWith('.xls'))return parseExcel(file);
   notify('请选择 CSV、XLSX 或 XLS 文件。','error');
+}
+
+/* =========================================================
+ * 剪贴板粘贴导入
+ * ======================================================= */
+function parseClipboardText(text){
+  const raw=String(text===null||text===undefined?'':text).replace(/^\uFEFF/,'');
+  if(!raw.trim())return notify('剪贴板里没有可导入的文本数据。','error');
+  try{
+    Papa.parse(raw,{
+      header:false,
+      skipEmptyLines:'greedy',
+      dynamicTyping:false,
+      complete:r=>{
+        try{
+          loadDataset(r.data,'剪贴板数据','剪贴板文本');
+        }catch(err){
+          notify('剪贴板数据解析失败：'+(err.message||'格式不正确'),'error');
+        }
+      },
+      error:()=>notify('剪贴板文本解析失败，请确认内容为表格数据（CSV / TSV / Excel 单元格）。','error')
+    });
+  }catch(err){
+    notify('剪贴板文本解析失败：'+(err.message||''),'error');
+  }
+}
+function clipboardFilesFrom(cd){
+  const files=[];
+  try{
+    if(cd.files)for(let i=0;i<cd.files.length;i++)files.push(cd.files[i]);
+  }catch(e){}
+  if(!files.length){
+    try{
+      if(cd.items){
+        for(let i=0;i<cd.items.length;i++){
+          const it=cd.items[i];
+          if(it.kind==='file'){
+            const f=it.getAsFile&&it.getAsFile();
+            if(f)files.push(f);
+          }
+        }
+      }
+    }catch(e){}
+  }
+  return files;
+}
+function isEditablePasteTarget(el){
+  if(!el||el.nodeType!==1)return false;
+  if(el.isContentEditable)return true;
+  const tag=el.tagName;
+  return tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT'||tag==='OPTION';
+}
+function handleGlobalPaste(e){
+  if(e.defaultPrevented)return;
+  if(document.querySelector('.mask.show'))return;
+  if(isEditablePasteTarget(e.target))return;
+  const drop=$('fileDrop');
+  if(!drop)return;
+  const focusInDrop=drop.contains(document.activeElement);
+  let hoverDrop=false;
+  try{hoverDrop=drop.matches(':hover');}catch(err){}
+  // 尚未加载数据时可直接 Ctrl+V；已有数据时需鼠标悬停或聚焦到上传区，避免误替换
+  if(dataRows.length&&!focusInDrop&&!hoverDrop)return;
+  const cd=e.clipboardData||window.clipboardData;
+  if(!cd)return;
+  const files=clipboardFilesFrom(cd);
+  if(files.length){
+    e.preventDefault();
+    const f=files.find(x=>/\.(csv|xlsx|xls)$/i.test(x.name||''))||files[0];
+    processFile(f);
+    return;
+  }
+  let text='';
+  try{text=cd.getData('text/plain')||cd.getData('text')||'';}catch(err){}
+  if(text&&text.trim()){
+    e.preventDefault();
+    parseClipboardText(text);
+  }
+}
+document.addEventListener('paste',handleGlobalPaste);
+
+async function pasteFromClipboard(){
+  const cb=navigator.clipboard;
+  if(!cb||(!cb.read&&!cb.readText)){
+    notify('当前浏览器不支持读取剪贴板，请点击上传区后直接按 Ctrl+V 粘贴。','error');
+    return;
+  }
+  if(cb.read){
+    try{
+      const items=await cb.read();
+      for(const item of items){
+        const types=item.types||[];
+        const type=types.find(t=>/csv|excel|spreadsheet/i.test(t));
+        if(type){
+          const blob=await item.getType(type);
+          let name='剪贴板数据.csv';
+          if(/spreadsheetml/.test(type))name='剪贴板数据.xlsx';
+          else if(/ms-excel/.test(type))name='剪贴板数据.xls';
+          processFile(new File([blob],name,{type}));
+          return;
+        }
+      }
+      for(const item of items){
+        const types=item.types||[];
+        if(types.includes('text/plain')){
+          const blob=await item.getType('text/plain');
+          return parseClipboardText(await blob.text());
+        }
+      }
+    }catch(err){/* 继续尝试 readText 回退 */}
+  }
+  if(cb.readText){
+    try{
+      const text=await cb.readText();
+      if(text&&text.trim())return parseClipboardText(text);
+      return notify('剪贴板里没有可导入的数据。','error');
+    }catch(err){
+      return notify('无法读取剪贴板：请点击上传区后直接按 Ctrl+V 粘贴。','error');
+    }
+  }
+  notify('无法读取剪贴板：请点击上传区后直接按 Ctrl+V 粘贴。','error');
 }
 
 function loadDataset(matrix,fileName,encoding){
@@ -3150,7 +3273,20 @@ $('fileInput').addEventListener('change',e=>{
 });
 const drop=$('fileDrop');
 drop.addEventListener('click',e=>{
-  if(e.target!==$('fileInput'))$('fileInput').click();
+  if(e.target===$('fileInput')||e.target.closest('#pasteBtn'))return;
+  $('fileInput').click();
+});
+drop.addEventListener('keydown',e=>{
+  if(e.target!==drop)return;
+  if(e.key==='Enter'||e.key===' '){
+    e.preventDefault();
+    $('fileInput').click();
+  }
+});
+$('pasteBtn').addEventListener('click',e=>{
+  e.preventDefault();
+  e.stopPropagation();
+  pasteFromClipboard();
 });
 drop.addEventListener('dragover',e=>{e.preventDefault();drop.classList.add('dragover');});
 drop.addEventListener('dragleave',()=>drop.classList.remove('dragover'));
@@ -3165,7 +3301,7 @@ drop.addEventListener('drop',e=>{
  * ======================================================= */
 function getState(){
   return {
-    version:2,
+    version:3,
     configs:clone(configs),
     selectedKeys:clone(selectedKeys),
     theme:currentTheme,
@@ -3199,9 +3335,9 @@ function buildExportHtml(){
   root.querySelectorAll('script#monitor-state-script').forEach(s=>s.remove());
   root.querySelectorAll('#toastWrap .toast').forEach(t=>t.remove());
   const fileNameEl=root.querySelector('#dropTitle');
-  if(fileNameEl)fileNameEl.textContent='📂 点击选择文件，或将文件拖到这里';
+  if(fileNameEl)fileNameEl.textContent=DROP_DEFAULT_TITLE;
   const dropSubEl=root.querySelector('#dropSub');
-  if(dropSubEl)dropSubEl.textContent='支持 CSV、XLSX、XLS 格式 · 自动识别 UTF-8 / GBK / GB18030 · 本地解析，数据不上传';
+  if(dropSubEl)dropSubEl.textContent=DROP_DEFAULT_SUB;
   const dropEl=root.querySelector('#fileDrop');
   if(dropEl)dropEl.classList.remove('compact');
   const overview=root.querySelector('#overview');
@@ -3311,9 +3447,15 @@ function initApp(){
   }
 
   systemNames={};
+  const legacyNames=!(Number(saved.version)>=3);
   for(let no=1;no<=systemCount;no++){
-    const n=saved.systemNames?sanitizeSystemName(saved.systemNames[no]):'';
-    if(n&&n!==SYSTEM_DEFAULT_TITLE)systemNames[no]=n;
+    let n=saved.systemNames?sanitizeSystemName(saved.systemNames[no]):'';
+    if(!n)continue;
+    // 兼容 v2 旧配置：旧版只保存名称（序号单独显示），自动补回“序号# ”
+    if(legacyNames&&!new RegExp('^\\s*'+no+'\\s*[#＃]').test(n)){
+      n=sanitizeSystemName(`${no}# ${n}`);
+    }
+    if(!isDefaultSystemTitle(no,n))systemNames[no]=n;
   }
 
   options={
