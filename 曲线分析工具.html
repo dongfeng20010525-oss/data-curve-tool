@@ -2228,7 +2228,8 @@ function drawChart(no){
       showDetail:false,...sliderStyle},
     {type:'inside',yAxisIndex:0,start:0,end:100,filterMode:'none',realtime:true,
       zoomOnMouseWheel:true,moveOnMouseMove:true,moveOnMouseWheel:false,throttle:16},
-    {type:'slider',yAxisIndex:0,start:0,end:100,right:hasSecondAxis?32:8,width:14,filterMode:'none',realtime:true,
+    {type:'slider',yAxisIndex:0,start:0,end:100,
+      ...(hasSecondAxis?{left:8}:{right:8}),width:14,filterMode:'none',realtime:true,
       showDetail:false,...sliderStyle}
   ];
   if(hasSecondAxis){
@@ -2312,7 +2313,7 @@ function drawChart(no){
       pageIconInactiveColor:c.split,
       pageIconSize:10
     },
-    grid:{left:58,right:hasSecondAxis?262:202,top:56,bottom:84,containLabel:true},
+    grid:{left:hasSecondAxis?82:58,right:hasSecondAxis?262:202,top:56,bottom:84,containLabel:true},
     xAxis:{
       type:'category',
       boundaryGap:false,
