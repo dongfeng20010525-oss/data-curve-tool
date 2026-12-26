@@ -629,34 +629,310 @@ html.dark .delta-down{color:#34d399}
   .stat-value{font-size:18px}
   .stat-value.time{font-size:13px}
 }
+
+/* =========================================================
+ * v3.0 设计令牌、图标、导出与统计表增强
+ * ======================================================= */
+:root{
+  --radius-xs:6px;
+  --radius-sm:8px;
+  --radius-md:10px;
+  --radius-lg:14px;
+  --shadow-sm:0 2px 8px var(--shadow);
+  --shadow-md:0 6px 22px var(--shadow);
+  --header-h:61px;
+}
+html{scroll-behavior:smooth}
+body{font-size:13.5px}
+button{font-size:inherit}
+.icon{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;vertical-align:-3px}
+.icon-lg{width:20px;height:20px}
+.brand-icon{background:linear-gradient(135deg,#1d4ed8,#0ea5e9);box-shadow:0 4px 12px rgba(37,99,235,.26)}
+.brand-icon .icon{width:21px;height:21px;stroke-width:1.9}
+.brand h1{font-size:18px}
+.subtitle{font-size:12.5px}
+.version-pill{font-size:12px;padding:2px 8px;font-weight:600}
+
+/* 按钮层级 */
+.btn{border-radius:var(--radius-sm);padding:8px 13px;font-size:13px}
+.btn.sm{padding:6px 10px;font-size:12.5px;border-radius:var(--radius-sm)}
+.btn.xs{padding:4px 9px;font-size:12px;border-radius:var(--radius-xs)}
+.btn.ghost{background:var(--input-bg);border-color:var(--border)}
+.btn.ghost:hover{border-color:var(--primary);color:var(--primary);background:var(--primary-soft)}
+.btn.icon-only{width:32px;height:32px;padding:0;gap:0}
+.btn.xs.icon-only{width:27px;height:27px;padding:0}
+.btn.ghost.icon-only:hover{background:var(--primary-soft)}
+.btn.danger{color:var(--danger);border-color:transparent;background:transparent}
+.btn.danger:hover{color:var(--danger);border-color:var(--danger);background:rgba(220,38,38,.08)}
+.btn.export-all,#exportAllSystemsBtn{background:var(--primary);color:#fff;border-color:var(--primary);font-weight:600}
+.btn.export-all:hover,#exportAllSystemsBtn:hover{background:var(--primary-hover);border-color:var(--primary-hover);color:#fff}
+.btn .icon{width:15px;height:15px}
+.btn.sm .icon{width:14px;height:14px}
+
+/* 下拉菜单 */
+.menu-details,.action-menu,.col-menu{position:relative}
+.menu-details>summary,.action-menu>summary,.col-menu>summary{
+  list-style:none;cursor:pointer;user-select:none;
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;
+}
+.menu-details>summary::-webkit-details-marker,.action-menu>summary::-webkit-details-marker,.col-menu>summary::-webkit-details-marker{display:none}
+.menu-details>summary{width:34px;height:34px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--input-bg);color:var(--text);transition:.15s}
+.menu-details>summary:hover,.menu-details[open]>summary{border-color:var(--primary);color:var(--primary);background:var(--primary-soft)}
+.menu-pop{
+  position:absolute;right:0;top:calc(100% + 6px);z-index:95;
+  min-width:232px;padding:6px;
+  border:1px solid var(--border);border-radius:var(--radius-md);
+  background:var(--panel-bg);box-shadow:0 14px 36px rgba(15,23,42,.22);
+}
+.menu-pop.left{left:0;right:auto}
+.menu-pop button{
+  width:100%;display:flex;align-items:center;gap:8px;
+  padding:8px 10px;border:0;border-radius:var(--radius-xs);
+  background:transparent;color:var(--text);font-size:12.5px;text-align:left;cursor:pointer;
+}
+.menu-pop button:hover{background:var(--hover-bg);color:var(--primary)}
+.menu-pop button .icon{width:15px;height:15px;color:var(--muted)}
+.menu-pop button:hover .icon{color:var(--primary)}
+.menu-pop button small{margin-left:auto;color:var(--muted);font-size:11.5px}
+.menu-sep{height:1px;background:var(--border);margin:5px 4px}
+.action-menu>summary{width:32px;height:32px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--input-bg);color:var(--text);transition:.15s}
+.action-menu>summary:hover,.action-menu[open]>summary{border-color:var(--primary);color:var(--primary);background:var(--primary-soft)}
+
+/* 空状态 */
+.pre-import #systems,.pre-import .systems-toolbar{display:none!important}
+.pre-import .drop-zone{min-height:170px;border-width:2px;box-shadow:var(--shadow-sm)}
+.pre-import .drop-zone strong{font-size:17px}
+.pre-import .drop-zone span{font-size:12.5px;max-width:920px}
+.onboarding{display:none;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
+.pre-import .onboarding{display:grid}
+.onboard-card{
+  display:flex;gap:11px;align-items:flex-start;
+  padding:14px 16px;border:1px solid var(--border);border-radius:var(--radius-md);
+  background:var(--panel-bg);box-shadow:var(--shadow-sm);
+}
+.onboard-num{
+  width:26px;height:26px;border-radius:8px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  color:var(--primary);background:var(--primary-soft);font-weight:700;font-size:12.5px;
+}
+.onboard-card b{display:block;color:var(--title);font-size:13.5px;margin-bottom:3px}
+.onboard-card span{display:block;color:var(--muted);font-size:12px;line-height:1.6}
+.onboard-foot{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;padding:4px 0 0;color:var(--muted);font-size:12px}
+
+/* 系统工具条与导航 */
+.systems-toolbar{margin:16px 0 8px}
+.toolbar-title{font-size:15px}
+.system-nav{
+  position:sticky;top:var(--header-h);z-index:55;
+  display:flex;align-items:center;gap:6px;flex-wrap:wrap;
+  margin:0 0 10px;padding:7px 10px;
+  border:1px solid var(--border);border-radius:var(--radius-md);
+  background:var(--header-bg);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+}
+.system-nav:empty{display:none}
+.system-nav a{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:4px 10px;border:1px solid var(--border);border-radius:99px;
+  background:var(--input-bg);color:var(--text);font-size:12px;text-decoration:none;
+  max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.system-nav a:hover{border-color:var(--primary);color:var(--primary);background:var(--primary-soft)}
+.system-nav .nav-hint{margin-left:auto;color:var(--muted);font-size:11.5px;white-space:nowrap}
+.system-panel{margin-bottom:16px;border-radius:var(--radius-lg);box-shadow:var(--shadow-md);scroll-margin-top:calc(var(--header-h) + 56px)}
+.system-header{gap:8px 10px;margin-bottom:8px}
+.system-heading{flex:1 1 auto;min-width:220px;gap:4px 6px}
+.system-title{font-size:16px;padding:2px 5px}
+.system-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;width:100%;margin:0 0 2px 5px;color:var(--muted);font-size:12px;line-height:1.5}
+.system-meta .meta-chip{display:inline-flex;align-items:center;gap:4px;padding:1px 7px;border:1px solid var(--border);border-radius:99px;background:var(--sub-bg);white-space:nowrap}
+.system-meta .meta-chip b{font-weight:600;color:var(--text)}
+.system-actions{gap:6px}
+.action-group{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.action-group + .action-group{padding-left:7px;border-left:1px solid var(--border)}
+.system-panel.collapsed .system-body{display:none}
+.system-panel.collapsed .js-collapse .icon{transform:rotate(-90deg)}
+.js-collapse .icon{transition:transform .15s}
+.svg-btn{display:inline-flex;align-items:center;gap:5px}
+.chart-box{height:460px;border-radius:var(--radius-md)}
+.stats-panel{border-radius:var(--radius-md);background:var(--sub-bg)}
+.stats-head{gap:7px;padding:8px 11px}
+.stats-head .seg{display:inline-flex;border:1px solid var(--border);border-radius:var(--radius-xs);overflow:hidden;background:var(--panel-bg)}
+.stats-head .seg button{border:0;background:transparent;padding:3px 8px;font-size:11.5px;color:var(--muted);cursor:pointer}
+.stats-head .seg button.active{background:var(--primary);color:#fff;font-weight:600}
+.stats-head .seg button:hover:not(.active){color:var(--primary);background:var(--primary-soft)}
+.col-menu>summary{padding:3px 8px;border:1px solid var(--border);border-radius:var(--radius-xs);background:var(--panel-bg);font-size:11.5px;color:var(--muted)}
+.col-menu>summary:hover,.col-menu[open]>summary{border-color:var(--primary);color:var(--primary)}
+.col-menu-pop{
+  position:absolute;right:0;top:calc(100% + 6px);z-index:40;
+  width:226px;max-height:290px;overflow:auto;padding:7px;
+  border:1px solid var(--border);border-radius:var(--radius-md);background:var(--panel-bg);box-shadow:0 12px 32px rgba(15,23,42,.2);
+}
+.col-menu-pop label{display:flex;align-items:center;gap:6px;padding:4px 5px;border-radius:5px;font-size:12px;cursor:pointer;color:var(--text)}
+.col-menu-pop label:hover{background:var(--hover-bg)}
+.col-menu-pop input{accent-color:var(--primary);margin:0}
+.col-menu-actions{display:flex;gap:5px;padding:4px 3px 6px;border-bottom:1px solid var(--border);margin-bottom:4px}
+.stats-table{border-collapse:separate;border-spacing:0}
+.stats-table th{padding:8px 9px;font-size:12px;background:var(--table-head);border-bottom:1px solid var(--border)}
+.stats-table td{padding:7px 9px;border-bottom:1px solid var(--border);font-size:12.5px}
+.stats-table th:first-child,.stats-table td:first-child{position:sticky;left:0;z-index:2;background:var(--panel-bg);box-shadow:1px 0 0 var(--border)}
+.stats-table th:first-child{z-index:3;background:var(--table-head)}
+.stats-table tbody tr:hover td:first-child{background:var(--panel-bg)}
+.stats-table td small{font-size:12px}
+.stats-table td.empty-cell{position:static;background:transparent;box-shadow:none;text-align:center}
+.stats-table .col-num{text-align:right}
+.stats-table .col-wide{min-width:110px}
+.stats-table .row-alt td{background:rgba(148,163,184,.035)}
+.curve-swatch{width:3px;height:20px;border-radius:2px;flex-shrink:0}
+.tag{font-size:11px;padding:1px 7px}
+.stats-actions .btn{white-space:nowrap}
+.stats-panel .hint-tip{color:var(--muted);font-size:11.5px}
+
+/* 曲线选择器已选工作区 */
+.sel-selected{
+  display:flex;flex-direction:column;gap:5px;
+  padding:8px 9px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--sub-bg);
+}
+.sel-selected-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11.5px;color:var(--muted)}
+.sel-selected-head b{color:var(--text)}
+.sel-selected-list{display:flex;flex-wrap:wrap;gap:5px;max-height:96px;overflow:auto}
+.sel-chip{
+  display:inline-flex;align-items:center;gap:5px;max-width:100%;
+  padding:3px 4px 3px 8px;border:1px solid var(--border);border-radius:99px;background:var(--panel-bg);font-size:12px;
+}
+.sel-chip .nm{max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sel-chip button{border:1px solid var(--border);border-radius:99px;background:var(--sub-bg);color:var(--muted);font-size:11px;line-height:16px;padding:0 6px;cursor:pointer}
+.sel-chip button:hover{border-color:var(--primary);color:var(--primary)}
+.sel-chip button.right{background:var(--primary);border-color:var(--primary);color:#fff}
+.sel-chip .rm{border:0;background:transparent;font-size:14px;padding:0 2px;line-height:14px;color:var(--muted)}
+.sel-chip .rm:hover{color:var(--danger)}
+
+/* 导出进度条与设置弹窗 */
+.export-progress{position:fixed;left:0;top:0;right:0;height:3px;z-index:400;background:linear-gradient(90deg,var(--primary),#0ea5e9,var(--primary));background-size:200% 100%;animation:exportSlide 1.1s linear infinite;display:none}
+body.export-busy .export-progress{display:block}
+@keyframes exportSlide{from{background-position:200% 0}to{background-position:-200% 0}}
+body.export-busy .btn.export-all,body.export-busy #exportAllSystemsBtn,body.export-busy .action-menu,body.export-busy .js-save-img,body.export-busy .js-copy-img{pointer-events:none;opacity:.55}
+.modal.export-modal{width:min(720px,96vw)}
+.export-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px}
+.export-block{display:flex;flex-direction:column;gap:6px;min-width:0}
+.export-block.full{grid-column:1/-1}
+.export-block>label,.export-block>.exp-label{font-size:12px;font-weight:600;color:var(--title)}
+.export-options{display:flex;flex-direction:column;gap:5px;padding:8px 10px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--sub-bg)}
+.export-options label{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--text);cursor:pointer}
+.export-options input{accent-color:var(--primary);margin:0}
+.export-options .opt-note{font-size:11.5px;color:var(--muted);margin-left:auto}
+.export-options .disabled{opacity:.55;pointer-events:none}
+.export-file-preview{padding:8px 10px;border:1px dashed var(--border);border-radius:var(--radius-sm);font-family:Consolas,"Courier New",monospace;font-size:12px;color:var(--muted);word-break:break-all;background:var(--input-bg)}
+.export-summary{font-size:12.5px;line-height:1.7;color:var(--muted);margin:0 0 10px}
+.export-summary b{color:var(--title)}
+.style-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px}
+.style-grid .field select{width:100%}
+.field select{width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--input-bg);color:var(--text);font-size:13px;outline:none}
+.field select:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-soft)}
+.field .field-hint{font-size:11.5px;color:var(--muted);line-height:1.5}
+
+/* v3.0 导出弹窗细节 + spinner */
+.spinner{display:inline-block;width:12px;height:12px;margin-right:6px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;vertical-align:-2px;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.export-modal .modal-body{max-height:min(78vh,760px);overflow:auto}
+.export-summary{padding:9px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--sub-bg);margin-bottom:12px}
+.export-summary>div{display:flex;align-items:baseline;gap:8px;min-height:22px}
+.export-summary .es-label{flex:0 0 92px;color:var(--muted);font-size:11.5px}
+.export-options .exp-opt{align-items:flex-start;gap:7px;line-height:1.35;padding:1px 0}
+.export-options .exp-opt input{margin-top:3px;flex-shrink:0}
+.exp-opt-body{display:flex;flex-direction:column;gap:1px;min-width:0}
+.exp-opt-body b{font-weight:600;color:var(--text)}
+.export-options .exp-opt-body .opt-note{margin-left:0;font-size:11px;line-height:1.45;color:var(--muted)}
+.exp-opt.is-disabled{opacity:.55;cursor:not-allowed}
+.exp-opt.is-disabled input,.exp-opt.is-disabled .exp-opt-body{cursor:not-allowed}
+.exp-sub-label{font-size:11.5px;font-weight:600;color:var(--muted);margin-bottom:1px}
+.export-grid{gap:13px 16px}
+
+/* 辅助/响应式 */
+.btn:focus-visible,.menu-details>summary:focus-visible,.action-menu>summary:focus-visible,.col-menu>summary:focus-visible,.curve-selector summary:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.notice-line{font-size:12px;color:var(--muted);line-height:1.6}
+@media(max-width:900px){
+  .onboarding{grid-template-columns:1fr}
+  .system-nav{position:static}
+  .export-grid,.style-grid{grid-template-columns:1fr}
+  .action-group + .action-group{border-left:0;padding-left:0}
+  .system-actions{gap:4px}
+  .system-actions .btn{padding:6px 8px;font-size:12px}
+  .js-collapse{order:99}
+}
+@media(max-width:640px){
+  .header-actions .btn{flex:0 1 auto}
+  .menu-details>summary{width:32px;height:32px}
+}
 </style>
 </head>
 
 <body>
+<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+  <symbol id="i-activity" viewBox="0 0 24 24"><polyline points="3 12 7 12 10 4 14 20 17 12 21 12"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="i-clipboard" viewBox="0 0 24 24"><rect x="6" y="5" width="12" height="16" rx="2"/><path d="M9 5V3h6v2M9 10h6M9 14h6M9 18h4"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 19V5M4 19h16"/><path d="M7 15l4-4 3 3 5-6"/></symbol>
+  <symbol id="i-swap" viewBox="0 0 24 24"><path d="M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h2M10 12h10M4 18h6M14 18h6"/><circle cx="16" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="12" cy="18" r="2"/></symbol>
+  <symbol id="i-rotate" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+  <symbol id="i-maximize" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 15l-5-5-9 9"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M14 5l-4 14"/></symbol>
+  <symbol id="i-package" viewBox="0 0 24 24"><path d="M3 7l9-4 9 4-9 4-9-4zM3 7v10l9 4 9-4V7M12 11v10"/><path d="M7.5 5l9 4"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4l10-10-4-4L4 16v4zM13.5 6.5l4 4"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></symbol>
+  <symbol id="i-columns" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 4v16"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></symbol>
+  <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0 0 18h1.5a2.5 2.5 0 0 0 0-5H12a2 2 0 0 1 0-4h4a5 5 0 0 0 5-5c0-2.2-4-4-9-4Z"/><circle cx="7.5" cy="10" r="1" fill="currentColor" stroke="none"/><circle cx="10" cy="6.5" r="1" fill="currentColor" stroke="none"/><circle cx="15" cy="6.5" r="1" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-table" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4.3 1.7c-.8.7-1.8 1.2-1.8 2.3M12 17h.01"/></symbol>
+</svg>
 <header class="app-header">
   <div class="header-inner">
     <div class="brand">
-      <div class="brand-icon">📈</div>
+      <div class="brand-icon" aria-hidden="true"><svg class="icon"><use href="#i-activity"></use></svg></div>
       <div>
-        <h1>数据曲线分析工具 <span class="version-pill">v2.4</span></h1>
-        <p class="subtitle">本地解析 CSV / Excel · 数据不上传 · 支持数据体检、区间统计、计算曲线</p>
+        <h1>数据曲线分析工具 <span class="version-pill">v3.0</span></h1>
+        <p class="subtitle">本地解析 CSV / Excel · 数据不上传 · 数据体检、区间统计、ƒx 计算曲线与 Excel 报告导出</p>
       </div>
     </div>
     <div class="header-actions">
-      <button id="themeBtn" class="btn ghost sm" type="button">🌙 黑夜模式</button>
-      <button id="derivedBtn" class="btn ghost sm" type="button">ƒx 计算曲线</button>
-      <button id="exportBtn" class="btn ghost sm" type="button">💾 保存配置为 HTML</button>
-      <button id="copyBtn" class="btn ghost sm" type="button">📋 复制 HTML 代码</button>
+      <button id="themeBtn" class="btn ghost sm" type="button" aria-label="切换亮暗主题" title="切换亮/暗主题"></button>
+      <button id="derivedBtn" class="btn ghost sm" type="button" title="添加或管理 ƒx 计算曲线（公式派生曲线）"><span aria-hidden="true" style="font-weight:700;font-style:italic">ƒx</span> 计算曲线</button>
+      <button id="styleBtn" class="btn ghost sm" type="button" title="配色方案、图例位置、悬浮提示等图表外观设置"><svg class="icon"><use href="#i-palette"></use></svg> 图表外观</button>
+      <details id="headerMore" class="menu-details">
+        <summary title="更多操作：模板与源码" aria-label="更多操作"><svg class="icon"><use href="#i-more"></use></svg></summary>
+        <div class="menu-pop" role="menu">
+          <button id="exportBtn" type="button" title="保存工具配置为可复用的 HTML 模板（不含监控数据）"><svg class="icon"><use href="#i-file"></use></svg><span>导出复用模板</span><small>不含数据</small></button>
+          <button id="copyBtn" type="button" title="复制当前工具页面 HTML 源码"><svg class="icon"><use href="#i-code"></use></svg><span>复制页面源码</span></button>
+        </div>
+      </details>
     </div>
   </div>
 </header>
 
 <main class="main">
   <div class="drop-zone" id="fileDrop" tabindex="0" role="button" aria-label="选择或拖拽数据文件，或粘贴剪贴板数据">
-    <strong id="dropTitle">📂 点击选择、拖拽文件，或按 Ctrl+V 粘贴</strong>
+    <strong id="dropTitle">点击选择、拖拽文件，或按 Ctrl+V 粘贴</strong>
     <span id="dropSub">支持 CSV / XLSX / XLS，也可粘贴剪贴板中的 CSV、TSV 或 Excel 单元格文本 · 自动识别 UTF-8 / GBK / GB18030 · 本地解析，数据不上传</span>
-    <button id="pasteBtn" class="btn ghost xs drop-paste" type="button" title="从剪贴板读取数据；若浏览器不允许读取剪贴板，可直接按 Ctrl+V 粘贴">📋 粘贴剪贴板</button>
+    <button id="pasteBtn" class="btn ghost xs drop-paste" type="button" title="从剪贴板读取数据；若浏览器不允许读取剪贴板，可直接按 Ctrl+V 粘贴"><svg class="icon"><use href="#i-clipboard"></use></svg> 粘贴剪贴板</button>
     <input id="fileInput" type="file" accept=".csv,.xlsx,.xls">
+  </div>
+
+  <div class="onboarding" aria-label="使用步骤">
+    <div class="onboard-card"><span class="onboard-num">1</span><div><b>导入数据</b><span>点击上传、拖入 CSV / Excel，或直接粘贴表格文本。全部在浏览器本地解析，数据不上传。</span></div></div>
+    <div class="onboard-card"><span class="onboard-num">2</span><div><b>选择曲线与缩放</b><span>在每个系统中搜索勾选曲线；支持第二纵轴、联动缩放、统计范围跟随缩放，以及 ƒx 公式计算曲线。</span></div></div>
+    <div class="onboard-card"><span class="onboard-num">3</span><div><b>一键导出报告</b><span>导出包含报告版曲线图、统计、区间数据和 ƒx 计算曲线的 Excel 工作簿，或导出独立 HTML 分析报告。</span></div></div>
+    <div class="onboard-foot"><svg class="icon"><use href="#i-help"></use></svg> 导入后，每个系统提供「显示曲线 / 第二纵轴 / 曲线设置 / 导出」等操作；顶部「图表外观」可切换配色与图例位置。</div>
   </div>
 
   <section id="overview" class="overview hidden"></section>
@@ -667,14 +943,15 @@ html.dark .delta-down{color:#34d399}
       <span id="systemHint" class="hint"></span>
     </div>
     <div class="right">
-      <label class="switch" title="打开后，缩放任意一个系统的横轴，其他系统同步缩放"><input type="checkbox" id="linkZoomChk"> 🔗 联动缩放</label>
-      <label class="switch" title="自动忽略 3276.7、-3276.8、327.67、65535 等常见无效值（如传感器未接入）"><input type="checkbox" id="filterInvalidChk" checked> 🧹 过滤无效值</label>
-      <button id="exportAllSystemsBtn" class="btn sm" type="button" title="一键导出全部曲线系统：统计表、区间数据与全部 ƒx 计算曲线（单个 Excel 工作簿）">📦 一键导出所有系统</button>
-      <button id="removeSystemBtn" class="btn ghost sm" type="button">－ 减少系统</button>
-      <button id="addSystemBtn" class="btn sm" type="button">＋ 新增系统</button>
+      <label class="switch" title="打开后，缩放任意一个系统的横轴，其他系统同步缩放"><input type="checkbox" id="linkZoomChk"> 联动缩放</label>
+      <label class="switch" title="自动忽略 3276.7、-3276.8、327.67、65535 等常见无效值（如传感器未接入）"><input type="checkbox" id="filterInvalidChk" checked> 过滤无效值</label>
+      <button id="exportAllSystemsBtn" class="btn sm" type="button" title="导出全部曲线系统为一个 Excel 工作簿，或导出 HTML 分析报告"><svg class="icon"><use href="#i-package"></use></svg><span>一键导出所有系统</span></button>
+      <button id="removeSystemBtn" class="btn ghost sm" type="button" title="减少最后一个曲线系统"><svg class="icon"><use href="#i-minus"></use></svg> 减少系统</button>
+      <button id="addSystemBtn" class="btn ghost sm" type="button" title="新增一个曲线系统（最多 10 个）"><svg class="icon"><use href="#i-plus"></use></svg> 新增系统</button>
     </div>
   </div>
 
+  <nav id="systemNav" class="system-nav" aria-label="曲线系统导航"></nav>
   <div id="systems"></div>
 </main>
 
@@ -682,8 +959,8 @@ html.dark .delta-down{color:#34d399}
 <div id="settingsMask" class="mask">
   <div class="modal">
     <div class="modal-header">
-      <h2>⚙ 曲线设置 <span id="settingsScope" class="hint"></span></h2>
-      <button class="modal-close" type="button" data-close="settingsMask">×</button>
+      <h2><svg class="icon"><use href="#i-sliders"></use></svg> 曲线设置 <span id="settingsScope" class="hint"></span></h2>
+      <button class="modal-close" type="button" data-close="settingsMask" aria-label="关闭">×</button>
     </div>
     <div class="modal-body">
       <p class="modal-note">显示值 = 原始值 ÷ 比例（比例 1 表示不换算；例如压力 0.01 MPa 想显示为 kPa，比例填 0.001）。鼠标悬浮提示与坐标轴保留原始小数位，不四舍五入；勾选“第二纵轴”可将曲线移到右侧第二纵坐标。</p>
@@ -718,8 +995,8 @@ html.dark .delta-down{color:#34d399}
 <div id="qualityMask" class="mask">
   <div class="modal large">
     <div class="modal-header">
-      <h2>🩺 数据质量报告</h2>
-      <button class="modal-close" type="button" data-close="qualityMask">×</button>
+      <h2>数据质量报告</h2>
+      <button class="modal-close" type="button" data-close="qualityMask" aria-label="关闭">×</button>
     </div>
     <div class="modal-body">
       <div class="quality-toolbar">
@@ -768,7 +1045,7 @@ html.dark .delta-down{color:#34d399}
   <div class="modal small">
     <div class="modal-header">
       <h2>ƒx 计算曲线</h2>
-      <button class="modal-close" type="button" data-close="derivedMask">×</button>
+      <button class="modal-close" type="button" data-close="derivedMask" aria-label="关闭">×</button>
     </div>
     <div class="modal-body">
       <p class="modal-note">
@@ -803,6 +1080,83 @@ html.dark .delta-down{color:#34d399}
   </div>
 </div>
 
+<!-- ===== 图表外观设置弹窗 ===== -->
+<div id="styleMask" class="mask">
+  <div class="modal small">
+    <div class="modal-header">
+      <h2><svg class="icon"><use href="#i-palette"></use></svg> 图表外观设置</h2>
+      <button class="modal-close" type="button" data-close="styleMask" aria-label="关闭">×</button>
+    </div>
+    <div class="modal-body">
+      <p class="modal-note">这些设置对页面图表和导出生效；Excel 曲线图另外可在「导出设置」中选择浅色报告版或跟随页面主题。</p>
+      <div class="style-grid">
+        <div class="field">
+          <label for="paletteSel">配色方案</label>
+          <select id="paletteSel">
+            <option value="default">默认高对比</option>
+            <option value="colorblind">色盲友好（Okabe-Ito / Tableau）</option>
+            <option value="mono">黑白打印（线型 + 标记区分）</option>
+          </select>
+          <span class="field-hint">仅覆盖未手动改色的曲线；手动在「曲线设置」里改过颜色的曲线会保留。</span>
+        </div>
+        <div class="field">
+          <label for="legendPosSel">图例位置</label>
+          <select id="legendPosSel">
+            <option value="bottom">底部横向（推荐，图表区更宽）</option>
+            <option value="right">右侧列表</option>
+          </select>
+          <span class="field-hint">图例可点击隐藏/显示曲线、悬停高亮。</span>
+        </div>
+        <div class="field">
+          <label for="tooltipModeSel">悬浮提示</label>
+          <select id="tooltipModeSel">
+            <option value="all">显示全部曲线</option>
+            <option value="nonzero">仅显示非零值</option>
+            <option value="off">关闭悬浮提示</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="tooltipSortSel">提示排序</label>
+          <select id="tooltipSortSel">
+            <option value="none">按曲线顺序</option>
+            <option value="desc">按显示值从大到小</option>
+            <option value="asc">按显示值从小到大</option>
+          </select>
+        </div>
+        <div class="field full">
+          <label style="display:flex;align-items:center;gap:6px;color:var(--text);font-size:12.5px;cursor:pointer">
+            <input type="checkbox" id="legendValuesChk" style="accent-color:var(--primary);margin:0"> 在图例中显示每条曲线的末值
+          </label>
+          <span class="field-hint">图例显示当前缩放区间内末值；曲线名过长时自动省略。</span>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button id="styleResetBtn" class="btn ghost sm" type="button">恢复默认</button>
+      <span style="flex:1"></span>
+      <button class="btn ghost sm" type="button" data-close="styleMask">取消</button>
+      <button id="styleApplyBtn" class="btn sm" type="button">应用</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 导出设置弹窗 ===== -->
+<div id="exportMask" class="mask">
+  <div class="modal export-modal">
+    <div class="modal-header">
+      <h2><svg class="icon"><use href="#i-download"></use></svg> <span id="exportTitle">导出设置</span></h2>
+      <button class="modal-close" type="button" data-close="exportMask" aria-label="关闭">×</button>
+    </div>
+    <div class="modal-body" id="exportBody"></div>
+    <div class="modal-footer">
+      <span id="exportHint" class="hint" style="margin-right:auto;align-self:center"></span>
+      <button class="btn ghost sm" type="button" data-close="exportMask">取消</button>
+      <button id="exportConfirmBtn" class="btn sm" type="button">开始导出</button>
+    </div>
+  </div>
+</div>
+
+<div class="export-progress" id="exportProgress" aria-hidden="true"></div>
 <div id="toastWrap" class="toast-wrap"></div>
 
 <script>
@@ -811,14 +1165,22 @@ window.__MONITOR_TEMPLATE_STATE__=window.__MONITOR_TEMPLATE_STATE__||null;
 /* =========================================================
  * 常量与全局状态
  * ======================================================= */
-const COLORS=[
-  '#2563eb','#10b981','#f59e0b','#ef4444','#0ea5e9','#8b5cf6',
-  '#f97316','#14b8a6','#ec4899','#84cc16','#6366f1','#eab308'
-];
+const PALETTES={
+  default:['#2563eb','#059669','#d97706','#dc2626','#0284c7','#7c3aed','#ea580c','#0d9488','#db2777','#4d7c0f','#4f46e5','#a16207'],
+  colorblind:['#0072B2','#E69F00','#009E73','#CC79A7','#D55E00','#56B4E9','#882255','#117733','#999933','#332288','#44AA99','#661100'],
+  mono:['#111827','#4b5563','#9ca3af','#1f2937','#6b7280','#d1d5db','#000000','#374151','#7c2d12','#a16207','#065f46','#1e3a8a']
+};
+const COLORS=PALETTES.default;
 const SENTINEL_SET=[3276.7,-3276.8,327.67,-327.68,65535,6553.5,32767,-32767];
 const MAX_SYSTEMS=10;
 const MIN_SYSTEMS=1;
 const LINE_TYPES={solid:'实线',dashed:'虚线',dotted:'点线'};
+const DEFAULT_EXPORT_SETTINGS={
+  format:'xlsx',scope:'stats',chart:true,info:true,stats:true,interval:true,derived:true,overview:true,
+  resolution:'hd',exportTheme:'light'
+};
+const DEFAULT_CHART_STYLE={palette:'default',legendPos:'bottom',tooltipMode:'all',tooltipSort:'none',legendValues:true};
+const SIMPLE_STATS_COLS=['curve','last','min','max','mean','std','range','jump','valid'];
 
 const CATEGORIES=[
   {id:'all',label:'全部',test:null},
@@ -852,12 +1214,20 @@ const selectorState={};       // no -> {q,cat,hideInvalid}
 let systemCount=2;
 let systemNames={};          // no -> 自定义系统名称（空 = 默认“曲线系统”）
 let currentTheme='light';
-let options={filterInvalid:true,linkZoom:false};
+let options={
+  filterInvalid:true,linkZoom:false,
+  palette:'default',legendPos:'bottom',tooltipMode:'all',tooltipSort:'none',legendValues:true,
+  statsMode:'simple',statsCols:SIMPLE_STATS_COLS.slice(),
+  exportSettings:clone(DEFAULT_EXPORT_SETTINGS)
+};
 let linkedZoom=null;
 let zoomState={};             // no -> {start,end}
 let currentFileName='';
 let statsTimers={};
 let applyingLink=false;
+let exportBusy=false;
+let exportDialogState=null;
+let stylePreviewBackup=null;
 
 const charts={};
 const $=id=>document.getElementById(id);
@@ -902,6 +1272,58 @@ function roundNum(n,digits){
 }
 function fmtInt(n){return Number(n).toLocaleString('en-US')}
 function pad2(n){return String(n).padStart(2,'0')}
+function svgIcon(name,cls){
+  return `<svg class="icon${cls?' '+cls:''}" aria-hidden="true"><use href="#i-${name}"></use></svg>`;
+}
+function paletteColors(){
+  return PALETTES[options.palette]||PALETTES.default;
+}
+function paletteDefaultDash(index){
+  if(!options||options.palette!=='mono')return 'solid';
+  return ['solid','dashed','dotted'][index%3];
+}
+function normalizeChartOptions(){
+  if(!options||typeof options!=='object')options={};
+  const d=DEFAULT_CHART_STYLE;
+  if(!PALETTES[options.palette])options.palette=d.palette;
+  if(!['bottom','right'].includes(options.legendPos))options.legendPos=d.legendPos;
+  if(!['all','nonzero','off'].includes(options.tooltipMode))options.tooltipMode=d.tooltipMode;
+  if(!['none','desc','asc'].includes(options.tooltipSort))options.tooltipSort=d.tooltipSort;
+  options.legendValues=options.legendValues!==false;
+  options.filterInvalid=options.filterInvalid!==false;
+  options.linkZoom=!!options.linkZoom;
+  if(!['simple','full','custom'].includes(options.statsMode))options.statsMode='simple';
+  if(options.statsMode==='full'){
+    options.statsCols=STATS_UI_COLS.map(c=>c.key);
+  }else if(options.statsMode==='simple'){
+    options.statsCols=SIMPLE_STATS_COLS.slice();
+  }else{
+    const validCols=new Set(STATS_UI_COLS.map(c=>c.key));
+    if(!Array.isArray(options.statsCols)||!options.statsCols.length)options.statsCols=SIMPLE_STATS_COLS.slice();
+    else{
+      options.statsCols=options.statsCols.filter(k=>validCols.has(k));
+      if(!options.statsCols.length)options.statsCols=SIMPLE_STATS_COLS.slice();
+    }
+  }
+  const es=Object.assign({},DEFAULT_EXPORT_SETTINGS,options.exportSettings||{});
+  if(!['xlsx','html'].includes(es.format))es.format='xlsx';
+  if(!['stats','all'].includes(es.scope))es.scope='stats';
+  if(!['standard','hd','ultra'].includes(es.resolution))es.resolution='hd';
+  if(!['light','page'].includes(es.exportTheme))es.exportTheme='light';
+  ['chart','info','stats','interval','derived','overview'].forEach(k=>{es[k]=es[k]!==false;});
+  options.exportSettings=es;
+}
+function setBtnBusy(btn,busy,text){
+  if(!btn)return;
+  if(busy){
+    if(!btn.dataset.idleHtml)btn.dataset.idleHtml=btn.innerHTML;
+    btn.disabled=true;
+    btn.innerHTML=`<span class="spinner" aria-hidden="true"></span>${escapeHtml(text||'处理中…')}`;
+  }else{
+    btn.disabled=false;
+    if(btn.dataset.idleHtml){btn.innerHTML=btn.dataset.idleHtml;delete btn.dataset.idleHtml;}
+  }
+}
 
 /* =========================================================
  * 时间解析
@@ -1449,16 +1871,18 @@ function recomputeDerived(){
  * ======================================================= */
 function defaultConfigFor(key,index){
   const def=derivedDefs.find(d=>d.name===key);
+  const pal=paletteColors();
   return {
-    color:COLORS[index%COLORS.length],
+    color:pal[index%pal.length],
     width:2,
     ratio:1,
     unit:def?.unit||'',
     axis:1,
-    dash:'solid'
+    dash:paletteDefaultDash(index)
   };
 }
 function ensureConfigs(){
+  const pal=paletteColors();
   headers.forEach((key,index)=>{
     if(!configs[key]){
       configs[key]=defaultConfigFor(key,index);
@@ -1467,31 +1891,43 @@ function ensureConfigs(){
       if(!(Number(c.width)>0))c.width=2;
       if(!(Number(c.ratio)!==0&&Number.isFinite(Number(c.ratio))))c.ratio=1;
       if(c.axis!==2)c.axis=1;
-      if(!c.color)c.color=COLORS[index%COLORS.length];
-      if(!c.dash)c.dash='solid';
+      if(!c.color)c.color=pal[index%pal.length];
+      if(!c.dash)c.dash=paletteDefaultDash(index);
       if(c.unit===undefined)c.unit='';
     }
   });
 }
-
+function recolorForPalette(){
+  const pal=paletteColors();
+  headers.forEach((key,index)=>{
+    const c=configs[key];
+    if(!c)return;
+    if(!c.colorCustom)c.color=pal[index%pal.length];
+    if(!c.dashCustom)c.dash=paletteDefaultDash(index);
+  });
+}
 function initConfigs(){
   const saved=window.__MONITOR_TEMPLATE_STATE__||{};
   const old=clone(configs);
   const savedConfigs=(saved&&saved.configs)||{};
+  const pal=paletteColors();
   const next={};
   headers.forEach((key,index)=>{
     const c=old[key]||savedConfigs[key]||{};
     const def=derivedDefs.find(d=>d.name===key);
     next[key]={
-      color:c.color||COLORS[index%COLORS.length],
+      color:c.color||pal[index%pal.length],
       width:Number(c.width)>0?Number(c.width):2,
       ratio:Number(c.ratio)!==0&&Number.isFinite(Number(c.ratio))?Number(c.ratio):1,
       unit:c.unit!==undefined&&c.unit!==null?c.unit:(def?.unit||''),
       axis:Number(c.axis)===2?2:1,
-      dash:c.dash&&LINE_TYPES[c.dash]?c.dash:'solid'
+      dash:c.dash&&LINE_TYPES[c.dash]?c.dash:'solid',
+      colorCustom:!!c.colorCustom,
+      dashCustom:!!c.dashCustom
     };
   });
   configs=next;
+  recolorForPalette();
   const valid=new Set(headers);
   for(let no=1;no<=systemCount;no++){
     const list=Array.isArray(selectedKeys[no])?selectedKeys[no]:[];
@@ -1503,13 +1939,17 @@ function initConfigs(){
  * 主题
  * ======================================================= */
 function themeColors(){
-  const dark=currentTheme==='dark';
+  return themeColorsFor(currentTheme);
+}
+function themeColorsFor(theme){
+  const dark=theme==='dark';
   return {
     dark,
     text:dark?'#dbe4f0':'#243247',
     title:dark?'#f3f7fc':'#0f1e35',
     muted:dark?'#93a4bc':'#6b7a90',
     split:dark?'#2f405d':'#dbe4ef',
+    bg:dark?'#151f33':'#ffffff',
     panel:dark?'#151f33':'#ffffff',
     primary:dark?'#3b82f6':'#2563eb'
   };
@@ -1517,7 +1957,11 @@ function themeColors(){
 function applyTheme(theme){
   currentTheme=theme==='dark'?'dark':'light';
   document.documentElement.classList.toggle('dark',currentTheme==='dark');
-  $('themeBtn').textContent=currentTheme==='dark'?'☀️ 白天模式':'🌙 黑夜模式';
+  const tb=$('themeBtn');
+  if(tb){
+    tb.innerHTML=`${svgIcon(currentTheme==='dark'?'sun':'moon')}<span>${currentTheme==='dark'?'白天模式':'黑夜模式'}</span>`;
+    tb.setAttribute('aria-pressed',currentTheme==='dark'?'true':'false');
+  }
   for(let no=1;no<=systemCount;no++){
     if(dataRows.length)drawChart(no);
     else drawEmptyState(no);
@@ -1572,63 +2016,77 @@ function buildSystemUI(){
     drawEmptyState(no);
   }
   updateSystemToolbar();
+  renderSystemNav();
 }
 
 function createSystemPanel(no){
   const section=document.createElement('section');
   section.className='system-panel';
+  section.id=`system-${no}`;
   section.dataset.system=no;
   section.innerHTML=`
     <div class="system-header">
       <div class="system-heading">
         <h2 class="system-title" contenteditable="plaintext-only" spellcheck="false" role="textbox" aria-label="系统序号与名称，可点击修改" title="点击可编辑系统序号和名称（Enter 保存，Esc 取消）" data-placeholder="${escapeHtml(defaultSystemTitle(no))}">${escapeHtml(systemPanelTitle(no))}</h2>
-        <button class="name-edit js-rename" type="button" title="编辑系统序号和名称" aria-label="编辑系统序号和名称">✎ 改名</button>
+        <button class="name-edit js-rename" type="button" title="编辑系统序号和名称" aria-label="编辑系统序号和名称">${svgIcon('edit')}<span>改名</span></button>
         <span class="sel-count-inline js-count">已选 0 条曲线</span>
+        <div class="system-meta js-meta" aria-live="polite"></div>
       </div>
       <div class="system-actions">
-        <details class="curve-selector">
-          <summary><span>📈 显示曲线</span><span class="sel-count-inline js-sel-count">0</span><span class="caret">▼</span></summary>
-          <div class="curve-dropdown js-dropdown"></div>
-        </details>
-        <button class="btn ghost sm js-axis-toggle" type="button" aria-pressed="false" title="一键启用右侧第二纵轴">⇄ 第二纵轴</button>
-        <button class="btn ghost sm js-settings" type="button">⚙ 曲线设置</button>
-        <button class="btn ghost sm js-reset" type="button" title="恢复横纵轴默认缩放">↺ 重置缩放</button>
-        <button class="btn ghost sm js-fullscreen" type="button" title="全屏查看该图表">⛶ 全屏</button>
-        <button class="btn ghost sm js-save-img" type="button">💾 保存图片</button>
-        <button class="btn ghost sm js-copy-img" type="button">📋 复制图片</button>
+        <div class="action-group" aria-label="曲线操作">
+          <details class="curve-selector">
+            <summary title="打开曲线选择器：搜索、分类勾选、第二纵轴与已选工作区"><span>${svgIcon('chart')} 显示曲线</span><span class="sel-count-inline js-sel-count">0</span><span class="caret">▼</span></summary>
+            <div class="curve-dropdown js-dropdown"></div>
+          </details>
+          <button class="btn ghost sm js-axis-toggle" type="button" aria-pressed="false" title="一键启用右侧第二纵轴"><span class="js-axis-label">${svgIcon('swap')} 第二纵轴</span></button>
+          <button class="btn ghost sm js-settings" type="button" title="设置当前系统已选曲线的颜色、线宽、线型、比例、单位和纵轴"><svg class="icon"><use href="#i-sliders"></use></svg> 曲线设置</button>
+        </div>
+        <div class="action-group" aria-label="视图操作">
+          <button class="btn ghost sm icon-only js-reset" type="button" title="重置横纵轴缩放（恢复全部数据）" aria-label="重置缩放"><svg class="icon"><use href="#i-rotate"></use></svg></button>
+          <button class="btn ghost sm icon-only js-fullscreen" type="button" title="全屏查看该图表" aria-label="全屏查看"><svg class="icon"><use href="#i-maximize"></use></svg></button>
+        </div>
+        <div class="action-group" aria-label="导出操作">
+          <button class="btn sm export-all js-export-all" type="button" title="打开导出设置：CSV / Excel 工作簿 / HTML 分析报告"><svg class="icon"><use href="#i-download"></use></svg> 一键导出本系统</button>
+          <details class="action-menu">
+            <summary title="保存或复制图表图片" aria-label="图片导出选项"><svg class="icon"><use href="#i-image"></use></svg></summary>
+            <div class="menu-pop">
+              <button class="js-save-img" type="button" title="按报告版式保存当前曲线图（PNG，高分辨率）"><svg class="icon"><use href="#i-download"></use></svg><span>保存 PNG 图片</span><small>报告版</small></button>
+              <button class="js-save-svg" type="button" title="保存为可无损缩放的 SVG 矢量图"><svg class="icon"><use href="#i-image"></use></svg><span>保存 SVG 矢量图</span><small>可编辑</small></button>
+              <button class="js-copy-img" type="button" title="复制当前曲线图到剪贴板"><svg class="icon"><use href="#i-copy"></use></svg><span>复制图片</span></button>
+            </div>
+          </details>
+        </div>
+        <button class="btn ghost sm icon-only js-collapse" type="button" title="折叠/展开当前系统" aria-label="折叠或展开当前系统" aria-expanded="true"><svg class="icon"><use href="#i-chevron"></use></svg></button>
       </div>
     </div>
-    <div class="chart-box"><div id="chart${no}" class="chart"></div></div>
-    <div class="stats-panel" data-stats="${no}">
-      <div class="stats-head">
-        <button class="stats-toggle js-stats-toggle" type="button"><span class="arrow">▼</span><span>📊 统计分析</span></button>
-        <span class="stats-scope js-scope">未选择曲线</span>
-        <span class="stats-spacer"></span>
-        <label class="inline-check" title="勾选后统计范围跟随图表横轴缩放区间，取消则统计全部数据"><input type="checkbox" class="js-follow" checked> 跟随缩放</label>
-        <span class="stats-actions">
-          <button class="btn xs export-all js-export-all" type="button" title="将本系统的统计表、区间数据和全部 ƒx 计算曲线合并导出为一个 Excel 工作簿（统计 + 数据 + 生成曲线）">⬇ 一键导出本系统</button>
-        </span>
-      </div>
-      <div class="stats-body">
-        <div class="stats-table-wrap">
-          <table class="stats-table">
-            <thead>
-              <tr>
-                <th>曲线</th>
-                <th title="缩放区间内最后一个有效点">末值</th>
-                <th>最小值</th>
-                <th>最大值</th>
-                <th>平均值</th>
-                <th>标准差</th>
-                <th>极差</th>
-                <th title="相邻两个有效采样点之间的最大绝对变化">最大单步变化</th>
-                <th title="窗口内有效点数 / 总点数">有效点</th>
-              </tr>
-            </thead>
-            <tbody class="js-stats-body">
-              <tr><td colspan="9" class="empty-cell">导入数据并选择曲线后，在此显示统计分析</td></tr>
-            </tbody>
-          </table>
+    <div class="system-body">
+      <div class="chart-box"><div id="chart${no}" class="chart" role="img" aria-label="曲线图"></div></div>
+      <div class="stats-panel" data-stats="${no}">
+        <div class="stats-head">
+          <button class="stats-toggle js-stats-toggle" type="button" aria-expanded="true"><span class="arrow">▼</span><span><svg class="icon"><use href="#i-table"></use></svg> 统计分析</span></button>
+          <span class="stats-scope js-scope">未选择曲线</span>
+          <span class="stats-spacer"></span>
+          <span class="seg" role="group" aria-label="统计表显示模式">
+            <button type="button" class="js-stats-mode" data-mode="simple" title="显示最常用的 9 列关键统计">精简</button>
+            <button type="button" class="js-stats-mode" data-mode="full" title="显示全部 19 列统计字段（完整）">完整</button>
+          </span>
+          <details class="col-menu">
+            <summary title="选择要显示的统计列"><svg class="icon"><use href="#i-columns"></use></svg> 列</summary>
+            <div class="col-menu-pop js-col-menu"></div>
+          </details>
+          <label class="inline-check js-follow-wrap" title="勾选后统计范围跟随图表横轴缩放区间；取消则统计全部数据。导出范围也会跟随这里的设置。"><input type="checkbox" class="js-follow" checked> 统计随缩放</label>
+          <span class="stats-actions">
+            <button class="btn xs ghost js-copy-stats" type="button" title="把当前统计表复制为 TSV，可直接粘贴到 Excel / WPS"><svg class="icon"><use href="#i-copy"></use></svg> 复制 TSV</button>
+            <button class="btn xs ghost js-export-stats-csv" type="button" title="快速导出当前统计表为 CSV（不含区间数据）"><svg class="icon"><use href="#i-table"></use></svg> CSV</button>
+          </span>
+        </div>
+        <div class="stats-body">
+          <div class="stats-table-wrap">
+            <table class="stats-table">
+              <thead class="js-stats-head"></thead>
+              <tbody class="js-stats-body"></tbody>
+            </table>
+          </div>
         </div>
       </div>
     </div>
@@ -1636,7 +2094,7 @@ function createSystemPanel(no){
   $('systems').appendChild(section);
   charts[no]=echarts.init(section.querySelector(`#chart${no}`));
 
-  // 系统名称：点击标题或 ✎ 就地编辑，Enter/失焦保存，Esc 取消
+  // 系统名称：点击标题或改名按钮就地编辑，Enter/失焦保存，Esc 取消
   const titleEl=section.querySelector('.system-title');
   titleEl.addEventListener('focus',()=>{
     titleEl.dataset.prev=systemPanelTitle(no);
@@ -1691,11 +2149,18 @@ function createSystemPanel(no){
     const after=sanitizeSystemName(systemNames[no]);
     if(before!==after){
       if(dataRows.length)drawChart(no);else drawEmptyState(no);
+      renderSystemNav();
+      updateSystemMeta(no);
       notify(`系统已重命名为「${systemPanelTitle(no)}」`,'success');
     }
   });
   section.querySelector('.js-rename').addEventListener('click',()=>titleEl.focus());
   section.querySelector('.js-axis-toggle').addEventListener('click',()=>toggleSecondAxis(no));
+  section.querySelector('.js-collapse').addEventListener('click',()=>{
+    const collapsed=section.classList.toggle('collapsed');
+    section.querySelector('.js-collapse').setAttribute('aria-expanded',collapsed?'false':'true');
+    if(!collapsed)charts[no]?.resize();
+  });
 
   const detailsEl=section.querySelector('details.curve-selector');
   detailsEl.addEventListener('toggle',()=>{
@@ -1705,12 +2170,35 @@ function createSystemPanel(no){
   section.querySelector('.js-reset').addEventListener('click',()=>resetZoom(no));
   section.querySelector('.js-fullscreen').addEventListener('click',()=>toggleFullscreen(no));
   section.querySelector('.js-save-img').addEventListener('click',()=>saveChartImage(no));
+  section.querySelector('.js-save-svg').addEventListener('click',()=>saveChartSvg(no));
   section.querySelector('.js-copy-img').addEventListener('click',()=>copyChartImage(no));
-  section.querySelector('.js-stats-toggle').addEventListener('click',()=>{
-    section.querySelector('.stats-panel').classList.toggle('collapsed');
+  section.querySelector('.js-stats-toggle').addEventListener('click',e=>{
+    const panel=section.querySelector('.stats-panel');
+    const collapsed=panel.classList.toggle('collapsed');
+    e.currentTarget.setAttribute('aria-expanded',collapsed?'false':'true');
   });
-  section.querySelector('.js-follow').addEventListener('change',()=>renderStats(no));
-  section.querySelector('.js-export-all').addEventListener('click',()=>exportSystemBundle(no));
+  section.querySelector('.js-follow').addEventListener('change',()=>{renderStats(no);updateSystemMeta(no);});
+  section.querySelector('.js-export-all').addEventListener('click',()=>openExportDialog({mode:'single',no}));
+  section.querySelectorAll('.js-stats-mode').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      options.statsMode=btn.dataset.mode;
+      options.statsCols=btn.dataset.mode==='full'?STATS_UI_COLS.map(c=>c.key):SIMPLE_STATS_COLS.slice();
+      for(let o=1;o<=systemCount;o++)renderStats(o);
+    });
+  });
+  const colMenu=section.querySelector('details.col-menu');
+  colMenu.addEventListener('toggle',()=>{if(colMenu.open)renderColMenu(no);});
+  const colPop=section.querySelector('.js-col-menu');
+  colPop.addEventListener('change',e=>{
+    if(!e.target.matches('input[data-col-key]'))return;
+    const checked=[...colPop.querySelectorAll('input[data-col-key]:checked')].map(i=>i.dataset.colKey);
+    if(!checked.length){e.target.checked=true;return notify('至少保留一列统计字段','error');}
+    options.statsCols=checked;
+    options.statsMode='custom';
+    for(let o=1;o<=systemCount;o++)renderStats(o);
+  });
+  section.querySelector('.js-copy-stats').addEventListener('click',()=>copyStatsTsv(no));
+  section.querySelector('.js-export-stats-csv').addEventListener('click',()=>exportStatsCsv(no));
 }
 
 function disposeSystem(no){
@@ -1740,6 +2228,7 @@ function addSystem(){
   renderStats(systemCount);
   updatePanelBadges(systemCount);
   updateSystemToolbar();
+  renderSystemNav();
   if(options.linkZoom&&linkedZoom)applyZoomToChart(systemCount,linkedZoom);
   document.querySelector(`.system-panel[data-system="${systemCount}"]`)?.scrollIntoView({behavior:'smooth',block:'start'});
 }
@@ -1749,6 +2238,7 @@ function removeSystem(){
   disposeSystem(systemCount);
   systemCount-=1;
   updateSystemToolbar();
+  renderSystemNav();
 }
 
 function rightAxisKeys(no){
@@ -1761,7 +2251,9 @@ function updateAxisButton(no){
   const cnt=rightAxisKeys(no).length;
   btn.classList.toggle('axis-on',cnt>0);
   btn.setAttribute('aria-pressed',cnt>0?'true':'false');
-  btn.textContent=cnt>0?`⇄ 第二纵轴 · ${cnt}`:'⇄ 第二纵轴';
+  const lbl=btn.querySelector('.js-axis-label');
+  const html=`${svgIcon('swap')} 第二纵轴${cnt>0?` · ${cnt}`:''}`;
+  if(lbl)lbl.innerHTML=html;else btn.innerHTML=html;
   btn.title=cnt>0
     ?`右侧第二纵轴已启用（${cnt} 条曲线），点击将右轴曲线全部移回左轴`
     :'一键启用右侧第二纵轴：不同单位自动分到右轴，单位相同时把最后一条曲线移到右轴';
@@ -1804,6 +2296,52 @@ function updatePanelBadges(no){
   if(c1)c1.textContent=`已选 ${count} 条曲线`;
   if(c2)c2.textContent=String(count);
   updateAxisButton(no);
+  updateSystemMeta(no);
+}
+function updateSystemMeta(no){
+  const section=document.querySelector(`.system-panel[data-system="${no}"]`);
+  if(!section)return;
+  const el=section.querySelector('.js-meta');
+  if(!el)return;
+  const info=exportKeysForSystem(no);
+  const total=dataRows.length;
+  if(!dataRows.length){
+    el.innerHTML=`<span class="meta-chip">等待导入数据</span>`;
+    return;
+  }
+  const scope=getStatsScope(no);
+  const pts=scope.end>=scope.start?scope.end-scope.start+1:0;
+  const z=scope.zoomed?{start:(scope.start/total*100),end:((scope.end+1)/total*100)}:null;
+  const zoomChip=scope.zoomed
+    ?`<span class="meta-chip" title="当前横轴缩放区间；统计与导出按「统计随缩放」设置取此范围"><b>${timeLabelAt(scope.start)} – ${timeLabelAt(scope.end)}</b> · ${pts}/${total} 点</span>`
+    :`<span class="meta-chip"><b>全部数据</b> · ${fmtInt(total)} 点</span>`;
+  const chartKeys=info.selected.length;
+  const derivedChip=info.generated.length?`<span class="meta-chip" title="ƒx 计算曲线会随统计与导出自动附带">ƒx 计算曲线 <b>${info.generated.length}</b></span>`:'';
+  el.innerHTML=`<span class="meta-chip">绘图曲线 <b>${chartKeys}</b></span>${zoomChip}${derivedChip}`;
+  const expBtn=section.querySelector('.js-export-all');
+  if(expBtn){
+    expBtn.title=`打开导出设置：当前统计范围 ${pts}/${total} 点 · ${info.keys.length} 条曲线${info.generated.length?`（含 ${info.generated.length} 条 ƒx 计算曲线）`:''}`;
+  }
+  el.dataset.zoomStart=z?z.start.toFixed(2):'0';
+  el.dataset.zoomEnd=z?z.end.toFixed(2):'100';
+}
+function renderSystemNav(){
+  const nav=$('systemNav');
+  if(!nav)return;
+  if(!dataRows.length){nav.innerHTML='';return;}
+  const links=[];
+  for(let no=1;no<=systemCount;no++){
+    if(!document.querySelector(`.system-panel[data-system="${no}"]`))continue;
+    links.push(`<a href="#system-${no}" data-nav="${no}" title="跳转到 ${escapeHtml(systemPanelTitle(no))}">${escapeHtml(systemPanelTitle(no))}</a>`);
+  }
+  nav.innerHTML=links.join('')+(links.length>1?'<span class="nav-hint">点击跳转到对应系统</span>':'');
+  nav.querySelectorAll('a').forEach(a=>{
+    a.addEventListener('click',e=>{
+      e.preventDefault();
+      const target=document.querySelector(`.system-panel[data-system="${a.dataset.nav}"]`);
+      if(target){target.classList.remove('collapsed');target.querySelector('.js-collapse')?.setAttribute('aria-expanded','true');target.scrollIntoView({behavior:'smooth',block:'start'});}
+    });
+  });
 }
 
 function syncSystem(no){
@@ -1895,13 +2433,77 @@ function renderDropdown(no){
   const list=document.createElement('div');
   list.className='sel-list';
 
+  const workspace=document.createElement('div');
+  workspace.className='sel-selected js-sel-workspace';
   const footer=document.createElement('div');
   footer.className='sel-footer';
 
-  box.append(top,cats,list,footer);
+  box.append(workspace,top,cats,list,footer);
   box._state=state;
   renderSelectorCats(no);
   renderSelectorList(no);
+  renderSelectedWorkspace(no);
+}
+function renderSelectedWorkspace(no){
+  const section=document.querySelector(`.system-panel[data-system="${no}"]`);
+  const box=section?.querySelector('.js-dropdown');
+  const ws=box?.querySelector('.js-sel-workspace');
+  if(!ws)return;
+  const keys=(selectedKeys[no]||[]).filter(k=>configs[k]&&headers.includes(k));
+  if(!keys.length){
+    ws.innerHTML=`<div class="sel-selected-head"><span><b>已选 0 条</b> · 勾选下方曲线后会显示在这里，可批量调整左右轴</span></div>`;
+    return;
+  }
+  ws.innerHTML=`<div class="sel-selected-head"><span>已选 <b>${keys.length}</b> 条 · 可用下方按钮批量调整左右轴</span>
+    <span style="display:inline-flex;gap:4px">
+      <button type="button" data-batch="left" title="把已选曲线全部移到左侧主纵轴">全部左轴</button>
+      <button type="button" data-batch="right" title="把已选曲线全部移到右侧第二纵轴">全部右轴</button>
+    </span></div>
+    <div class="sel-selected-list">${keys.map(k=>{
+      const cfg=configs[k]||{};
+      const right=cfg.axis===2;
+      return `<span class="sel-chip" data-key="${escapeHtml(k)}">
+        <span class="sel-dot" style="background:${escapeHtml(cfg.color||'#64748b')}"></span>
+        <span class="nm" title="${escapeHtml(k)}">${escapeHtml(displayName(k))}</span>
+        <button type="button" class="${right?'right':''}" data-axis="${escapeHtml(k)}" title="${right?'点击移到左侧主纵轴':'点击移到右侧第二纵轴'}">${right?'右轴':'左轴'}</button>
+        <button type="button" class="rm" data-remove="${escapeHtml(k)}" title="取消选择该曲线" aria-label="取消选择">×</button>
+      </span>`;
+    }).join('')}</div>`;
+  ws.querySelectorAll('[data-axis]').forEach(btn=>{
+    btn.addEventListener('click',e=>{
+      e.preventDefault();e.stopPropagation();
+      const key=btn.dataset.axis;
+      if(!configs[key])return;
+      configs[key].axis=configs[key].axis===2?1:2;
+      refreshAfterAxisChange(`${displayName(key)} 已${configs[key].axis===2?'移到右侧第二纵轴':'移回左侧主纵轴'}`);
+      notify(`「${displayName(key)}」已${configs[key].axis===2?'移到右侧第二纵轴':'移回左侧主纵轴'}（对所有系统生效）`,'success');
+    });
+  });
+  ws.querySelectorAll('[data-remove]').forEach(btn=>{
+    btn.addEventListener('click',e=>{
+      e.preventDefault();e.stopPropagation();
+      const key=btn.dataset.remove;
+      selectedKeys[no]=(selectedKeys[no]||[]).filter(k=>k!==key);
+      renderSelectorList(no);syncSystem(no);
+    });
+  });
+  ws.querySelectorAll('[data-batch]').forEach(btn=>{
+    btn.addEventListener('click',e=>{
+      e.preventDefault();e.stopPropagation();
+      const toRight=btn.dataset.batch==='right';
+      keys.forEach(k=>{if(configs[k])configs[k].axis=toRight?2:1;});
+      refreshAfterAxisChange(`已把 ${keys.length} 条已选曲线全部移到${toRight?'右侧第二纵轴':'左侧主纵轴'}`);
+      notify(`已把 ${keys.length} 条已选曲线全部移到${toRight?'右侧第二纵轴':'左侧主纵轴'}（对所有系统生效）`,'success');
+    });
+  });
+}
+function refreshAfterAxisChange(){
+  for(let o=1;o<=systemCount;o++){
+    renderDropdown(o);
+    drawChart(o);
+    renderStats(o);
+    updatePanelBadges(o);
+  }
 }
 
 function renderSelectorCats(no){
@@ -2013,6 +2615,7 @@ function renderSelectorList(no){
   });
   listEl.appendChild(frag);
   updateSelectorFooter(no);
+  renderSelectedWorkspace(no);
 }
 
 function updateSelectorFooter(no){
@@ -2055,10 +2658,9 @@ function drawEmptyState(no){
   chart.off('datazoom');
   chart.setOption({
     title:{
-      text:systemChartTitle(no),
-      subtext:dataRows.length?'点击右上角「📈 显示曲线」勾选要绘制的字段':'请先导入 CSV / Excel 数据文件',
-      left:'center',top:'40%',itemGap:10,
-      textStyle:{color:c.title,fontSize:17,fontWeight:600},
+      text:'',
+      subtext:dataRows.length?'在「显示曲线」中勾选要绘制的字段，或点击顶部「ƒx 计算曲线」添加公式':'请先导入 CSV / Excel 数据文件',
+      left:'center',top:'42%',
       subtextStyle:{color:c.muted,fontSize:13,fontWeight:'normal'}
     },
     xAxis:{show:false},yAxis:{show:false},series:[]
@@ -2128,212 +2730,354 @@ function handleDataZoom(no){
   }
   updateXAxisDensity(no);
   scheduleStats(no);
+  updateSystemMeta(no);
 }
 
-function drawChart(no){
-  const chart=charts[no];
-  if(!chart)return;
-  const keys=(selectedKeys[no]||[]).filter(k=>configs[k]&&headers.includes(k));
-  if(!keys.length){
-    zoomState[no]=zoomState[no]||{start:0,end:100};
-    drawEmptyState(no);
-    return;
+function chartKeys(no){
+  return (selectedKeys[no]||[]).filter(k=>configs[k]&&headers.includes(k));
+}
+function currentZoomPercent(no){
+  if(options.linkZoom&&linkedZoom)return {start:linkedZoom.start,end:linkedZoom.end};
+  return zoomState[no]||{start:0,end:100};
+}
+function zoomIndexRange(startPct,endPct,total){
+  if(!total)return {start:0,end:-1};
+  const start=Math.max(0,Math.min(total-1,Math.floor(total*startPct/100)));
+  const end=Math.max(start,Math.min(total-1,Math.ceil(total*endPct/100)-1));
+  return {start,end};
+}
+function lastValidDisplayInRange(key,start,end){
+  const arr=getNumericArray(key);
+  if(!arr||!arr.length)return null;
+  for(let i=Math.min(end,arr.length-1);i>=Math.max(0,start);i--){
+    if(arr[i]!==null&&arr[i]!==undefined)return formatDisplayAt(key,i);
   }
-  const c=themeColors();
-  const labels=xLabels();
-  const z=(options.linkZoom&&linkedZoom)?linkedZoom:(zoomState[no]||{start:0,end:100});
-
-  const zoomKeys=keys;
-  const primaryKeys=zoomKeys.filter(k=>configs[k].axis!==2);
-  const secondaryKeys=zoomKeys.filter(k=>configs[k].axis===2);
-  const hasSecondAxis=secondaryKeys.length>0;
-
-  const series=zoomKeys.map(key=>{
+  return null;
+}
+function shortLegendName(name,max){
+  const chars=[...String(name||'')];
+  const lim=max||16;
+  return chars.length>lim?chars.slice(0,lim-1).join('')+'…':chars.join('');
+}
+function makeLegendOption(keys,c,placement,hasSecondAxis,opt){
+  opt=opt||{};
+  const exportMode=!!opt.exportMode;
+  const showValues=opt.showValues!==undefined?opt.showValues:options.legendValues;
+  const z=opt.zoomPercent||null;
+  const range=opt.range||null;
+  const formatter=name=>{
+    if(!showValues)return shortLegendName(name,exportMode?24:18);
+    const key=keys.find(k=>displayName(k)===name);
+    if(!key)return name;
+    let val='—';
+    if(dataRows.length){
+      if(range){val=lastValidDisplayInRange(key,range.start,range.end)??'—';}
+      else if(z){const r=zoomIndexRange(z.start,z.end,dataRows.length);val=lastValidDisplayInRange(key,r.start,r.end)??'—';}
+      else{val=lastValidDisplayInRange(key,0,dataRows.length-1)??'—';}
+    }
+    return `${shortLegendName(name,exportMode?24:15)}  ${val}`;
+  };
+  const common={
+    type:'scroll',formatter,itemWidth:18,itemHeight:10,
+    textStyle:{color:c.text,fontSize:exportMode?13:12},
+    inactiveColor:c.muted,pageTextStyle:{color:c.muted},
+    pageIconColor:c.muted,pageIconInactiveColor:c.split,pageIconSize:10,
+    tooltip:{show:false}
+  };
+  if(exportMode||placement==='bottom'){
+    return Object.assign(common,{
+      orient:'horizontal',left:exportMode?56:66,right:exportMode?40:(hasSecondAxis?56:22),
+      bottom:exportMode?12:26,itemGap:exportMode?18:10,
+      selectedMode:!exportMode
+    });
+  }
+  return Object.assign(common,{
+    orient:'vertical',right:hasSecondAxis?64:32,top:'middle',width:158,itemGap:9
+  });
+}
+function buildYAxisOption(axisUnits,secondary,visible,axisKeys,c,opt){
+  opt=opt||{};
+  const exportMode=!!opt.exportMode;
+  const hasRatio=axisKeys.some(k=>safeRatio(k)!==1);
+  let nm='';
+  if(axisUnits.length===1)nm=hasRatio?`${axisUnits[0]}（换算值）`:axisUnits[0];
+  else if(hasRatio)nm='换算值';
+  return {
+    type:'value',
+    scale:true,
+    show:visible,
+    position:secondary?'right':'left',
+    splitNumber:exportMode?6:calcYAxisDensity(),
+    minInterval:0,
+    name:nm||undefined,
+    nameLocation:'end',
+    nameGap:exportMode?18:14,
+    nameTextStyle:{color:c.muted,fontSize:exportMode?13:12,fontWeight:600,align:secondary?'right':'left'},
+    axisLabel:{
+      color:c.muted,
+      hideOverlap:true,
+      fontSize:exportMode?13:12,
+      formatter:v=>{
+        const n=Number(v);
+        return Number.isFinite(n)?trimFloatNumber(n):v;
+      }
+    },
+    axisLine:{show:true,lineStyle:{color:c.split,width:exportMode?1.4:1}},
+    axisTick:{show:true,lineStyle:{color:c.split}},
+    minorTick:{show:true,splitNumber:2},
+    splitLine:{show:!secondary,lineStyle:{type:'dashed',color:c.split,opacity:exportMode?.75:.8}},
+    minorSplitLine:{show:!secondary,lineStyle:{type:'dotted',color:c.split,opacity:.4}}
+  };
+}
+function buildSeriesOption(keys,c,opt){
+  opt=opt||{};
+  const exportMode=!!opt.exportMode;
+  const startIdx=opt.startIdx, endIdx=opt.endIdx;
+  return keys.map((key,idx)=>{
     const cfg=configs[key];
     const ratio=safeRatio(key);
-    const width=Number(cfg.width)>0?Number(cfg.width):2;
+    const baseW=Number(cfg.width)>0?Number(cfg.width):2;
+    const width=exportMode?baseW+0.7:baseW;
     const arr=getNumericArray(key);
+    const vals=(exportMode&&Number.isInteger(startIdx)&&Number.isInteger(endIdx))
+      ?arr.slice(startIdx,endIdx+1)
+      :arr;
+    const data=vals.map(v=>v===null||v===undefined?null:v/ratio);
+    const count=data.length;
     return {
       name:displayName(key),
       type:'line',
       yAxisIndex:cfg.axis===2?1:0,
       smooth:false,
-      showSymbol:false,
+      showSymbol:exportMode&&count<=80,
       connectNulls:false,
       symbol:'circle',
-      symbolSize:5,
+      symbolSize:exportMode?6:5,
       unit:cfg.unit||'',
-      animation:true,
+      animation:!exportMode,
       animationDuration:160,
       animationDurationUpdate:100,
-      lineStyle:{color:cfg.color,width:width,type:LINE_TYPES[cfg.dash]?cfg.dash:'solid'},
+      lineStyle:{color:cfg.color,width,type:LINE_TYPES[cfg.dash]?cfg.dash:'solid'},
       itemStyle:{color:cfg.color},
       emphasis:{focus:'series'},
-      data:arr.map(v=>v===null||v===undefined?null:v/ratio)
+      data
     };
   });
-
+}
+function makeTooltipOption(keys,c){
+  if(options.tooltipMode==='off')return {show:false};
+  const mode=options.tooltipMode;
+  const sort=options.tooltipSort;
+  return {
+    show:true,
+    trigger:'axis',
+    confine:true,
+    transitionDuration:.12,
+    backgroundColor:c.dark?'rgba(15,25,44,.96)':'rgba(255,255,255,.98)',
+    borderColor:c.split,
+    padding:[9,12],
+    textStyle:{color:c.text,fontSize:12.5},
+    extraCssText:'box-shadow:0 8px 24px rgba(0,0,0,.18);border-radius:9px;',
+    axisPointer:{type:'line',lineStyle:{color:c.muted,width:1,type:'dashed'}},
+    formatter(params){
+      if(!Array.isArray(params))params=[params];
+      if(!params.length)return '';
+      const index=params[0].dataIndex;
+      let items=params.map(item=>{
+        const key=keys[item.seriesIndex];
+        if(!key)return null;
+        const arr=getNumericArray(key);
+        const raw=arr[index];
+        if(raw===null||raw===undefined)return null;
+        const ratio=safeRatio(key);
+        const disp=raw/ratio;
+        if(mode==='nonzero'&&Math.abs(disp)<1e-12)return null;
+        return {item,key,arr,raw,disp};
+      }).filter(Boolean);
+      if(sort==='desc')items.sort((a,b)=>b.disp-a.disp);
+      else if(sort==='asc')items.sort((a,b)=>a.disp-b.disp);
+      if(!items.length)return '';
+      let html=`<div style="margin-bottom:4px;font-weight:600">${escapeHtml(timeFullAt(index))}</div>`;
+      items.forEach(({item,key,arr,raw,disp})=>{
+        const valText=formatDisplayAt(key,index);
+        if(valText===null)return;
+        const ratio=safeRatio(key);
+        const unit=configs[key]?.unit||'';
+        let delta='';
+        if(index>0){
+          const prevRaw=arr[index-1];
+          if(prevRaw!==null&&prevRaw!==undefined){
+            const d=disp-prevRaw/ratio;
+            if(Math.abs(d)>1e-9){
+              const up=d>0;
+              delta=`<span style="margin-left:5px;font-size:11px;color:${up?'#ef4444':'#10b981'}">${up?'▲ +':'▼ '}${roundNum(d,3)}</span>`;
+            }
+          }
+        }
+        const axisTag=configs[key]?.axis===2?`<span style="font-size:11px;line-height:16px;padding:0 4px;border-radius:4px;border:1px solid ${c.split};color:${c.muted}">右轴</span>`:'';
+        html+=`<div style="display:flex;align-items:center;gap:6px;line-height:1.85;min-width:210px">
+          <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${item.color};flex-shrink:0"></span>
+          <span>${escapeHtml(item.seriesName)}</span>${axisTag}
+          <span style="margin-left:auto;padding-left:16px;font-weight:700">${escapeHtml(valText)}${escapeHtml(unit)}</span>${delta}
+        </div>`;
+      });
+      return html;
+    }
+  };
+}
+function buildPageChartOption(no){
+  const chart=charts[no];
+  const keys=chartKeys(no);
+  if(!chart||!keys.length)return null;
+  const c=themeColors();
+  const labels=xLabels();
+  const z=currentZoomPercent(no);
+  const primaryKeys=keys.filter(k=>configs[k].axis!==2);
+  const secondaryKeys=keys.filter(k=>configs[k].axis===2);
+  const hasSecondAxis=secondaryKeys.length>0;
   const units=[...new Set(primaryKeys.map(k=>configs[k]?.unit||'').filter(Boolean))];
   const secondUnits=[...new Set(secondaryKeys.map(k=>configs[k]?.unit||'').filter(Boolean))];
-  const anyRatio=false;
-
-  const buildYAxis=(axisUnits,secondary,visible,axisKeys)=>{
-    const hasRatio=axisKeys.some(k=>safeRatio(k)!==1);
-    let nm='';
-    if(axisUnits.length===1)nm=hasRatio?`${axisUnits[0]}（换算值）`:axisUnits[0];
-    else if(hasRatio)nm='换算值';
-    return {
-      type:'value',
-      scale:true,
-      show:visible,
-      position:secondary?'right':'left',
-      splitNumber:calcYAxisDensity(),
-      minInterval:0,
-      name:nm||undefined,
-      nameLocation:'middle',
-      nameGap:50,
-      nameTextStyle:{color:c.muted,fontSize:12},
-      axisLabel:{
-        color:c.muted,
-        hideOverlap:true,
-        formatter:v=>{
-          const n=Number(v);
-          return Number.isFinite(n)?trimFloatNumber(n):v;
-        }
-      },
-      axisLine:{show:true,lineStyle:{color:c.split}},
-      axisTick:{show:true},
-      minorTick:{show:true,splitNumber:2},
-      splitLine:{show:!secondary,lineStyle:{type:'dashed',color:c.split,opacity:.8}},
-      minorSplitLine:{show:!secondary,lineStyle:{type:'dotted',color:c.split,opacity:.4}}
-    };
-  };
-
-  const yAxis=[buildYAxis(units,false,primaryKeys.length>0||!hasSecondAxis,primaryKeys)];
-  if(hasSecondAxis)yAxis.push(buildYAxis(secondUnits,true,true,secondaryKeys));
-
+  const yAxis=[buildYAxisOption(units,false,primaryKeys.length>0||!hasSecondAxis,primaryKeys,c,{exportMode:false})];
+  if(hasSecondAxis)yAxis.push(buildYAxisOption(secondUnits,true,true,secondaryKeys,c,{exportMode:false}));
   const sliderStyle={
     borderColor:'transparent',
-    backgroundColor:c.dark?'rgba(148,163,184,.08)':'rgba(148,163,184,.12)',
-    fillerColor:c.dark?'rgba(59,130,246,.26)':'rgba(37,99,235,.18)',
-    handleStyle:{color:c.primary,borderColor:c.primary,opacity:.9},
-    moveHandleStyle:{color:c.primary,opacity:.55},
+    backgroundColor:c.dark?'rgba(148,163,184,.07)':'rgba(148,163,184,.10)',
+    fillerColor:c.dark?'rgba(59,130,246,.22)':'rgba(37,99,235,.16)',
+    handleStyle:{color:c.dark?'#0f192c':'#ffffff',borderColor:c.primary,borderWidth:1.5,opacity:1},
+    moveHandleStyle:{color:c.primary,opacity:.45},
+    brushSelect:false,
     showDataShadow:false,
     dataBackground:{lineStyle:{color:'transparent'},areaStyle:{color:'transparent'}},
     selectedDataBackground:{lineStyle:{color:'transparent'},areaStyle:{color:'transparent'}},
     emphasis:{handleStyle:{color:c.primary,borderColor:c.primary},moveHandleStyle:{color:c.primary}}
   };
-
   const dataZoom=[
     {type:'inside',xAxisIndex:0,start:z.start,end:z.end,filterMode:'none',realtime:true,
       zoomOnMouseWheel:true,moveOnMouseMove:true,moveOnMouseWheel:false,preventDefaultMouseMove:true,throttle:16},
-    {type:'slider',xAxisIndex:0,start:z.start,end:z.end,bottom:24,height:18,filterMode:'none',realtime:true,
+    {type:'slider',xAxisIndex:0,start:z.start,end:z.end,bottom:7,height:10,filterMode:'none',realtime:true,
       showDetail:false,...sliderStyle},
     {type:'inside',yAxisIndex:0,start:0,end:100,filterMode:'none',realtime:true,
       zoomOnMouseWheel:true,moveOnMouseMove:true,moveOnMouseWheel:false,throttle:16},
     {type:'slider',yAxisIndex:0,start:0,end:100,
-      ...(hasSecondAxis?{left:8}:{right:8}),width:14,filterMode:'none',realtime:true,
+      ...(hasSecondAxis?{left:6}:{right:6}),width:10,filterMode:'none',realtime:true,
       showDetail:false,...sliderStyle}
   ];
   if(hasSecondAxis){
     dataZoom.push(
       {type:'inside',yAxisIndex:1,start:0,end:100,filterMode:'none',realtime:true,
         zoomOnMouseWheel:true,moveOnMouseMove:true,moveOnMouseWheel:false,throttle:16},
-      {type:'slider',yAxisIndex:1,start:0,end:100,right:8,width:14,filterMode:'none',realtime:true,
+      {type:'slider',yAxisIndex:1,start:0,end:100,right:6,width:10,filterMode:'none',realtime:true,
         showDetail:false,...sliderStyle}
     );
   }
-
-  chart.clear();
-  chart.setOption({
+  const legendRight=options.legendPos==='right';
+  const legend=makeLegendOption(keys,c,options.legendPos,hasSecondAxis,{exportMode:false,zoomPercent:z});
+  const grid=legendRight
+    ?{left:hasSecondAxis?78:56,right:hasSecondAxis?256:192,top:36,bottom:58,containLabel:true}
+    :{left:hasSecondAxis?70:56,right:hasSecondAxis?54:24,top:38,bottom:70,containLabel:true};
+  return {
     animation:true,
     animationDuration:160,
     animationDurationUpdate:100,
     backgroundColor:'transparent',
     textStyle:{color:c.text},
-    title:{
-      text:systemChartTitle(no),
-      left:'center',
-      top:10,
-      textStyle:{color:c.title,fontSize:16,fontWeight:600}
-    },
-    tooltip:{
-      trigger:'axis',
-      confine:true,
-      transitionDuration:.12,
-      backgroundColor:c.dark?'rgba(15,25,44,.94)':'rgba(255,255,255,.97)',
-      borderColor:c.split,
-      padding:[9,12],
-      textStyle:{color:c.text,fontSize:12.5},
-      extraCssText:'box-shadow:0 8px 24px rgba(0,0,0,.18);border-radius:9px;',
-      axisPointer:{type:'line',lineStyle:{color:c.muted,width:1,type:'dashed'}},
-      formatter(params){
-        if(!Array.isArray(params))params=[params];
-        if(!params.length)return '';
-        const index=params[0].dataIndex;
-        let html=`<div style="margin-bottom:4px;font-weight:600">${escapeHtml(timeFullAt(index))}</div>`;
-        params.forEach(item=>{
-          const key=zoomKeys[item.seriesIndex];
-          if(!key)return;
-          const arr=getNumericArray(key);
-          const raw=arr[index];
-          const valText=formatDisplayAt(key,index);
-          if(valText===null)return;
-          const ratio=safeRatio(key);
-          const unit=configs[key]?.unit||'';
-          let delta='';
-          if(index>0){
-            const prevRaw=arr[index-1];
-            if(prevRaw!==null&&prevRaw!==undefined){
-              const d=raw/ratio-prevRaw/ratio;
-              if(Math.abs(d)>1e-9){
-                const up=d>0;
-                delta=`<span style="margin-left:5px;font-size:11px;color:${up?'#ef4444':'#10b981'}">${up?'▲ +':'▼ '}${roundNum(d,3)}</span>`;
-              }
-            }
-          }
-          const axisTag=configs[key]?.axis===2?`<span style="font-size:10px;line-height:15px;padding:0 4px;border-radius:4px;border:1px solid ${c.split};color:${c.muted}">右轴</span>`:'';
-          html+=`<div style="display:flex;align-items:center;gap:6px;line-height:1.85;min-width:200px">
-            <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${item.color};flex-shrink:0"></span>
-            <span>${escapeHtml(item.seriesName)}</span>${axisTag}
-            <span style="margin-left:auto;padding-left:16px;font-weight:700">${escapeHtml(valText)}${escapeHtml(unit)}</span>${delta}
-          </div>`;
-        });
-        return html;
-      }
-    },
-    legend:{
-      type:'scroll',
-      orient:'vertical',
-      right:hasSecondAxis?68:36,
-      top:'middle',
-      width:152,
-      itemWidth:18,
-      itemHeight:10,
-      textStyle:{color:c.text,fontSize:12.5},
-      pageTextStyle:{color:c.muted},
-      pageIconColor:c.muted,
-      pageIconInactiveColor:c.split,
-      pageIconSize:10
-    },
-    grid:{left:hasSecondAxis?82:58,right:hasSecondAxis?262:202,top:56,bottom:84,containLabel:true},
+    title:{show:false},
+    tooltip:makeTooltipOption(keys,c),
+    legend,
+    grid,
     xAxis:{
       type:'category',
       boundaryGap:false,
       data:labels,
-      axisLabel:{color:c.muted,hideOverlap:true,interval:pickInterval(labels.length)},
+      axisLabel:{color:c.muted,hideOverlap:true,fontSize:12,interval:pickInterval(labels.length)},
       axisLine:{lineStyle:{color:c.split}},
       axisTick:{show:true,interval:pickInterval(labels.length),alignWithLabel:true,lineStyle:{color:c.split}},
       splitLine:{show:true,interval:pickInterval(labels.length),lineStyle:{type:'dashed',color:c.split,opacity:.55}}
     },
     yAxis,
     dataZoom,
-    series
-  },true);
-
-  zoomState[no]={start:z.start,end:z.end};
+    series:buildSeriesOption(keys,c,{exportMode:false})
+  };
+}
+function buildExportChartOption(no,opt){
+  opt=opt||{};
+  const keys=chartKeys(no);
+  if(!keys.length)return null;
+  const theme=opt.exportTheme==='page'?currentTheme:'light';
+  const c=themeColorsFor(theme);
+  const labels=xLabels();
+  const z=opt.zoomPercent||currentZoomPercent(no);
+  const range=opt.range&&Number.isInteger(opt.range.start)&&Number.isInteger(opt.range.end)&&opt.range.end>=opt.range.start
+    ?{start:Math.max(0,opt.range.start),end:Math.min(dataRows.length-1,opt.range.end)}
+    :zoomIndexRange(z.start,z.end,dataRows.length);
+  const xData=labels.slice(range.start,range.end+1);
+  const primaryKeys=keys.filter(k=>configs[k].axis!==2);
+  const secondaryKeys=keys.filter(k=>configs[k].axis===2);
+  const hasSecondAxis=secondaryKeys.length>0;
+  const units=[...new Set(primaryKeys.map(k=>configs[k]?.unit||'').filter(Boolean))];
+  const secondUnits=[...new Set(secondaryKeys.map(k=>configs[k]?.unit||'').filter(Boolean))];
+  const yAxis=[buildYAxisOption(units,false,primaryKeys.length>0||!hasSecondAxis,primaryKeys,c,{exportMode:true})];
+  if(hasSecondAxis)yAxis.push(buildYAxisOption(secondUnits,true,true,secondaryKeys,c,{exportMode:true}));
+  const rangeText=dataRows.length?`${timeFullAt(range.start)} – ${timeFullAt(range.end)} · ${xData.length} 点`:'';
+  const subParts=[`${keys.length} 条曲线`,rangeText];
+  if(derivedDefs.length)subParts.push(`${derivedDefs.length} 条 ƒx 计算曲线`);
+  return {
+    animation:false,
+    backgroundColor:c.bg,
+    textStyle:{color:c.text,fontSize:13},
+    title:{
+      show:true,
+      text:systemChartTitle(no),
+      subtext:subParts.filter(Boolean).join('  ·  '),
+      left:28,
+      top:14,
+      itemGap:6,
+      textStyle:{color:c.title,fontSize:20,fontWeight:700},
+      subtextStyle:{color:c.muted,fontSize:13,fontWeight:400}
+    },
+    tooltip:{show:false},
+    legend:makeLegendOption(keys,c,'bottom',hasSecondAxis,{exportMode:true,showValues:true,range}),
+    grid:{left:hasSecondAxis?78:68,right:hasSecondAxis?68:32,top:86,bottom:66,containLabel:true},
+    xAxis:{
+      type:'category',
+      boundaryGap:false,
+      data:xData,
+      axisLabel:{color:c.muted,hideOverlap:true,fontSize:13,interval:pickInterval(xData.length)},
+      axisLine:{lineStyle:{color:c.split,width:1.4}},
+      axisTick:{show:true,interval:pickInterval(xData.length),alignWithLabel:true,lineStyle:{color:c.split}},
+      splitLine:{show:true,interval:pickInterval(xData.length),lineStyle:{type:'dashed',color:c.split,opacity:.6}}
+    },
+    yAxis,
+    series:buildSeriesOption(keys,c,{exportMode:true,startIdx:range.start,endIdx:range.end})
+  };
+}
+function attachChartInteractions(no,chart){
   chart.off('datazoom');
   chart.on('datazoom',()=>handleDataZoom(no));
+  try{
+    const zr=chart.getZr();
+    zr.off('dblclick');
+    zr.on('dblclick',()=>resetZoom(no));
+  }catch(e){}
+}
+function drawChart(no){
+  const chart=charts[no];
+  if(!chart)return;
+  const keys=chartKeys(no);
+  if(!keys.length){
+    zoomState[no]=zoomState[no]||{start:0,end:100};
+    drawEmptyState(no);
+    updateSystemMeta(no);
+    return;
+  }
+  const option=buildPageChartOption(no);
+  if(!option)return;
+  const z=currentZoomPercent(no);
+  chart.clear();
+  chart.setOption(option,true);
+  zoomState[no]={start:z.start,end:z.end};
+  attachChartInteractions(no,chart);
+  updateSystemMeta(no);
 }
 
 function resetZoom(no){
@@ -2414,59 +3158,190 @@ function computeStatsForKey(key,start,end){
   };
 }
 
-function renderStats(no){
+const STATS_UI_COLS=[
+  {key:'curve',label:'曲线',title:'曲线名称与类型',simple:true,align:'left',wide:true},
+  {key:'type',label:'类型',title:'原始曲线或 ƒx 计算曲线',simple:false,align:'left'},
+  {key:'unit',label:'单位',simple:false,align:'left'},
+  {key:'ratio',label:'比例',title:'显示值 = 原始值 ÷ 比例',simple:false},
+  {key:'formula',label:'计算公式',simple:false,align:'left',wide:true},
+  {key:'first',label:'首值',title:'统计范围内第一个有效点',simple:false},
+  {key:'last',label:'末值',title:'统计范围内最后一个有效点',simple:true},
+  {key:'lastTime',label:'末值时间',simple:false},
+  {key:'min',label:'最小值',simple:true},
+  {key:'minTime',label:'最小值时间',simple:false},
+  {key:'max',label:'最大值',simple:true},
+  {key:'maxTime',label:'最大值时间',simple:false},
+  {key:'mean',label:'平均值',simple:true},
+  {key:'std',label:'标准差',simple:true},
+  {key:'range',label:'极差',simple:true},
+  {key:'jump',label:'最大单步变化',title:'相邻两个有效采样点之间的最大绝对变化',simple:true},
+  {key:'jumpTime',label:'最大跳变时间',simple:false},
+  {key:'valid',label:'有效点',title:'窗口内有效点数 / 总点数',simple:true},
+  {key:'total',label:'总点数',simple:false}
+];
+function visibleStatsCols(){
+  const wanted=new Set(Array.isArray(options.statsCols)&&options.statsCols.length?options.statsCols:SIMPLE_STATS_COLS);
+  const cols=STATS_UI_COLS.filter(c=>wanted.has(c.key));
+  return cols.length?cols:STATS_UI_COLS.filter(c=>SIMPLE_STATS_COLS.includes(c.key));
+}
+function buildStatsSnapshot(no){
+  const scope=getStatsScope(no);
+  const info=exportKeysForSystem(no);
+  const selectedSet=new Set(info.selected);
+  const defByKey={};derivedDefs.forEach(d=>{defByKey[d.name]=d;});
+  const cols=visibleStatsCols();
+  const rows=!dataRows.length?[]:info.keys.map(key=>{
+    const cfg=configs[key]||{};
+    const isDerived=isDerivedKey(key);
+    const def=isDerived?defByKey[key]:null;
+    const st=computeStatsForKey(key,scope.start,scope.end);
+    const exact=idx=>st.n?String(formatDisplayAt(key,idx)??'—'):'—';
+    const jump=st.hasJump?(st.jumpDelta>0?'+':'')+roundNum(st.jumpDelta,3):'—';
+    const vals={
+      curve:displayName(key),
+      type:isDerived?'ƒx 计算曲线':'原始曲线',
+      unit:cfg.unit||'',
+      ratio:roundNum(safeRatio(key),6),
+      formula:isDerived?(def?.expr||''):'',
+      first:exact(st.firstIdx),
+      last:exact(st.lastIdx),
+      lastTime:st.n?timeLabelAt(st.lastIdx):'—',
+      min:exact(st.minIdx),
+      minTime:st.n?timeLabelAt(st.minIdx):'—',
+      max:exact(st.maxIdx),
+      maxTime:st.n?timeLabelAt(st.maxIdx):'—',
+      mean:st.n?roundNum(st.mean,3):'—',
+      std:st.n?roundNum(st.std,3):'—',
+      range:st.n?roundNum(st.range,3):'—',
+      jump,
+      jumpTime:st.n&&st.hasJump?timeLabelAt(st.jumpIdx):'—',
+      valid:`${st.n} / ${st.total}`,
+      total:String(st.total)
+    };
+    const raw={first:st.n?exact(st.firstIdx):'',last:st.n?exact(st.lastIdx):'',min:st.n?exact(st.minIdx):'',max:st.n?exact(st.maxIdx):'',mean:st.n?roundNum(st.mean,3):'',std:st.n?roundNum(st.std,3):'',range:st.n?roundNum(st.range,3):'',jump:st.hasJump?jump:'',ratio:roundNum(safeRatio(key),6),valid:`${st.n}/${st.total}`};
+    return {key,name:displayName(key),cfg,isDerived,auto:isDerived&&!selectedSet.has(key),st,vals,raw};
+  });
+  return {scope,info,keys:info.keys,selectedSet,cols,rows};
+}
+function updateStatsModeUI(no,cols){
   const section=document.querySelector(`.system-panel[data-system="${no}"]`);
   if(!section)return;
-  const tbody=section.querySelector('.js-stats-body');
-  const scopeEl=section.querySelector('.js-scope');
-  if(!tbody||!scopeEl)return;
-  if(!dataRows.length){
-    scopeEl.textContent='暂无数据';
-    tbody.innerHTML='<tr><td colspan="9" class="empty-cell">导入数据并选择曲线后，在此显示统计分析</td></tr>';
-    return;
-  }
-  // 统计表同时纳入系统生成的计算曲线（ƒx）：即使未在图中勾选，也自动附带显示与导出
+  section.querySelectorAll('.js-stats-mode').forEach(btn=>{
+    const full=btn.dataset.mode==='full';
+    const active=full?(cols.length===STATS_UI_COLS.length):(options.statsMode==='simple'&&options.statsCols.join('|')===SIMPLE_STATS_COLS.join('|'));
+    btn.classList.toggle('active',active);
+  });
+}
+function renderColMenu(no){
+  const section=document.querySelector(`.system-panel[data-system="${no}"]`);
+  const box=section?.querySelector('.js-col-menu');
+  if(!box)return;
+  const checked=new Set(options.statsCols||SIMPLE_STATS_COLS);
+  box.innerHTML=`<div class="col-menu-actions"><span class="hint">勾选要显示的统计列</span></div>`+STATS_UI_COLS.map(c=>
+    `<label title="${escapeHtml(c.title||c.label)}"><input type="checkbox" data-col-key="${c.key}" ${checked.has(c.key)?'checked':''}> ${escapeHtml(c.label)}</label>`
+  ).join('');
+}
+function updateStatsScopeLabel(no){
+  const section=document.querySelector(`.system-panel[data-system="${no}"]`);
+  const scopeEl=section?.querySelector('.js-scope');
+  if(!scopeEl)return;
+  if(!dataRows.length){scopeEl.textContent='暂无数据';return;}
   const info=exportKeysForSystem(no);
-  const keys=info.keys;
-  const selectedSet=new Set(info.selected);
-  if(!keys.length){
-    scopeEl.textContent='未选择曲线';
-    tbody.innerHTML='<tr><td colspan="9" class="empty-cell">请在上方「📈 显示曲线」中勾选曲线，或点击顶部「ƒx 计算曲线」生成计算曲线</td></tr>';
-    return;
-  }
+  if(!info.keys.length){scopeEl.textContent='未选择曲线';return;}
   const scope=getStatsScope(no);
   const autoCnt=info.autoGenerated.length;
   if(scope.zoomed){
-    scopeEl.textContent=`缩放区间 ${timeLabelAt(scope.start)} – ${timeLabelAt(scope.end)} · ${scope.end-scope.start+1} 点${autoCnt?` · 含 ${autoCnt} 条生成曲线`:''}`;
+    scopeEl.textContent=`缩放区间 ${timeLabelAt(scope.start)} – ${timeLabelAt(scope.end)} · ${scope.end-scope.start+1} / ${scope.total} 点${autoCnt?` · 含 ${autoCnt} 条自动附带 ƒx 曲线`:''}`;
   }else{
-    scopeEl.textContent=`全部数据 · ${scope.total} 点${autoCnt?` · 含 ${autoCnt} 条生成曲线`:''}`;
+    scopeEl.textContent=`全部数据 · ${fmtInt(scope.total)} 点${autoCnt?` · 含 ${autoCnt} 条自动附带 ƒx 曲线`:''}`;
   }
-
-  tbody.innerHTML=keys.map(key=>{
-    const cfg=configs[key]||{};
-    const st=computeStatsForKey(key,scope.start,scope.end);
-    const swatch=`<span class="curve-swatch" style="background:${escapeHtml(cfg.color||'#64748b')}"></span>`;
-    const autoTag=isDerivedKey(key)&&!selectedSet.has(key)?'<span class="tag amber" title="未在图中勾选，统计与导出时自动附带">生成·附带</span>':'';
-    const nameCell=`<td><div class="curve-cell">${swatch}<span class="name" title="${escapeHtml(key)}">${escapeHtml(displayName(key))}</span>${isDerivedKey(key)?'<span class="tag purple">计算</span>':''}${autoTag}</div></td>`;
-    if(!st.n){
-      return `<tr>${nameCell}<td colspan="8" class="empty-cell">当前统计范围内无有效数据（可能全部为无效值）</td></tr>`;
+}
+function renderStats(no){
+  const section=document.querySelector(`.system-panel[data-system="${no}"]`);
+  if(!section)return;
+  const thead=section.querySelector('.js-stats-head');
+  const tbody=section.querySelector('.js-stats-body');
+  if(!thead||!tbody)return;
+  const snap=buildStatsSnapshot(no);
+  const cols=snap.cols;
+  updateStatsModeUI(no,cols);
+  updateStatsScopeLabel(no);
+  thead.innerHTML=`<tr>${cols.map(c=>`<th class="${c.align==='left'?'col-curve':'col-num'}${c.wide?' col-wide':''}" title="${escapeHtml(c.title||c.label)}">${escapeHtml(c.label)}</th>`).join('')}</tr>`;
+  if(!dataRows.length){
+    tbody.innerHTML=`<tr><td colspan="${cols.length}" class="empty-cell">导入数据并选择曲线后，在此显示统计分析</td></tr>`;
+    return;
+  }
+  if(!snap.keys.length){
+    tbody.innerHTML=`<tr><td colspan="${cols.length}" class="empty-cell">请在上方「显示曲线」中勾选曲线，或点击顶部「ƒx 计算曲线」添加公式派生曲线</td></tr>`;
+    return;
+  }
+  const visibleSet=new Set(cols.map(c=>c.key));
+  const cellHtml=(row,c)=>{
+    const v=row.vals[c.key];
+    if(c.key==='curve'){
+      const swatch=`<span class="curve-swatch" style="background:${escapeHtml(row.cfg.color||'#64748b')}"></span>`;
+      const autoTag=row.auto?'<span class="tag amber" title="未在图中勾选，统计与导出时自动附带">自动附带</span>':'';
+      return `<td><div class="curve-cell">${swatch}<span class="name" title="${escapeHtml(row.key)}">${escapeHtml(row.name)}</span>${row.isDerived?'<span class="tag purple" title="由系统内 ƒx 公式实时生成">ƒx</span>':''}${autoTag}</div></td>`;
     }
-    const exact=(idx)=>escapeHtml(formatDisplayAt(key,idx)??'—');
-    const jumpHtml=st.hasJump
-      ?`<span class="${st.jumpDelta>0?'delta-up':'delta-down'}">${st.jumpDelta>0?'+':''}${roundNum(st.jumpDelta,3)}</span><small>@${escapeHtml(timeLabelAt(st.jumpIdx))}</small>`
-      :'<span class="val-empty">—</span>';
-    return `<tr>
-      ${nameCell}
-      <td>${exact(st.lastIdx)}<small>${escapeHtml(timeLabelAt(st.lastIdx))}</small></td>
-      <td>${exact(st.minIdx)}<small>${escapeHtml(timeLabelAt(st.minIdx))}</small></td>
-      <td>${exact(st.maxIdx)}<small>${escapeHtml(timeLabelAt(st.maxIdx))}</small></td>
-      <td>${roundNum(st.mean,3)}</td>
-      <td>${roundNum(st.std,3)}</td>
-      <td>${roundNum(st.range,3)}</td>
-      <td>${jumpHtml}</td>
-      <td>${st.n} / ${st.total}</td>
-    </tr>`;
+    if(c.key==='formula')return `<td class="${c.align==='left'?'col-curve':'col-num'}"><span style="font-family:Consolas,'Courier New',monospace;font-size:12px;color:var(--primary)">${escapeHtml(v)}</span></td>`;
+    if(c.align==='left')return `<td class="col-curve">${escapeHtml(v)}</td>`;
+    if(c.key==='jump'){
+      const html=row.st.n&&row.st.hasJump?`<span class="${row.st.jumpDelta>0?'delta-up':'delta-down'}">${escapeHtml(v)}</span>`:'<span class="val-empty">—</span>';
+      const small=!visibleSet.has('jumpTime')&&row.st.n&&row.st.hasJump?`<small>@${escapeHtml(row.vals.jumpTime)}</small>`:'';
+      return `<td class="col-num">${html}${small}</td>`;
+    }
+    if(['first','last','min','max'].includes(c.key)){
+      const timeKey=`${c.key}Time`;
+      const showSmall=!visibleSet.has(timeKey)&&['last','min','max'].includes(c.key)&&row.st.n;
+      return `<td class="col-num">${escapeHtml(v)}${showSmall?`<small>${escapeHtml(row.vals[timeKey])}</small>`:''}</td>`;
+    }
+    if(c.key==='ratio')return `<td class="col-num" title="显示值 = 原始值 ÷ 比例">${escapeHtml(v)}</td>`;
+    if(c.key==='valid'||c.key==='total')return `<td class="col-num">${escapeHtml(v)}</td>`;
+    return `<td class="col-num">${escapeHtml(v)}</td>`;
+  };
+  tbody.innerHTML=snap.rows.map((row,idx)=>{
+    const cells=cols.map(c=>cellHtml(row,c)).join('');
+    if(!row.st.n){
+      const firstCol=cellHtml(row,cols[0]);
+      const rest=cols.length>1?`<td colspan="${cols.length-1}" class="empty-cell">当前统计范围内无有效数据（可能全部为无效值）</td>`:'';
+      return `<tr class="${idx%2?'row-alt':''}">${firstCol}${rest}</tr>`;
+    }
+    return `<tr class="${idx%2?'row-alt':''}">${cells}</tr>`;
   }).join('');
+}
+function statsTableMatrix(no){
+  const snap=buildStatsSnapshot(no);
+  const header=snap.cols.map(c=>c.label);
+  const rows=snap.rows.map(row=>snap.cols.map(c=>{
+    if(c.key==='curve')return row.vals[c.key];
+    if(c.key==='jump')return row.st.hasJump?row.vals.jump:'';
+    if(c.key==='valid')return row.raw.valid;
+    if(['first','last','min','max','mean','std','range','ratio'].includes(c.key))return row.raw[c.key];
+    return row.vals[c.key];
+  }));
+  return {header,rows,scope:snap.scope,cols:snap.cols,count:snap.rows.length};
+}
+async function copyStatsTsv(no){
+  if(!dataRows.length)return notify('请先导入数据','error');
+  const m=statsTableMatrix(no);
+  if(!m.count)return notify('请先选择曲线，再复制统计表','error');
+  const text=[m.header,...m.rows].map(r=>r.join('\t')).join('\r\n');
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText)await navigator.clipboard.writeText(text);
+    else throw 0;
+  }catch(e){
+    const ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.left='-9999px';
+    document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(err){}ta.remove();
+  }
+  notify(`已复制 ${m.count} 行 × ${m.cols.length} 列统计到剪贴板（可直接粘贴到 Excel / WPS）`,'success');
+}
+function exportStatsCsv(no){
+  if(!dataRows.length)return notify('请先导入数据','error');
+  const m=statsTableMatrix(no);
+  if(!m.count)return notify('请先选择曲线，再导出统计 CSV','error');
+  const rangeTag=m.scope.zoomed?`当前区间${m.scope.end-m.scope.start+1}点`:'全部数据';
+  downloadCsv(`${fileBaseName()}_${no}号系统_统计_${rangeTag}_${timestampTag()}.csv`,[m.header,...m.rows]);
+  notify(`已导出「${systemPanelTitle(no)}」统计 CSV（${m.count} 条曲线 × ${m.cols.length} 列）`,'success');
 }
 
 /* =========================================================
@@ -2517,18 +3392,27 @@ function exportNumber(v){
 function derivedExportKeys(){
   return derivedDefs.map(d=>d.name).filter(k=>headers.includes(k)&&isDerivedKey(k));
 }
-function exportKeysForSystem(no){
+function exportKeysForSystem(no,includeDerived){
   const selected=(selectedKeys[no]||[]).filter(k=>configs[k]&&headers.includes(k));
-  const generated=derivedExportKeys();
+  const generated=includeDerived===false?[]:derivedExportKeys();
   const keys=selected.slice();
   generated.forEach(k=>{if(!keys.includes(k))keys.push(k);});
   return {keys,selected,generated,autoGenerated:generated.filter(k=>!selected.includes(k))};
 }
-function collectSystemExport(no){
+function zoomPercentFromScope(scope,total){
+  if(!scope||!scope.zoomed||!total)return {start:0,end:100};
+  return {start:scope.start/total*100,end:Math.min(100,(scope.end+1)/total*100)};
+}
+function collectSystemExport(no,opts){
+  opts=opts||{};
   const section=document.querySelector(`.system-panel[data-system="${no}"]`);
   if(!section)return null;
-  const {keys,selected,generated,autoGenerated}=exportKeysForSystem(no);
-  const scope=getStatsScope(no);
+  const includeDerived=opts.includeDerived!==false;
+  const {keys,selected,generated,autoGenerated}=exportKeysForSystem(no,includeDerived);
+  let scope=getStatsScope(no);
+  if(opts.scopeMode==='all'&&dataRows.length){
+    scope={start:0,end:dataRows.length-1,total:dataRows.length,zoomed:false,follow:false};
+  }
   const scopeText=scope.zoomed?`${timeFullAt(scope.start)} ~ ${timeFullAt(scope.end)}`:'全部数据';
   const selectedSet=new Set(selected);
   const sysName=systemPanelTitle(no);
@@ -2540,7 +3424,7 @@ function collectSystemExport(no){
     const def=derived?defByKey[key]:null;
     const st=computeStatsForKey(key,scope.start,scope.end);
     const base=[
-      sysName,key,derived?'计算曲线（ƒx）':'原始曲线',
+      sysName,key,derived?'ƒx 计算曲线':'原始曲线',
       selectedSet.has(key)?'是':(derived?'否（自动附带）':'否'),
       cfg.unit||'',exportNumber(safeRatio(key)),
       derived?(def?.expr||''):'',scopeText,st.n,st.total
@@ -2577,7 +3461,13 @@ function collectSystemExport(no){
       st.n?disp(st.minIdx):'',st.n?disp(st.maxIdx):'',
       st.n?exportNumber(roundNum(st.mean,3)):'',st.n?exportNumber(roundNum(st.std,3)):'',st.n?exportNumber(roundNum(st.range,3)):''];
   });
-  return {no,title:sysName,keys,selected,generated,autoGenerated,scope,scopeText,statsRows,intervalRows,derivedRows};
+  const configRows=keys.map(key=>{
+    const cfg=configs[key]||{};
+    const derived=isDerivedKey(key);
+    const def=derived?defByKey[key]:null;
+    return [key,derived?'ƒx 计算曲线':'原始曲线',cfg.unit||'',exportNumber(safeRatio(key)),LINE_TYPES[cfg.dash]||'实线',cfg.axis===2?'右轴':'左轴',derived?(def?.expr||''):''];
+  });
+  return {no,title:sysName,keys,selected,generated,autoGenerated,scope,scopeText,statsRows,intervalRows,derivedRows,configRows,chartSheet:''};
 }
 
 function safeSheetName(name,used){
@@ -2621,7 +3511,50 @@ function buildWorkbook(sheets){
   }
 }
 
-/* ---------- 曲线图嵌入 Excel：ExcelJS 按需加载 ---------- */
+/* ---------- 导出图表渲染（报告版，独立离屏 ECharts） ---------- */
+async function renderExportChart(no,opts){
+  opts=opts||{};
+  const keys=chartKeys(no);
+  if(!keys.length||!dataRows.length)return null;
+  const settings=opts.exportSettings||options.exportSettings||DEFAULT_EXPORT_SETTINGS;
+  const renderer=opts.renderer==='svg'?'svg':'canvas';
+  const width=1400,height=560;
+  const exportTheme=settings.exportTheme==='page'?currentTheme:'light';
+  const c=themeColorsFor(exportTheme);
+  const host=document.createElement('div');
+  host.style.cssText=`position:fixed;left:-12000px;top:0;width:${width}px;height:${height}px;pointer-events:none;opacity:0;overflow:hidden;`;
+  document.body.appendChild(host);
+  let inst=null;
+  try{
+    const option=buildExportChartOption(no,{exportTheme,range:opts.range||null,zoomPercent:opts.zoomPercent||null});
+    if(!option)return null;
+    inst=echarts.init(host,null,{renderer,width,height});
+    inst.setOption(option,true);
+    await sleep(30);
+    if(renderer==='svg'){
+      return {svg:inst.renderToSVGString(),width,height,bg:c.bg};
+    }
+    const pixelRatio=settings.resolution==='standard'?1.5:settings.resolution==='ultra'?2.5:2;
+    const dataUrl=inst.getDataURL({type:'png',pixelRatio,backgroundColor:c.bg});
+    if(!dataUrl||dataUrl.indexOf('base64,')<0)return null;
+    return {dataUrl,width,height,pixelRatio,bg:c.bg};
+  }catch(e){
+    console.error('export chart render failed',e);
+    return null;
+  }finally{
+    try{inst&&inst.dispose()}catch(e){}
+    host.remove();
+  }
+}
+async function captureSystemChart(no,exportSettings,rec){
+  const settings=exportSettings||options.exportSettings||DEFAULT_EXPORT_SETTINGS;
+  const img=await renderExportChart(no,{renderer:'canvas',exportSettings:settings,range:rec&&rec.scope?rec.scope:null});
+  if(!img)return null;
+  const displayWidth=settings.resolution==='standard'?1000:settings.resolution==='ultra'?1400:1200;
+  return Object.assign(img,{displayWidth});
+}
+
+/* ---------- ExcelJS 按需加载 + 导出预加载 ---------- */
 let excelJsLoader=null;
 const EXCELJS_URLS=[
   'https://fastly.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js',
@@ -2663,26 +3596,147 @@ function ensureExcelJS(){
   });
   return excelJsLoader;
 }
-function captureSystemChart(no){
-  const chart=charts[no];
-  if(!chart)return null;
-  try{
-    const dataUrl=chart.getDataURL({type:'png',pixelRatio:2,backgroundColor:currentTheme==='dark'?'#151f33':'#ffffff'});
-    if(!dataUrl||dataUrl.indexOf('base64,')<0)return null;
-    return {dataUrl,width:chart.getWidth()||1200,height:chart.getHeight()||460};
-  }catch(e){
-    return null;
-  }
+function preloadExportLibs(){
+  if(window.ExcelJS&&window.ExcelJS.Workbook)return;
+  if(typeof navigator!=='undefined'&&navigator.onLine===false)return;
+  ensureExcelJS().catch(()=>{});
 }
-function makeChartSheet(name,title,img){
+
+/* ---------- 工作簿结构 ---------- */
+function makeChartSheet(name,rec,img,settings){
+  const left=[],right=[];
+  rec.keys.forEach(k=>{
+    const cfg=configs[k]||{};
+    (cfg.axis===2?right:left).push(displayName(k));
+  });
+  const defByKey={};derivedDefs.forEach(d=>{defByKey[d.name]=d;});
+  const derivedText=rec.generated.length?rec.generated.map(k=>{
+    const cfg=configs[k]||{};
+    const d=defByKey[k];
+    return `${k}${cfg.unit?`（${cfg.unit}）`:''} = ${d?.expr||''}`;
+  }).join('；'):'无';
+  const pts=rec.scope.end>=rec.scope.start?rec.scope.end-rec.scope.start+1:0;
+  const rows=[
+    [`${rec.title} · 曲线图`],
+    [`数据文件：${currentFileName||'—'}  ·  导出时间：${exportNowText()}`],
+    [`统计范围：${rec.scopeText}  ·  ${pts} 点  ·  曲线 ${rec.keys.length} 条${rec.generated.length?`（含 ${rec.generated.length} 条 ƒx 计算曲线）`:''}`],
+    [`左轴：${left.join('、')||'—'}  ｜  右轴：${right.join('、')||'—'}`],
+    [`ƒx 计算曲线：${derivedText}`],
+    [`说明：报告版曲线图按当前曲线选择、双纵轴、配色、图例与统计范围生成并嵌入；数据明细见统计表与区间数据工作表。`]
+  ];
   return {
-    name,chart:{title,dataUrl:img.dataUrl,width:img.width,height:img.height},
-    rows:[
-      [title],
-      ['曲线图按导出时页面中的曲线选择、颜色/线型、第二纵轴、图例与横轴缩放状态生成；数据明细见统计表与区间数据工作表。']
-    ]
+    name,kind:'chart',tabColor:'FF2563EB',
+    chart:{title:rec.title,dataUrl:img.dataUrl,width:img.width||1400,height:img.height||560,displayWidth:img.displayWidth||1200},
+    rows
   };
 }
+function makeExportInfoRows(records,allSystems,skipped,settings,sheetNames){
+  settings=settings||options.exportSettings||DEFAULT_EXPORT_SETTINGS;
+  const hasDerived=records.some(r=>r.derivedRows&&r.derivedRows.length>0);
+  const derivedDefined=derivedExportKeys().length>0;
+  const resLabel=settings.resolution==='standard'?'标准（约 1000px 宽）':settings.resolution==='ultra'?'超清（约 1400px 宽）':'高清（约 1200px 宽）';
+  const themeLabel=settings.exportTheme==='page'?'跟随页面主题':'浅色报告版';
+  const fmtLabel=settings.format==='html'?'HTML 分析报告':'Excel 工作簿 (.xlsx)';
+  const rows=[
+    ['数据曲线分析工具 · 导出说明'],
+    ['导出时间',exportNowText()],
+    ['数据文件',currentFileName||'—'],
+    ['导出格式',fmtLabel],
+    ['导出模式',allSystems?'全部曲线系统':'单个曲线系统'],
+    ['导出系统数',records.length],
+    ['统计范围模式',settings.scope==='all'?'全部数据':(allSystems?'按各系统当前统计范围（统计随缩放）':'按当前统计范围（统计随缩放）')],
+    ['图表版式',`报告版（${themeLabel} · ${resLabel}）`],
+    ['无效值过滤',options.filterInvalid?'开启':'关闭'],
+    ['过滤规则','3276.7、-3276.8、327.67、-327.68、65535、6553.5、32767、-32767 等常见无效值不参与绘图与统计'],
+    ['显示值口径','显示值 = 原始值 ÷ 比例；比例 1 表示不换算。区间数据保存显示值。']
+  ];
+  records.forEach(r=>{
+    const pts=r.scope.end>=r.scope.start?r.scope.end-r.scope.start+1:0;
+    rows.push([`系统 ${r.no}：${r.title}`,'统计范围',r.scopeText,`${pts} 点`]);
+    rows.push(['','已选曲线',r.selected.length?r.selected.join('、'):'（无）']);
+    rows.push(['','ƒx 计算曲线',r.generated.length?r.generated.map(k=>displayName(k)).join('、'):'（无）']);
+    rows.push(['','自动附带 ƒx 计算曲线',r.autoGenerated.length?r.autoGenerated.map(k=>displayName(k)).join('、'):(r.generated.length?'（无，ƒx 计算曲线均已在图中勾选）':'（无）')]);
+    rows.push(['','ƒx 计算曲线记录位置',r.generated.length?'统计表（曲线类型=ƒx 计算曲线）、区间数据（对应曲线列）、ƒx 计算曲线工作表（公式与统计）':'（无，不生成 ƒx 计算曲线工作表）']);
+    rows.push(['','曲线图工作表',r.chartSheet||'（未生成）']);
+    rows.push(['','区间数据行数',Math.max(0,r.intervalRows.length-1)]);
+  });
+  if(skipped&&skipped.length)rows.push(['未导出系统（未选择曲线）',skipped.join('、')]);
+  if(sheetNames&&sheetNames.length)rows.push(['工作表目录',sheetNames.join('、')]);
+  rows.push([]);
+  rows.push(['曲线配置清单']);
+  rows.push(['系统','曲线','类型','单位','显示比例','线型','纵轴','计算公式']);
+  records.forEach(r=>{
+    (r.configRows||[]).forEach(cfg=>rows.push([r.title,...cfg]));
+  });
+  rows.push([]);
+  const desc=[];
+  if(settings.chart)desc.push('曲线图：报告版图表以 PNG 嵌入工作簿，置于首个工作表');
+  if(settings.stats)desc.push(`统计：每行一条曲线${hasDerived&&settings.derived?'（含自动附带的 ƒx 计算曲线）':''}`);
+  if(settings.interval)desc.push('区间数据：统计范围内的逐点显示值');
+  if(allSystems&&settings.overview)desc.push('总览：各曲线系统导出概况');
+  if(hasDerived&&settings.derived)desc.push('ƒx 计算曲线：全部公式与统计');
+  if(desc.length)rows.push(['工作表说明',desc.join('；')+'。']);
+  rows.push(['备注',hasDerived?'ƒx 计算曲线由系统内公式实时生成，即使未在图中勾选，也会自动附带显示在统计表并导出。':(derivedDefined?'已在导出内容中取消勾选「ƒx 计算曲线」，本次不导出 ƒx 公式与派生数据。':'本次未添加 ƒx 计算曲线，因此工作簿不包含「ƒx 计算曲线」工作表；如需派生曲线，请在页面顶部「ƒx 计算曲线」中添加公式后重新导出。')]);
+  rows.push(['图表说明','Excel 中的曲线图为当前页面状态的静态 PNG（不可在 Excel 中改轴或筛选）；需要继续编辑数据时请使用区间数据/统计工作表或导出 HTML 分析报告。']);
+  return rows;
+}
+function plannedSheetNames(allSystems,records,settings){
+  const names=[];
+  if(settings.chart){
+    if(allSystems)records.forEach(r=>names.push(`曲线图_${r.no}号`));
+    else names.push('曲线图');
+  }
+  if(settings.info)names.push('导出说明');
+  if(allSystems&&settings.overview)names.push('总览');
+  if(settings.stats)names.push(allSystems?'全部统计':'统计');
+  if(!allSystems&&settings.interval)names.push('区间数据');
+  if(settings.derived&&records.some(r=>r.derivedRows&&r.derivedRows.length))names.push('ƒx 计算曲线');
+  if(allSystems&&settings.interval)records.forEach(r=>names.push(`区间数据_${r.no}号`));
+  return names;
+}
+function statsNumFormats(){return {6:'0.######',18:'0.000',19:'0.000',20:'0.000',21:'0.000'};}
+function derivedNumFormats(){return {4:'0.######',14:'0.000',15:'0.000',16:'0.000'};}
+async function prepareSingleSystemSheets(rec,settings){
+  const sheetNames=plannedSheetNames(false,[rec],settings);
+  const sheets=[];
+  if(settings.chart){
+    const img=await captureSystemChart(rec.no,settings,rec);
+    if(img){rec.chartSheet='曲线图';sheets.push(makeChartSheet('曲线图',rec,img,settings));}
+  }
+  if(settings.info)sheets.push({name:'导出说明',kind:'info',rows:makeExportInfoRows([rec],false,[],settings,sheetNames),freezeCol:false,autoFilter:false});
+  if(settings.stats)sheets.push({name:'统计',kind:'stats',rows:[EXPORT_STATS_HEADER,...rec.statsRows],numFormats:statsNumFormats()});
+  if(settings.interval)sheets.push({name:'区间数据',kind:'interval',rows:rec.intervalRows});
+  if(settings.derived&&rec.derivedRows.length)sheets.push({name:'ƒx 计算曲线',kind:'derived',rows:[EXPORT_DERIVED_HEADER,...rec.derivedRows],numFormats:derivedNumFormats()});
+  return {sheets,sheetNames};
+}
+async function prepareAllSystemsSheets(records,skipped,settings){
+  const sheetNames=plannedSheetNames(true,records,settings);
+  const chartSheets=[];
+  if(settings.chart){
+    for(const r of records){
+      const img=await captureSystemChart(r.no,settings,r);
+      if(img){r.chartSheet=`曲线图_${r.no}号`;chartSheets.push(makeChartSheet(r.chartSheet,r,img,settings));}
+    }
+  }
+  const sheets=[...chartSheets];
+  if(settings.info)sheets.push({name:'导出说明',kind:'info',rows:makeExportInfoRows(records,true,skipped,settings,sheetNames),freezeCol:false,autoFilter:false});
+  if(settings.overview){
+    const rows=[['系统序号','系统名称','绘图曲线数','已选曲线','ƒx 计算曲线','统计范围','区间点数','曲线图工作表','区间数据工作表']];
+    records.forEach(r=>{
+      const pts=r.scope.end>=r.scope.start?r.scope.end-r.scope.start+1:0;
+      rows.push([r.no,r.title,r.keys.length,r.selected.join('、')||'—',r.generated.join('、')||'—',r.scopeText,pts,r.chartSheet||'—',`区间数据_${r.no}号`]);
+    });
+    sheets.push({name:'总览',kind:'overview',rows,autoFilter:true});
+  }
+  if(settings.stats)sheets.push({name:'全部统计',kind:'stats',rows:[EXPORT_STATS_HEADER,...records.flatMap(r=>r.statsRows)],numFormats:statsNumFormats()});
+  const derivedRows=records.flatMap(r=>r.derivedRows);
+  if(settings.derived&&derivedRows.length)sheets.push({name:'ƒx 计算曲线',kind:'derived',rows:[EXPORT_DERIVED_HEADER,...derivedRows],numFormats:derivedNumFormats()});
+  if(settings.interval)records.forEach(r=>sheets.push({name:`区间数据_${r.no}号`,kind:'interval',rows:r.intervalRows}));
+  return {sheets,sheetNames};
+}
+
+/* ---------- ExcelJS 样式化写入 ---------- */
+const EXPORT_TAB_COLORS={chart:'FF2563EB',info:'FF64748B',stats:'FF059669',derived:'FF7C3AED',interval:'FF0D9488',overview:'FFD97706'};
 async function buildExcelJsBuffer(sheets){
   await ensureExcelJS();
   const ExcelJS=window.ExcelJS;
@@ -2693,101 +3747,132 @@ async function buildExcelJsBuffer(sheets){
   const used=new Set();
   sheets.forEach(sh=>{
     const name=safeSheetName(sh.name,used);
-    const isImage=!!sh.chart;
-    const ws=wb.addWorksheet(name,isImage?{}:{views:[{state:'frozen',ySplit:1}]});
-    (sh.rows||[]).forEach((r,idx)=>{
-      const row=ws.addRow((r||[]).map(v=>v===null||v===undefined?'':v));
-      if(idx===0&&!isImage){
-        row.font={bold:true};
-        row.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFEFF6FF'}};
-      }
+    const isImage=sh.kind==='chart'||!!sh.chart;
+    const isInfo=sh.kind==='info';
+    const view=isImage
+      ?{showGridLines:false,zoomScale:85}
+      :(isInfo?{showGridLines:false}:{state:'frozen',xSplit:sh.freezeCol===false?0:1,ySplit:1,showGridLines:false,zoomScale:95});
+    const ws=wb.addWorksheet(name,{
+      views:[view],
+      properties:{tabColor:{argb:sh.tabColor||EXPORT_TAB_COLORS[sh.kind]||'FF94A3B8'}}
     });
     if(isImage){
       const img=sh.chart;
-      ws.getColumn(1).width=14;
-      const titleCell=ws.getCell('A1');
-      titleCell.value=img.title;
-      titleCell.font={bold:true,size:14,color:{argb:'FF0F1E35'}};
-      ws.getRow(1).height=24;
-      ws.getRow(2).height=18;
-      const base64=String(img.dataUrl).split(',')[1];
+      const srcRows=sh.rows||[];
+      srcRows.forEach((r,idx)=>{
+        const row=ws.addRow(r||[]);
+        if(idx===0){row.height=26;row.getCell(1).font={bold:true,size:16,color:{argb:'FF0F1E35'}};}
+        else{row.height=18;row.getCell(1).font={size:10.5,color:{argb:'FF64748B'}};}
+      });
+      ws.getColumn(1).width=16;
+      const base64=String(img.dataUrl||'').split(',')[1];
       if(base64){
         const imgId=wb.addImage({base64,extension:'png'});
-        const maxW=1000,maxH=680;
-        const scale=Math.max(0.4,Math.min(maxW/(img.width||1200),maxH/(img.height||460),2));
+        const maxW=Number(img.displayWidth)||1200,maxH=780;
+        const scale=Math.max(0.3,Math.min(maxW/(img.width||1400),maxH/(img.height||560),2));
         ws.addImage(imgId,{
-          tl:{col:0.15,row:3},
-          ext:{width:Math.round((img.width||1200)*scale),height:Math.round((img.height||460)*scale)}
+          tl:{col:0.15,row:7},
+          ext:{width:Math.round((img.width||1400)*scale),height:Math.round((img.height||560)*scale)}
         });
       }
-    }else{
-      const widths=sheetWidths(sh.rows||[]);
-      widths.forEach((w,i)=>{ ws.getColumn(i+1).width=Math.max(8,Math.min(44,w)); });
+      return;
+    }
+    const rows=sh.rows||[];
+    rows.forEach(r=>ws.addRow((r||[]).map(v=>v===null||v===undefined?'':v)));
+    if(!rows.length)return;
+    const headerRow=ws.getRow(1);
+    headerRow.height=22;
+    headerRow.eachCell({includeEmpty:true},cell=>{
+      cell.font={bold:true,size:10.5,color:{argb:'FFFFFFFF'}};
+      cell.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF1D4ED8'}};
+      cell.alignment={vertical:'middle',horizontal:'left'};
+    });
+    for(let r=2;r<=ws.rowCount;r++){
+      const row=ws.getRow(r);
+      row.height=17;
+      row.eachCell({includeEmpty:true},cell=>{
+        const isNum=typeof cell.value==='number';
+        cell.font={size:10,color:{argb:'FF243247'}};
+        cell.alignment={vertical:'middle',horizontal:isNum?'right':'left'};
+        if(r%2===1)cell.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFF8FAFC'}};
+      });
+    }
+    const numFmts=sh.numFormats||{};
+    Object.keys(numFmts).forEach(col=>{
+      const c=Number(col);
+      if(!c)return;
+      for(let r=2;r<=ws.rowCount;r++){
+        const cell=ws.getRow(r).getCell(c);
+        if(typeof cell.value==='number')cell.numFmt=numFmts[col];
+      }
+    });
+    const widths=sheetWidths(rows);
+    widths.forEach((w,i)=>{ws.getColumn(i+1).width=Math.max(8,Math.min(46,w));});
+    if(sh.autoFilter!==false&&rows.length>1&&rows[0]&&rows[0].length){
+      try{ws.autoFilter={from:{row:1,column:1},to:{row:1,column:rows[0].length}};}catch(e){}
     }
   });
   return await wb.xlsx.writeBuffer();
 }
-function makeExportInfoRows(records,allSystems,skipped){
-  const hasDerived=records.some(r=>r.derivedRows&&r.derivedRows.length>0);
-  const rows=[
-    ['数据曲线分析工具 · 导出说明'],
-    ['导出时间',exportNowText()],
-    ['数据文件',currentFileName||'—'],
-    ['导出模式',allSystems?'全部曲线系统':'单个曲线系统'],
-    ['导出系统数',records.length],
-    ['无效值过滤',options.filterInvalid?'开启':'关闭']
-  ];
-  records.forEach(r=>{
-    rows.push([`系统 ${r.no}：${r.title}`,'统计范围',r.scopeText,r.scope.zoomed?`${r.scope.end-r.scope.start+1} 点`:'全部数据']);
-    rows.push(['','已选曲线',r.selected.length?r.selected.join('、'):'（无）']);
-    rows.push(['','生成曲线（ƒx 计算曲线）',r.generated.length?r.generated.map(k=>displayName(k)).join('、'):'（无）']);
-    rows.push(['','自动附带生成曲线',r.autoGenerated.length?r.autoGenerated.map(k=>displayName(k)).join('、'):(r.generated.length?'（无，生成曲线均已在图中勾选）':'（无）')]);
-    rows.push(['','生成曲线记录位置',r.generated.length?'统计表（曲线类型=计算曲线（ƒx））、区间数据（对应曲线列）、计算曲线工作表（公式与统计）':'（无生成曲线，不生成计算曲线工作表）']);
-    rows.push(['','曲线图工作表',r.chartSheet||'（未生成）']);
-    rows.push(['','区间数据行数',Math.max(0,r.intervalRows.length-1)]);
-  });
-  if(skipped&&skipped.length)rows.push(['未导出系统（未选择曲线）',skipped.join('、')]);
-  rows.push(['工作表说明',`曲线图：按页面当前曲线选择、双纵轴与缩放生成并嵌入 Excel 的曲线图；统计：每行一条曲线${hasDerived?'（含自动附带的 ƒx 生成曲线）':''}；区间数据：统计范围内的逐点数值${hasDerived?'；计算曲线：全部生成曲线的公式与统计。':'。'}`]);
-  rows.push(['备注',hasDerived?'生成曲线（计算曲线）由系统内 ƒx 公式实时生成，即使未在图中勾选，也会自动附带显示在统计表并导出。':'本次未添加 ƒx 计算曲线，因此工作簿不包含「计算曲线」工作表；如需派生曲线，请在页面顶部「ƒx 计算曲线」中添加公式后重新导出。']);
-  return rows;
-}
-function buildSingleSystemSheets(rec){
-  const sheets=[];
-  const img=rec.selected.length?captureSystemChart(rec.no):null;
-  if(img){
-    rec.chartSheet='曲线图';
-    sheets.push(makeChartSheet('曲线图',`${rec.title} · 曲线图`,img));
-  }else{
-    rec.chartSheet='';
+
+/* ---------- 无 ExcelJS 时的 ZIP 降级（store 模式，无需第三方库） ---------- */
+const CRC32_TABLE=(()=>{
+  const t=new Uint32Array(256);
+  for(let n=0;n<256;n++){
+    let c=n;
+    for(let k=0;k<8;k++)c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1);
+    t[n]=c>>>0;
   }
-  sheets.push(
-    {name:'导出说明',rows:makeExportInfoRows([rec],false)},
-    {name:'统计',rows:[EXPORT_STATS_HEADER,...rec.statsRows]},
-    {name:'区间数据',rows:rec.intervalRows}
-  );
-  if(rec.derivedRows.length)sheets.push({name:'计算曲线',rows:[EXPORT_DERIVED_HEADER,...rec.derivedRows]});
-  return sheets;
+  return t;
+})();
+function crc32Bytes(u8){
+  let c=0xFFFFFFFF;
+  for(let i=0;i<u8.length;i++)c=CRC32_TABLE[(c^u8[i])&0xFF]^(c>>>8);
+  return (c^0xFFFFFFFF)>>>0;
 }
-function buildAllSystemsSheets(records,skipped){
-  const chartSheets=[];
-  records.forEach(r=>{
-    const img=r.selected.length?captureSystemChart(r.no):null;
-    if(img){
-      r.chartSheet=`曲线图_${r.no}号`;
-      chartSheets.push(makeChartSheet(r.chartSheet,`${r.title} · 曲线图`,img));
-    }else{
-      r.chartSheet='';
-    }
+function base64ToBytes(b64){
+  const bin=atob(b64);
+  const out=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++)out[i]=bin.charCodeAt(i);
+  return out;
+}
+function createStoredZip(files){
+  const enc=new TextEncoder();
+  const now=new Date();
+  const dosTime=((now.getHours()&31)<<11)|((now.getMinutes()&63)<<5)|((now.getSeconds()>>1)&31);
+  const dosDate=(((now.getFullYear()-1980)&127)<<9)|(((now.getMonth()+1)&15)<<5)|(now.getDate()&31);
+  const locals=[],centrals=[];
+  let offset=0;
+  files.forEach(f=>{
+    const nameBytes=enc.encode(f.name);
+    const data=f.data instanceof Uint8Array?f.data:new Uint8Array(f.data);
+    const crc=crc32Bytes(data);
+    const local=new Uint8Array(30+nameBytes.length);
+    const lv=new DataView(local.buffer);
+    lv.setUint32(0,0x04034b50,true);lv.setUint16(4,20,true);lv.setUint16(6,0,true);lv.setUint16(8,0,true);
+    lv.setUint16(10,dosTime,true);lv.setUint16(12,dosDate,true);lv.setUint32(14,crc,true);
+    lv.setUint32(18,data.length,true);lv.setUint32(22,data.length,true);
+    lv.setUint16(26,nameBytes.length,true);lv.setUint16(28,0,true);
+    local.set(nameBytes,30);
+    locals.push(local,data);
+    const cen=new Uint8Array(46+nameBytes.length);
+    const cv=new DataView(cen.buffer);
+    cv.setUint32(0,0x02014b50,true);cv.setUint16(4,20,true);cv.setUint16(6,20,true);
+    cv.setUint16(8,0,true);cv.setUint16(10,0,true);cv.setUint16(12,dosTime,true);cv.setUint16(14,dosDate,true);
+    cv.setUint32(16,crc,true);cv.setUint32(20,data.length,true);cv.setUint32(24,data.length,true);
+    cv.setUint16(28,nameBytes.length,true);cv.setUint16(30,0,true);cv.setUint16(32,0,true);
+    cv.setUint16(34,0,true);cv.setUint16(36,0,true);cv.setUint32(38,0,true);cv.setUint32(42,offset,true);
+    cen.set(nameBytes,46);
+    centrals.push(cen);
+    offset+=local.length+data.length;
   });
-  const derivedRows=records.flatMap(r=>r.derivedRows);
-  const sheets=[
-    ...chartSheets,
-    {name:'导出说明',rows:makeExportInfoRows(records,true,skipped)},
-    {name:'全部统计',rows:[EXPORT_STATS_HEADER,...records.flatMap(r=>r.statsRows)]}
-  ];
-  if(derivedRows.length)sheets.push({name:'计算曲线',rows:[EXPORT_DERIVED_HEADER,...derivedRows]});
-  records.forEach(r=>sheets.push({name:`区间数据_${r.no}号`,rows:r.intervalRows}));
-  return sheets;
+  const centralSize=centrals.reduce((a,b)=>a+b.length,0);
+  const eocd=new Uint8Array(22);
+  const ev=new DataView(eocd.buffer);
+  ev.setUint32(0,0x06054b50,true);ev.setUint16(4,0,true);ev.setUint16(6,0,true);
+  ev.setUint16(8,files.length,true);ev.setUint16(10,files.length,true);
+  ev.setUint32(12,centralSize,true);ev.setUint32(16,offset,true);ev.setUint16(20,0,true);
+  return new Blob([...locals,...centrals,eocd],{type:'application/zip'});
 }
 function downloadDataUrl(name,dataUrl){
   const a=document.createElement('a');
@@ -2798,95 +3883,231 @@ function downloadDataUrl(name,dataUrl){
   a.remove();
 }
 async function dispatchWorkbook(fileName,sheets){
-  // 1) 首选 ExcelJS：把 ECharts 曲线图作为 PNG 嵌入工作表
+  // 1) 首选 ExcelJS：报告页 + 高清 PNG 嵌入 + 样式化数据表
   let buffer=null;
-  try{ buffer=await buildExcelJsBuffer(sheets); }catch(e){ buffer=null; }
+  try{buffer=await buildExcelJsBuffer(sheets);}catch(e){console.error('ExcelJS export failed',e);buffer=null;}
   if(buffer){
     downloadBlob(fileName,new Blob([buffer],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
     return {kind:'xlsx',embedded:true,pngs:0};
   }
-  // 2) ExcelJS 不可用：仍导出数据工作簿，同时把曲线图单独保存为 PNG
-  let pngs=0;
-  const pngBase=fileName.replace(/\.xlsx$/i,'');
-  sheets.forEach(sh=>{
-    if(sh.chart&&sh.chart.dataUrl){
-      downloadDataUrl(`${pngBase}_${sh.name}.png`,sh.chart.dataUrl);
-      pngs++;
-    }
-  });
-  const dataSheets=sheets.map(sh=>sh.chart?{name:sh.name,rows:[sh.rows[0],['（当前环境未能将曲线图嵌入 Excel，曲线图片已另存为 PNG）']]}:sh);
+  // 2) ExcelJS 不可用：数据工作簿 + 每张曲线 PNG 打包为一个 ZIP 下载
+  const pngSheets=sheets.filter(sh=>sh.chart&&sh.chart.dataUrl);
+  const base=fileName.replace(/\.xlsx$/i,'');
+  const dataSheets=sheets.map(sh=>sh.chart?{name:sh.name,rows:[sh.rows[0],['（当前环境未能将曲线图嵌入 Excel，曲线 PNG 已与数据表一起打包在 ZIP 中）']]}:sh);
   const wb=buildWorkbook(dataSheets);
-  if(wb){
-    const buf=XLSX.write(wb,{bookType:'xlsx',type:'array'});
-    downloadBlob(fileName,new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
-    return {kind:'xlsx',embedded:false,pngs};
+  if(!pngSheets.length){
+    if(wb){
+      const buf=XLSX.write(wb,{bookType:'xlsx',type:'array'});
+      downloadBlob(fileName,new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+      return {kind:'xlsx',embedded:false,pngs:0};
+    }
+    const rowsArr=[];
+    sheets.forEach((sh,idx)=>{if(idx)rowsArr.push([]);rowsArr.push([`【${sh.name}】`]);sh.rows.forEach(r=>rowsArr.push(r));});
+    downloadCsv(fileName.replace(/\.xlsx$/i,'.csv'),rowsArr);
+    return {kind:'csv',embedded:false,pngs:0};
   }
-  const rowsArr=[];
-  sheets.forEach((sh,idx)=>{
-    if(idx)rowsArr.push([]);
-    rowsArr.push([`【${sh.name}】`]);
-    sh.rows.forEach(r=>rowsArr.push(r));
+  const entries=[];
+  let dataName='';
+  if(wb&&typeof XLSX!=='undefined'){
+    dataName=`${base}_数据表.xlsx`;
+    entries.push({name:dataName,data:new Uint8Array(XLSX.write(wb,{bookType:'xlsx',type:'array'}))});
+  }else{
+    dataName=`${base}_数据合并.csv`;
+    const rowsArr=[];
+    sheets.forEach((sh,idx)=>{if(idx)rowsArr.push([]);rowsArr.push([`【${sh.name}】`]);sh.rows.forEach(r=>rowsArr.push(r));});
+    const csvText='\uFEFF'+rowsArr.map(r=>r.map(csvCell).join(',')).join('\r\n');
+    entries.push({name:dataName,data:new TextEncoder().encode(csvText)});
+  }
+  pngSheets.forEach(sh=>{
+    const b64=String(sh.chart.dataUrl).split(',')[1]||'';
+    entries.push({name:`${base}_${sh.name}.png`,data:base64ToBytes(b64)});
   });
-  downloadCsv(fileName.replace(/\.xlsx$/i,'.csv'),rowsArr);
-  return {kind:'csv',embedded:false,pngs};
+  downloadBlob(`${base}.zip`,createStoredZip(entries));
+  return {kind:dataName.endsWith('.xlsx')?'zip-xlsx':'zip-csv',embedded:false,pngs:pngSheets.length};
 }
-async function exportSystemBundle(no){
+function scopeTag(scope){
+  return scope&&scope.zoomed?`当前区间${scope.end-scope.start+1}点`:'全部数据';
+}
+async function runExportBusy(btn,btnText,fn){
+  if(exportBusy){notify('正在导出，请稍候…','error');return;}
+  exportBusy=true;
+  document.body.classList.add('export-busy');
+  setBtnBusy(btn,true,btnText||'生成中…');
+  try{return await fn();}
+  catch(e){console.error(e);notify('导出失败：'+(e&&e.message?e.message:e),'error');}
+  finally{
+    exportBusy=false;
+    document.body.classList.remove('export-busy');
+    setBtnBusy(btn,false);
+  }
+}
+function mergeExportSettings(st){
+  return Object.assign({},DEFAULT_EXPORT_SETTINGS,options.exportSettings||{},st||{});
+}
+async function exportSystemBundle(no,settings){
   if(!dataRows.length)return notify('请先导入数据','error');
-  const info=exportKeysForSystem(no);
+  const st=mergeExportSettings(settings);
+  if(!chartKeys(no).length)st.chart=false;
+  const info=exportKeysForSystem(no,st.derived!==false);
   if(!info.keys.length)return notify('请先选择曲线，或先添加 ƒx 计算曲线','error');
-  const rec=collectSystemExport(no);
+  const rec=collectSystemExport(no,{scopeMode:st.scope,includeDerived:st.derived!==false});
   if(!rec)return;
   const btn=document.querySelector(`.system-panel[data-system="${no}"] .js-export-all`);
-  if(btn&&btn.disabled)return;
-  const oldLabel=btn?btn.textContent:'';
-  if(btn){btn.disabled=true;btn.textContent='⏳ 生成中…';}
-  try{
-    const sheets=buildSingleSystemSheets(rec);
-    notify('正在生成含曲线图的 Excel…');
-    const res=await dispatchWorkbook(`${fileBaseName()}_${no}号系统_完整导出_${timestampTag()}.xlsx`,sheets);
+  await runExportBusy(btn,'生成中…',async()=>{
+    if(st.format==='html'){
+      notify('正在生成 HTML 分析报告…');
+      await exportReportHtml('single',no,st,[rec]);
+      return;
+    }
+    notify('正在生成报告版曲线图与 Excel…');
+    const {sheets}=await prepareSingleSystemSheets(rec,st);
+    const name=`${fileBaseName()}_${no}号系统_${scopeTag(rec.scope)}_${timestampTag()}.xlsx`;
+    const res=await dispatchWorkbook(name,sheets);
     const rows=Math.max(0,rec.intervalRows.length-1);
     if(res.kind==='xlsx'&&res.embedded){
-      notify(`已导出「${rec.title}」：曲线图 + 统计 + 区间数据${rec.generated.length?` + ${rec.generated.length} 条计算曲线`:''}（${rec.keys.length} 条曲线 · ${rows} 行）`,'success');
+      const parts=[];if(st.chart)parts.push('曲线图');if(st.stats)parts.push('统计');if(st.interval)parts.push('区间数据');if(rec.generated.length)parts.push(`${rec.generated.length} 条 ƒx 计算曲线`);
+      notify(`已导出「${rec.title}」：${parts.join(' + ')||'数据'}（${rec.keys.length} 条曲线 · ${rows} 行 · ${scopeTag(rec.scope)}）`,'success');
+    }else if(res.kind==='zip-xlsx'){
+      notify(`Excel 图像组件未加载：已打包下载 ZIP（1 个数据工作簿 + ${res.pngs} 张曲线图 PNG）`,'success');
+    }else if(res.kind==='zip-csv'){
+      notify(`Excel 组件未加载：已打包下载 ZIP（1 个合并 CSV + ${res.pngs} 张曲线图 PNG）`,'success');
     }else if(res.kind==='xlsx'){
-      notify(`Excel 图像组件未加载：已导出数据工作簿，并单独保存 ${res.pngs} 张曲线图 PNG`,'success');
+      notify(`Excel 图像组件未加载：已导出数据工作簿（未嵌入曲线图）`,'success');
     }else{
-      notify(`Excel 组件未加载：已导出合并 CSV${res.pngs?`，并单独保存 ${res.pngs} 张曲线图 PNG`:''}`,'success');
+      notify('Excel 组件未加载：已导出合并 CSV','success');
     }
-  }finally{
-    if(btn){btn.disabled=false;btn.textContent=oldLabel;}
-  }
+  });
 }
-async function exportAllSystemsBundle(){
+async function exportAllSystemsBundle(settings){
   if(!dataRows.length)return notify('请先导入数据','error');
+  const st=mergeExportSettings(settings);
   const btn=$('exportAllSystemsBtn');
-  if(btn&&btn.disabled)return;
   const records=[],skipped=[];
   for(let no=1;no<=systemCount;no++){
     if(!document.querySelector(`.system-panel[data-system="${no}"]`))continue;
-    if(!exportKeysForSystem(no).selected.length){skipped.push(systemPanelTitle(no));continue;}
-    const rec=collectSystemExport(no);
+    if(!exportKeysForSystem(no,st.derived!==false).selected.length){skipped.push(systemPanelTitle(no));continue;}
+    const rec=collectSystemExport(no,{scopeMode:st.scope,includeDerived:st.derived!==false});
     if(rec)records.push(rec);
   }
   if(!records.length)return notify('所有曲线系统都还没有选择曲线','error');
-  const oldLabel=btn?btn.textContent:'';
-  if(btn){btn.disabled=true;btn.textContent='⏳ 生成中…';}
-  try{
-    const sheets=buildAllSystemsSheets(records,skipped);
-    notify('正在生成含全部曲线图的 Excel…');
-    const res=await dispatchWorkbook(`${fileBaseName()}_全部系统_完整导出_${timestampTag()}.xlsx`,sheets);
-    const totalCurves=records.reduce((a,r)=>a+r.keys.length,0);
+  await runExportBusy(btn,'生成中…',async()=>{
+    if(st.format==='html'){
+      notify('正在生成 HTML 分析报告…');
+      await exportReportHtml('all',null,st,records);
+      return;
+    }
+    notify('正在生成报告版曲线图与全部系统 Excel…');
+    const {sheets}=await prepareAllSystemsSheets(records,skipped,st);
     const totalRows=records.reduce((a,r)=>a+Math.max(0,r.intervalRows.length-1),0);
+    const scopePart=st.scope==='all'?'全部数据':(records.every(r=>!r.scope.zoomed)?'全部数据':'各系统当前统计范围');
+    const name=`${fileBaseName()}_全部系统_${st.scope==='all'?'全部数据':'当前统计范围'}_${timestampTag()}.xlsx`;
+    const res=await dispatchWorkbook(name,sheets);
+    const totalCurves=records.reduce((a,r)=>a+r.keys.length,0);
     const totalDerived=records.reduce((a,r)=>a+r.generated.length,0);
     if(res.kind==='xlsx'&&res.embedded){
-      notify(`已导出全部 ${records.length} 个系统：曲线图 + ${totalCurves} 条曲线${totalDerived?`（含 ${totalDerived} 条计算曲线）`:''} · ${totalRows} 行区间数据`,'success');
+      notify(`已导出全部 ${records.length} 个系统：曲线图 + ${totalCurves} 条曲线${totalDerived?`（含 ${totalDerived} 条 ƒx 计算曲线）`:''} · ${totalRows} 行区间数据（${scopePart}）${skipped.length?` · 跳过 ${skipped.length} 个未选系统`:''}`,'success');
+    }else if(res.kind==='zip-xlsx'){
+      notify(`Excel 图像组件未加载：已打包下载 ZIP（1 个数据工作簿 + ${res.pngs} 张曲线图 PNG）`,'success');
+    }else if(res.kind==='zip-csv'){
+      notify(`Excel 组件未加载：已打包下载 ZIP（1 个合并 CSV + ${res.pngs} 张曲线图 PNG）`,'success');
     }else if(res.kind==='xlsx'){
-      notify(`Excel 图像组件未加载：已导出数据工作簿，并单独保存 ${res.pngs} 张曲线图 PNG`,'success');
+      notify('Excel 图像组件未加载：已导出数据工作簿（未嵌入曲线图）','success');
     }else{
-      notify(`Excel 组件未加载：已导出合并 CSV${res.pngs?`，并单独保存 ${res.pngs} 张曲线图 PNG`:''}`,'success');
+      notify('Excel 组件未加载：已导出合并 CSV','success');
     }
-  }finally{
-    if(btn){btn.disabled=false;btn.textContent=oldLabel;}
+  });
+}
+
+/* ---------- HTML 分析报告（自包含、可打印/另存 PDF） ---------- */
+function reportCell(v){
+  return escapeHtml(v===null||v===undefined?'':String(v));
+}
+async function buildReportHtml(records,st){
+  const blocks=[];
+  for(const rec of records){
+    let imgHtml='';
+    if(st.chart){
+      const img=await renderExportChart(rec.no,{renderer:'canvas',exportSettings:st,range:rec.scope});
+      if(img&&img.dataUrl)imgHtml=`<figure class="report-figure"><img src="${img.dataUrl}" alt="${escapeHtml(rec.title)} 曲线图"><figcaption>报告版曲线图 · ${escapeHtml(scopeTag(rec.scope))} · ${rec.scope.end>=rec.scope.start?rec.scope.end-rec.scope.start+1:0} 点</figcaption></figure>`;
+    }
+    let statsHtml='';
+    if(st.stats){
+      const rows=rec.statsRows.map(r=>`<tr>${r.map(v=>`<td>${reportCell(v)}</td>`).join('')}</tr>`).join('');
+      statsHtml=`<section class="report-section"><h3>统计分析</h3><div class="table-wrap"><table class="report-table"><thead><tr>${EXPORT_STATS_HEADER.map(h=>`<th>${escapeHtml(h)}</th>`).join('')}</tr></thead><tbody>${rows||`<tr><td colspan="${EXPORT_STATS_HEADER.length}">无数据</td></tr>`}</tbody></table></div></section>`;
+    }
+    const pts=rec.scope.end>=rec.scope.start?rec.scope.end-rec.scope.start+1:0;
+    blocks.push(`<section class="report-system" id="report-sys-${rec.no}">
+      <div class="sys-head"><h2>${escapeHtml(rec.title)}</h2><div class="chips">
+        <span class="chip">曲线 <b>${rec.keys.length}</b> 条</span>
+        <span class="chip">${escapeHtml(scopeTag(rec.scope))} · <b>${pts}</b> 点</span>
+        <span class="chip">统计范围：${escapeHtml(rec.scopeText)}</span>
+        ${rec.generated.length?`<span class="chip">ƒx 计算曲线 <b>${rec.generated.length}</b> 条</span>`:''}
+      </div></div>
+      ${imgHtml}${statsHtml}
+    </section>`);
   }
+  const nav=records.map(r=>`<a href="#report-sys-${r.no}">${escapeHtml(r.title)}</a>`).join('');
+  const snapshot={generatedAt:exportNowText(),file:currentFileName||'',records:records.map(r=>({system:r.title,scope:r.scopeText,headers:r.intervalRows[0],rows:r.intervalRows.slice(1)}))};
+  const snapshotJson=escapeJson(snapshot);
+  const html=`<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>数据曲线分析报告 · ${escapeHtml(fileBaseName())}</title>
+<style>
+:root{--ink:#0f1e35;--text:#243247;--muted:#64748b;--border:#dbe4ef;--bg:#f1f5fb;--primary:#2563eb}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:"Microsoft YaHei","PingFang SC","Segoe UI",Arial,sans-serif;font-size:13px;line-height:1.6}
+.wrap{max-width:1380px;margin:0 auto;padding:26px 22px 48px}
+.report-head{background:#fff;border:1px solid var(--border);border-radius:14px;padding:22px 26px;margin-bottom:14px;box-shadow:0 4px 18px rgba(15,30,53,.06)}
+.report-head h1{margin:0 0 6px;color:var(--ink);font-size:24px;letter-spacing:.3px}.report-head .sub{color:var(--muted);font-size:12.5px}
+.report-meta{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}.meta-chip{padding:3px 10px;border:1px solid var(--border);border-radius:99px;background:#f7f9fd;color:var(--muted);font-size:12px}.meta-chip b{color:var(--text)}
+.report-nav{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}.report-nav a{text-decoration:none;color:var(--primary);background:#fff;border:1px solid var(--border);border-radius:99px;padding:4px 12px;font-size:12px}
+.report-system{background:#fff;border:1px solid var(--border);border-radius:14px;padding:18px 20px 20px;margin-bottom:16px;box-shadow:0 4px 18px rgba(15,30,53,.05);scroll-margin-top:14px}
+.sys-head{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:10px}.sys-head h2{margin:0;color:var(--ink);font-size:18px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chip{border:1px solid var(--border);border-radius:99px;padding:2px 9px;background:#f7f9fd;color:var(--muted);font-size:12px}.chip b{color:var(--text)}
+.report-figure{margin:0 0 12px;padding:10px;border:1px solid var(--border);border-radius:10px;background:#fff}.report-figure img{display:block;width:100%;height:auto;border-radius:6px}.report-figure figcaption{margin-top:6px;color:var(--muted);font-size:12px}
+.report-section h3{margin:18px 0 8px;color:var(--ink);font-size:14px}
+.table-wrap{overflow:auto;border:1px solid var(--border);border-radius:10px;max-height:480px}
+.report-table{width:100%;border-collapse:separate;border-spacing:0;font-size:12px;white-space:nowrap}
+.report-table th{position:sticky;top:0;z-index:1;background:#eef4ff;color:#334155;text-align:left;padding:7px 9px;border-bottom:1px solid var(--border);font-weight:600}
+.report-table td{padding:6px 9px;border-bottom:1px solid var(--border);font-variant-numeric:tabular-nums}.report-table tr:last-child td{border-bottom:0}.report-table tbody tr:nth-child(even) td{background:#f8fafc}
+.report-foot{color:var(--muted);font-size:12px;margin-top:16px}
+.print-btn{position:fixed;right:20px;bottom:20px;z-index:10;border:1px solid var(--primary);border-radius:8px;background:var(--primary);color:#fff;padding:8px 14px;font-size:13px;cursor:pointer;box-shadow:0 8px 22px rgba(37,99,235,.28)}
+@media print{body{background:#fff}.wrap{padding:0;max-width:none}.print-btn{display:none}.report-head,.report-system{box-shadow:none;border-color:#cbd5e1}.report-system{break-inside:avoid}.table-wrap{max-height:none;overflow:visible}}
+</style></head><body>
+<div class="wrap">
+  <header class="report-head"><h1>数据曲线分析报告</h1>
+    <div class="sub">数据文件：${escapeHtml(currentFileName||'—')} · 导出时间：${escapeHtml(exportNowText())} · 数据行数：${fmtInt(dataRows.length)} · 采样范围：${escapeHtml(timeInfo.hasTime?`${timeInfo.start} → ${timeInfo.end}`:'—')}</div>
+    <div class="report-meta"><span class="meta-chip">导出系统 <b>${records.length}</b> 个</span><span class="meta-chip">无效值过滤：<b>${options.filterInvalid?'开启':'关闭'}</b></span><span class="meta-chip">图表版式：<b>报告版 PNG</b></span><span class="meta-chip">本报告为离线单文件，可用浏览器打印/另存为 PDF</span></div>
+  </header>
+  <nav class="report-nav">${nav}</nav>
+  ${blocks.join('\n')}
+  <div class="report-foot">说明：曲线图为导出时页面当前曲线选择、双纵轴、配色与统计范围生成的报告版 PNG；统计数据与图表数据快照内嵌在本文件底部脚本中，可用文本编辑器检索。</div>
+</div>
+<button class="print-btn" type="button" onclick="window.print()">打印 / 另存为 PDF</button>
+<script type="application/json" id="report-data-snapshot">${snapshotJson}<\/script>
+</body></html>`;
+  return html;
+}
+async function exportReportHtml(mode,no,st,records){
+  let recs=records;
+  if(!recs){
+    recs=[];
+    if(mode==='single'){
+      const r=collectSystemExport(no,{scopeMode:st.scope,includeDerived:st.derived!==false});
+      if(r)recs.push(r);
+    }else{
+      for(let o=1;o<=systemCount;o++){
+        if(!document.querySelector(`.system-panel[data-system="${o}"]`))continue;
+        if(!exportKeysForSystem(o,st.derived!==false).selected.length)continue;
+        const r=collectSystemExport(o,{scopeMode:st.scope,includeDerived:st.derived!==false});
+        if(r)recs.push(r);
+      }
+    }
+  }
+  if(!recs.length)return notify('没有可导出的系统','error');
+  const html=await buildReportHtml(recs,st);
+  const tag=st.scope==='all'||!recs.some(r=>r.scope.zoomed)?'全部数据':'当前统计范围';
+  const name=`${fileBaseName()}_${mode==='single'?`${no}号系统`:'全部系统'}_${tag}_${timestampTag()}.html`;
+  downloadText(name,'<!DOCTYPE html>\n'+html,'text/html;charset=utf-8');
+  notify(`已导出 HTML 分析报告：${recs.length} 个系统${st.chart?' · 含曲线图':''}${st.stats?' · 含统计表':''}`,'success');
 }
 
 /* =========================================================
@@ -2936,7 +4157,7 @@ function renderOverview(){
 
   const cards=[
     {label:'数据行数',value:fmtInt(dataRows.length),sub:`原始 ${datasetNotes.rawColumnCount} 列 · ${allColumns.length} 列有效字段`,cls:''},
-    {label:'可绘制曲线',value:fmtInt(headers.length),sub:`数值字段 ${numericCols.length}${derivedDefs.length?` · 计算曲线 ${derivedDefs.length}`:''}${textCols.length?` · 文本列 ${textCols.length}`:''}`,cls:''},
+    {label:'可绘制曲线',value:fmtInt(headers.length),sub:`数值字段 ${numericCols.length}${derivedDefs.length?` · ƒx 计算曲线 ${derivedDefs.length}`:''}${textCols.length?` · 文本列 ${textCols.length}`:''}`,cls:''},
     {label:'时间范围',value:timeRange,sub:dateSub,cls:'time'},
     {label:'持续时长',value:timeInfo.hasTime?timeInfo.durationText:'—',sub:timeInfo.hasTime?`首拍 ${timeInfo.start} · 末拍 ${timeInfo.end}`:'未识别到时间列',cls:'mid'},
     {label:'采样间隔',value:intervalValue,sub:timeInfo.hasTime?timeInfo.intervalNote:'—',cls:'mid'},
@@ -2956,13 +4177,13 @@ function renderOverview(){
   if(pieces.length){
     const sentTxt=sentinelTotal?`<br>已识别无效值：${escapeHtml(sentinelSummaryText())}${options.filterInvalid?'（已在绘图与统计中过滤）':'（当前未过滤，可在右上角开启）'}`:'';
     banner=`<div class="quality-banner">
-      <span class="qb-label">🩺 数据体检</span>
+      <span class="qb-label">${svgIcon('activity')} 数据体检</span>
       <span class="qb-text">${pieces.join('，')}。${sentTxt}</span>
       <button class="btn ghost sm" id="openQualityBtn" type="button">查看质量报告 →</button>
     </div>`;
   }else{
     banner=`<div class="quality-banner">
-      <span class="qb-label">🩺 数据体检</span>
+      <span class="qb-label">${svgIcon('activity')} 数据体检</span>
       <span class="qb-text">未发现重复字段、空列或无效值，${numericCols.length} 个数值字段均可正常绘制。</span>
       <button class="btn ghost sm" id="openQualityBtn" type="button">查看质量报告 →</button>
     </div>`;
@@ -3104,7 +4325,7 @@ let settingsSystem=1;
 
 function openSettings(no){
   const keys=(selectedKeys[no]||[]).filter(k=>configs[k]);
-  if(!keys.length)return notify(`请先在 ${no}#系统的「📈 显示曲线」中选择曲线。`,'error');
+  if(!keys.length)return notify(`请先在 ${no}#系统的「显示曲线」中选择曲线。`,'error');
   settingsSystem=no;
   tempConfigs=clone(configs);
   const tbody=$('settingRows');
@@ -3185,8 +4406,16 @@ $('applyBtn').onclick=()=>{
         if(!Number.isFinite(v)||v===0)v=1;
         tempConfigs[key].ratio=v;return;
       }
-      if(type==='color'){tempConfigs[key].color=input.value;return;}
-      if(type==='dash'){tempConfigs[key].dash=input.value;return;}
+      if(type==='color'){
+        tempConfigs[key].color=input.value;
+        if(configs[key]&&input.value!==configs[key].color)tempConfigs[key].colorCustom=true;
+        return;
+      }
+      if(type==='dash'){
+        tempConfigs[key].dash=input.value;
+        if(configs[key]&&input.value!==configs[key].dash)tempConfigs[key].dashCustom=true;
+        return;
+      }
       if(type==='unit'){tempConfigs[key].unit=String(input.value).trim();return;}
     });
   });
@@ -3197,6 +4426,7 @@ $('applyBtn').onclick=()=>{
     drawChart(no);
     renderStats(no);
     updatePanelBadges(no);
+    updateSystemMeta(no);
   }
 };
 
@@ -3282,11 +4512,11 @@ function renderDerivedList(){
   const box=$('derivedList');
   if(!box)return;
   if(!derivedDefs.length){
-    box.innerHTML='<div class="hint" style="padding:4px 0 8px">尚未添加计算曲线。</div>';
+    box.innerHTML='<div class="hint" style="padding:4px 0 8px">尚未添加 ƒx 计算曲线。</div>';
   }else{
     box.innerHTML=derivedDefs.map((d,idx)=>{
       const err=d._error;
-      const meta=err?`⚠ ${escapeHtml(err)}`:`有效 ${fmtInt(d._validCount||0)} / ${fmtInt(dataRows.length)} 点`;
+      const meta=err?`公式错误：${escapeHtml(err)}`:`有效 ${fmtInt(d._validCount||0)} / ${fmtInt(dataRows.length)} 点`;
       return `<div class="derived-item ${err?'err':''}">
         <span class="d-name">${escapeHtml(d.name)}${d.unit?`（${escapeHtml(d.unit)}）`:''}</span>
         <span class="d-formula">${escapeHtml(d.expr)}</span>
@@ -3359,7 +4589,7 @@ function addDerived(){
   refreshAfterDerivedChange();
   $('dvName').value='';$('dvUnit').value='';$('dvExpr').value='';
   el.textContent='输入公式后显示校验结果与预览';el.className='derived-preview';
-  notify(`已添加计算曲线「${name}」，可在各系统的「📈 显示曲线」中勾选`,'success');
+  notify(`已添加 ƒx 计算曲线「${name}」，可在各系统的「显示曲线」中勾选`,'success');
 }
 
 function deleteDerived(idx){
@@ -3369,7 +4599,7 @@ function deleteDerived(idx){
   delete configs[def.name];
   recomputeDerived();
   refreshAfterDerivedChange();
-  notify(`已删除计算曲线「${def.name}」`);
+  notify(`已删除 ƒx 计算曲线「${def.name}」`);
 }
 
 $('dvAddBtn').addEventListener('click',addDerived);
@@ -3377,33 +4607,43 @@ $('dvName').addEventListener('keydown',e=>{if(e.key==='Enter')$('dvExpr').focus(
 $('dvExpr').addEventListener('keydown',e=>{if(e.key==='Enter')addDerived()});
 
 /* =========================================================
- * 图片导出
+ * 图片导出（报告版 PNG / SVG 矢量图）
  * ======================================================= */
-function getImage(no){
-  const chart=charts[no];
-  if(!chart)throw 0;
-  return chart.getDataURL({
-    type:'png',
-    pixelRatio:2,
-    backgroundColor:currentTheme==='dark'?'#151f33':'#ffffff'
-  });
+function guardChartImage(no){
+  if(!dataRows.length){notify('请先导入监控数据','error');return false;}
+  if(!chartKeys(no).length){notify('请先为该曲线系统勾选至少一条曲线','error');return false;}
+  return true;
 }
-function saveChartImage(no){
+function chartImageBaseName(no){
+  return `${fileBaseName()}_${no}号系统_曲线_${scopeTag(getStatsScope(no))}_${timestampTag()}`;
+}
+async function saveChartImage(no){
+  if(!guardChartImage(no))return;
   try{
-    const a=document.createElement('a');
-    a.href=getImage(no);
-    a.download=`${fileBaseName()}_${no}号系统_曲线_${timestampTag()}.png`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-  }catch(e){notify('图片保存失败','error')}
+    const img=await renderExportChart(no,{renderer:'canvas',exportSettings:options.exportSettings,range:getStatsScope(no)});
+    if(!img||!img.dataUrl)throw new Error('canvas empty');
+    downloadDataUrl(`${chartImageBaseName(no)}.png`,img.dataUrl);
+    notify(`${no}号系统曲线图已保存为 PNG（${img.width*img.pixelRatio}×${img.height*img.pixelRatio} 像素）`,'success');
+  }catch(e){console.error(e);notify('图片保存失败','error');}
+}
+async function saveChartSvg(no){
+  if(!guardChartImage(no))return;
+  try{
+    const out=await renderExportChart(no,{renderer:'svg',exportSettings:options.exportSettings,range:getStatsScope(no)});
+    if(!out||!out.svg)throw new Error('svg empty');
+    downloadText(`${chartImageBaseName(no)}.svg`,'<?xml version="1.0" encoding="UTF-8"?>\n'+out.svg,'image/svg+xml;charset=utf-8');
+    notify(`${no}号系统曲线图已保存为 SVG 矢量图（文字与线条可无损缩放）`,'success');
+  }catch(e){console.error(e);notify('SVG 保存失败，请确认 ECharts 已正常加载','error');}
 }
 async function copyChartImage(no){
+  if(!guardChartImage(no))return;
   try{
     if(!navigator.clipboard||typeof ClipboardItem==='undefined')throw 0;
-    const blob=await(await fetch(getImage(no))).blob();
+    const img=await renderExportChart(no,{renderer:'canvas',exportSettings:options.exportSettings,range:getStatsScope(no)});
+    if(!img||!img.dataUrl)throw 0;
+    const blob=await(await fetch(img.dataUrl)).blob();
     await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);
-    notify(`${no}#系统图表图片已复制到剪贴板。`,'success');
+    notify(`${no}号系统曲线图已复制到剪贴板。`,'success');
   }catch(e){
     notify('图片复制失败，请使用 HTTPS、localhost 或现代浏览器。','error');
   }
@@ -3420,13 +4660,13 @@ function decodeCsv(buffer){
   }
 }
 
-const DROP_DEFAULT_TITLE='📂 点击选择、拖拽文件，或按 Ctrl+V 粘贴';
+const DROP_DEFAULT_TITLE='点击选择、拖拽文件，或按 Ctrl+V 粘贴';
 const DROP_DEFAULT_SUB='支持 CSV / XLSX / XLS，也可粘贴剪贴板中的 CSV、TSV 或 Excel 单元格文本 · 自动识别 UTF-8 / GBK / GB18030 · 本地解析，数据不上传';
 
 function setDropZoneLoaded(fileName,rows,cols,extra){
   const drop=$('fileDrop');
   drop.classList.add('compact');
-  $('dropTitle').textContent=`✅ 已加载：${fileName}`;
+  $('dropTitle').textContent=`已加载：${fileName}`;
   $('dropSub').textContent=`${fmtInt(rows)} 行 × ${cols} 列${extra?' · '+extra:''} · 点击 / 拖拽 / Ctrl+V 可更换数据`;
 }
 function resetDropZone(){
@@ -3607,6 +4847,11 @@ function loadDataset(matrix,fileName,encoding){
   linkedZoom=null;
   Object.keys(statsTimers).forEach(k=>{clearTimeout(statsTimers[k]);delete statsTimers[k];});
   initConfigs();
+  document.body.classList.remove('pre-import');
+  for(let no=1;no<=systemCount;no++){
+    const ch=charts[no];
+    if(ch){try{ch.resize();}catch(e){}}
+  }
   setDropZoneLoaded(fileName,dataRows.length,datasetNotes.rawColumnCount,encoding);
   for(let no=1;no<=systemCount;no++){
     selectorState[no]={q:'',cat:'all',hideInvalid:true};
@@ -3614,8 +4859,11 @@ function loadDataset(matrix,fileName,encoding){
     drawChart(no);
     renderStats(no);
     updatePanelBadges(no);
+    updateSystemMeta(no);
   }
+  renderSystemNav();
   renderOverview();
+  preloadExportLibs();
   notify(`已加载 ${fileName}：${fmtInt(dataRows.length)} 行 × ${allColumns.length} 列${encoding?`（${encoding}）`:''}`,'success');
 }
 
@@ -3654,7 +4902,7 @@ drop.addEventListener('drop',e=>{
  * ======================================================= */
 function getState(){
   return {
-    version:3,
+    version:4,
     configs:clone(configs),
     selectedKeys:clone(selectedKeys),
     theme:currentTheme,
@@ -3678,16 +4926,22 @@ function buildExportHtml(){
   const root=document.documentElement.cloneNode(true);
   const clear=sel=>root.querySelectorAll(sel).forEach(el=>{el.innerHTML=''});
   clear('#systems');
+  clear('#systemNav');
   clear('#settingRows');
   clear('#overview');
   clear('#qualityBody');
   clear('#derivedList');
   clear('#dvPicker');
+  clear('#exportBody');
   root.querySelectorAll('.mask.show').forEach(m=>m.classList.remove('show'));
-  root.querySelectorAll('details.curve-selector[open]').forEach(d=>d.removeAttribute('open'));
+  root.querySelectorAll('details[open]').forEach(d=>d.removeAttribute('open'));
   root.querySelectorAll('script#monitor-state-script').forEach(s=>s.remove());
   root.querySelectorAll('script[data-lazy-lib]').forEach(s=>s.remove());
   root.querySelectorAll('#toastWrap .toast').forEach(t=>t.remove());
+  const rootBody=root.querySelector('body');
+  if(rootBody){rootBody.classList.remove('export-busy');rootBody.classList.add('pre-import');}
+  const prog=root.querySelector('#exportProgress');
+  if(prog){prog.style.width='';prog.style.opacity='';}
   const fileNameEl=root.querySelector('#dropTitle');
   if(fileNameEl)fileNameEl.textContent=DROP_DEFAULT_TITLE;
   const dropSubEl=root.querySelector('#dropSub');
@@ -3730,13 +4984,257 @@ $('copyBtn').addEventListener('click',async()=>{
 });
 
 /* =========================================================
+ * 图表外观设置弹窗
+ * ======================================================= */
+function openStyleModal(){
+  $('paletteSel').value=options.palette;
+  $('legendPosSel').value=options.legendPos;
+  $('tooltipModeSel').value=options.tooltipMode;
+  $('tooltipSortSel').value=options.tooltipSort;
+  $('legendValuesChk').checked=options.legendValues!==false;
+  openModal('styleMask');
+}
+function applyStyleFromUI(reset){
+  if(reset){
+    options.palette=DEFAULT_CHART_STYLE.palette;
+    options.legendPos=DEFAULT_CHART_STYLE.legendPos;
+    options.tooltipMode=DEFAULT_CHART_STYLE.tooltipMode;
+    options.tooltipSort=DEFAULT_CHART_STYLE.tooltipSort;
+    options.legendValues=DEFAULT_CHART_STYLE.legendValues;
+  }else{
+    options.palette=$('paletteSel').value;
+    options.legendPos=$('legendPosSel').value;
+    options.tooltipMode=$('tooltipModeSel').value;
+    options.tooltipSort=$('tooltipSortSel').value;
+    options.legendValues=$('legendValuesChk').checked;
+  }
+  normalizeChartOptions();
+  recolorForPalette();
+  closeModal('styleMask');
+  for(let no=1;no<=systemCount;no++){
+    renderDropdown(no);
+    drawChart(no);
+  }
+  notify(reset?'图表外观已恢复默认':'图表外观设置已应用','success');
+}
+
+/* =========================================================
+ * 导出设置弹窗
+ * ======================================================= */
+function exportDialogScopeInfo(mode,no){
+  if(mode==='single'){
+    const total=dataRows.length;
+    const sc=getStatsScope(no);
+    const pts=Math.max(0,sc.end-sc.start+1);
+    return {statsText:`当前统计范围（${pts} / ${total} 点）`,allText:`全部数据（${total} 点）`,statsPts:pts,allPts:total,sysCount:1};
+  }
+  let statsPts=0,allPts=0,sys=0;
+  for(let o=1;o<=systemCount;o++){
+    if(!document.querySelector(`.system-panel[data-system="${o}"]`))continue;
+    if(!exportKeysForSystem(o,true).selected.length)continue;
+    const sc=getStatsScope(o);
+    statsPts+=Math.max(0,sc.end-sc.start+1);
+    allPts+=dataRows.length;
+    sys++;
+  }
+  return {statsText:`各系统当前统计范围（共 ${statsPts} 点）`,allText:`全部数据（${sys} 个系统共 ${allPts} 点）`,statsPts,allPts,sysCount:sys};
+}
+function selectedSystemStats(mode,no){
+  const nos=mode==='single'?[no]:Array.from({length:systemCount},(_,i)=>i+1).filter(o=>document.querySelector(`.system-panel[data-system="${o}"]`)&&exportKeysForSystem(o,true).selected.length);
+  let curves=0,derived=0,autoDerived=0;
+  nos.forEach(o=>{
+    const k=exportKeysForSystem(o,true);
+    curves+=k.keys.length;derived+=k.generated.length;autoDerived+=k.autoGenerated.length;
+  });
+  return {systems:nos.length,curves,derived,autoDerived};
+}
+function exportDialogHtml(mode,no,st){
+  const scopeInfo=exportDialogScopeInfo(mode,no);
+  const statsInfo=selectedSystemStats(mode,no);
+  const dCount=derivedExportKeys().length;
+  const canChart=mode!=='single'||chartKeys(no).length>0;
+  const objLabel=mode==='single'?systemPanelTitle(no):`全部曲线系统（${statsInfo.systems} 个已选系统）`;
+  const radio=(name,value,cur,label,note)=>`<label class="exp-opt"><input type="radio" name="${name}" value="${value}" ${cur===value?'checked':''}><span class="exp-opt-body"><b>${label}</b>${note?`<span class="opt-note">${note}</span>`:''}</span></label>`;
+  const check=(id,label,checked,disabled,note)=>`<label class="exp-opt${disabled?' is-disabled':''}"><input type="checkbox" id="${id}" ${checked?'checked':''} ${disabled?'disabled':''}><span class="exp-opt-body"><b>${label}</b>${note?`<span class="opt-note">${note}</span>`:''}</span></label>`;
+  return `
+    <div class="export-summary">
+      <div><span class="es-label">导出对象</span><b>${escapeHtml(objLabel)}</b></div>
+      <div><span class="es-label">曲线</span><span><b>${statsInfo.curves}</b> 条${statsInfo.derived?`（含 <b>${statsInfo.derived}</b> 条 ƒx 计算曲线${statsInfo.autoDerived?`，其中 ${statsInfo.autoDerived} 条自动附带`:''}）`:''}</span></div>
+      <div><span class="es-label">当前统计范围</span><span><b>${scopeInfo.statsPts}</b> / ${scopeInfo.allPts} 点 · ${mode==='single'?'按本系统缩放区间':'按各系统缩放区间'}</span></div>
+    </div>
+    <div class="export-grid">
+      <div class="export-block">
+        <span class="exp-label">导出格式</span>
+        <div class="export-options">
+          ${radio('expFormat','xlsx',st.format,'Excel 工作簿 (.xlsx)','报告页图表 + 样式化数据工作表')}
+          ${radio('expFormat','html',st.format,'HTML 分析报告 (.html)','单文件离线报告，可打印 / 另存为 PDF')}
+        </div>
+      </div>
+      <div class="export-block">
+        <span class="exp-label">导出范围</span>
+        <div class="export-options">
+          ${radio('expScope','stats',st.scope,'当前统计范围',mode==='single'?`${scopeInfo.statsPts} / ${scopeInfo.allPts} 点 · 按当前缩放区间`:`共 ${scopeInfo.statsPts} 点 · 按各系统「统计随缩放」`)}
+          ${radio('expScope','all',st.scope,'全部数据',mode==='single'?`${scopeInfo.allPts} 点`:`${scopeInfo.sysCount} 个系统共 ${scopeInfo.allPts} 点`)}
+        </div>
+        <span class="field-hint">「当前统计范围」会跟随各系统缩放区间与「统计随缩放」勾选；需要完整数据请选「全部数据」。</span>
+      </div>
+      <div class="export-block">
+        <span class="exp-label">包含内容</span>
+        <div class="export-options checks">
+          ${check('expChart','曲线图（报告版）',canChart&&st.chart!==false,!canChart,canChart?'按当前曲线选择、双纵轴、图例与缩放范围渲染':'当前系统未勾选绘图曲线（仅导出 ƒx 计算曲线与数据）')}
+          ${check('expStats','统计表',st.stats,false,'均值、标准差、极值、极差、最大跳变等')}
+          ${check('expInterval','区间数据',st.interval,false,'统计范围内逐点显示值')}
+          ${check('expDerived',`ƒx 计算曲线`,st.derived!==false&&dCount>0,dCount===0,dCount?`${dCount} 条公式曲线（独立工作表 + 统计/区间自动附带）`:'尚未添加 ƒx 计算曲线')}
+          ${check('expInfo','导出说明',st.info,false,'口径、配置清单、工作表目录与说明')}
+          ${mode==='all'?check('expOverview','总览工作表',st.overview,false,'各系统范围、曲线数量与工作表索引'):''}
+        </div>
+      </div>
+      <div class="export-block">
+        <span class="exp-label">图表外观</span>
+        <div class="export-options">
+          <div class="exp-sub-label">分辨率（PNG）</div>
+          ${radio('expResolution','standard',st.resolution,'标准 · 约 1000px 宽','适合屏幕查看')}
+          ${radio('expResolution','hd',st.resolution,'高清 · 约 1200px 宽','推荐，清晰且文件适中')}
+          ${radio('expResolution','ultra',st.resolution,'超清 · 约 1400px 宽','适合打印/放大查看')}
+          <div class="exp-sub-label" style="margin-top:8px">导出主题</div>
+          ${radio('expTheme','light',st.exportTheme,'浅色报告版','白底，适合 Excel 与打印')}
+          ${radio('expTheme','page',st.exportTheme,'跟随页面主题','与当前页面亮/暗主题一致')}
+        </div>
+      </div>
+      <div class="export-block full">
+        <span class="exp-label">文件名预览</span>
+        <div class="export-file-preview" id="exportFilePreview"></div>
+        <span class="field-hint">实际文件名会包含系统、导出范围与时间戳；Excel 内各工作表还会带颜色标签，曲线图放在首个工作表并隐藏网格。</span>
+      </div>
+    </div>`;
+}
+function readExportDialogUI(){
+  const body=$('exportBody');
+  const q=n=>body.querySelector(`input[name="${n}"]:checked`);
+  const chk=id=>{const el=$(id);return !!(el&&el.checked);};
+  const ovEl=$('expOverview');
+  return {
+    format:q('expFormat')?.value||'xlsx',
+    scope:q('expScope')?.value||'stats',
+    chart:chk('expChart'),stats:chk('expStats'),interval:chk('expInterval'),derived:chk('expDerived'),
+    info:chk('expInfo'),
+    overview:ovEl?ovEl.checked:(options.exportSettings?options.exportSettings.overview!==false:true),
+    resolution:q('expResolution')?.value||'hd',exportTheme:q('expTheme')?.value||'light'
+  };
+}
+function updateExportDialogPreview(){
+  if(!exportDialogState)return;
+  const {mode,no}=exportDialogState;
+  const st=readExportDialogUI();
+  exportDialogState.settings=st;
+  const body=$('exportBody');
+  const htmlMode=st.format==='html';
+  const infoEl=$('expInfo'),overviewEl=$('expOverview');
+  if(infoEl){infoEl.disabled=htmlMode;infoEl.closest('.exp-opt')?.classList.toggle('is-disabled',htmlMode);}
+  if(overviewEl){const dis=htmlMode||mode!=='all';overviewEl.disabled=dis;overviewEl.closest('.exp-opt')?.classList.toggle('is-disabled',dis);}
+  // 可选内容提示
+  const chartNote=body.querySelector('#expChart')?.closest('.exp-opt')?.querySelector('.opt-note');
+  if(chartNote)chartNote.textContent=htmlMode?'报告内嵌报告版曲线图（PNG）':'按当前曲线选择、双纵轴、图例与缩放范围渲染';
+  const ext=htmlMode?'html':'xlsx';
+  let scopePart='全部数据';
+  if(st.scope!=='all'){
+    if(mode==='single'){
+      const sc=getStatsScope(no);
+      scopePart=sc.zoomed?`当前区间${sc.end-sc.start+1}点`:'全部数据';
+    }else{
+      scopePart='当前统计范围';
+    }
+  }
+  const baseName=fileBaseName();
+  const objPart=mode==='single'?`${no}号系统`:'全部系统';
+  $('exportFilePreview').textContent=`${baseName}_${objPart}_${scopePart}_YYYYMMDD_HHMMSS.${ext}`;
+  const scopeInfo=exportDialogScopeInfo(mode,no);
+  const statsInfo=selectedSystemStats(mode,no);
+  const btn=$('exportConfirmBtn');
+  if(btn)btn.textContent=htmlMode?'生成 HTML 报告':'开始导出';
+  const hint=$('exportHint');
+  if(hint){
+    if(htmlMode){
+      const parts=[];if(st.chart)parts.push(`${statsInfo.systems} 张报告版曲线图`);if(st.stats)parts.push('统计表');if(st.interval)parts.push('JSON 数据快照');
+      hint.textContent=`生成 1 个离线 .html 文件（${parts.join(' + ')||'报告说明'}），可直接打印/另存 PDF`;
+    }else{
+      const sheets=[];
+      if(st.chart)sheets.push(statsInfo.systems>1?`${statsInfo.systems} 张曲线图报告页`:'曲线图报告页');
+      if(st.info)sheets.push('导出说明');if(mode==='all'&&st.overview)sheets.push('总览');
+      if(st.stats)sheets.push('统计表');if(st.interval)sheets.push('区间数据');if(st.derived&&statsInfo.derived)sheets.push('ƒx 计算曲线');
+      hint.textContent=`生成 1 个 .xlsx 文件 · ${sheets.join(' / ')||'无工作表'} · 范围 ${st.scope==='all'?'全部数据':'当前统计范围（'+scopeInfo.statsPts+' 点）'}`;
+    }
+  }
+}
+function renderExportDialog(){
+  const ctx=exportDialogState;
+  if(!ctx)return;
+  const {mode,no,settings}=ctx;
+  $('exportTitle').textContent=mode==='single'?`导出设置 · ${systemPanelTitle(no)}`:'导出设置 · 全部曲线系统';
+  $('exportBody').innerHTML=exportDialogHtml(mode,no,settings);
+  updateExportDialogPreview();
+}
+function openExportDialog(opts){
+  if(!dataRows.length)return notify('请先导入监控数据','error');
+  if(exportBusy)return notify('正在导出，请稍候…','error');
+  const mode=opts&&opts.mode==='all'?'all':'single';
+  const no=mode==='single'?Number(opts&&opts.no):null;
+  if(mode==='single'){
+    if(!document.querySelector(`.system-panel[data-system="${no}"]`))return notify('未找到该曲线系统','error');
+    if(!chartKeys(no).length&&!derivedExportKeys().length)return notify('请先为该系统勾选曲线或添加 ƒx 计算曲线','error');
+  }else{
+    const any=Array.from({length:systemCount},(_,i)=>i+1).some(o=>document.querySelector(`.system-panel[data-system="${o}"]`)&&exportKeysForSystem(o).selected.length);
+    if(!any)return notify('请先在至少一个曲线系统中勾选曲线','error');
+  }
+  const settings=Object.assign({},DEFAULT_EXPORT_SETTINGS,options.exportSettings||{});
+  exportDialogState={mode,no,settings};
+  renderExportDialog();
+  openModal('exportMask');
+}
+function confirmExportDialog(){
+  if(!exportDialogState)return;
+  const st=readExportDialogUI();
+  const htmlMode=st.format==='html';
+  const dCount=derivedExportKeys().length;
+  const mode=exportDialogState.mode,no=exportDialogState.no;
+  const prev=Object.assign({},DEFAULT_EXPORT_SETTINGS,options.exportSettings||{});
+  const canChart=mode!=='single'||chartKeys(no).length>0;
+  const savedChart=canChart?st.chart:prev.chart!==false;
+  const savedDerived=dCount>0?st.derived:prev.derived!==false;
+  if(!htmlMode){
+    if(!savedChart&&!st.info&&!st.stats&&!st.interval&&!(savedDerived&&dCount))return notify('请至少选择一项导出内容','error');
+  }else{
+    if(!savedChart&&!st.stats&&!st.interval)return notify('HTML 报告请至少选择曲线图、统计表或区间数据中的一项','error');
+  }
+  options.exportSettings=Object.assign({},DEFAULT_EXPORT_SETTINGS,st,{format:st.format,scope:st.scope,chart:savedChart,derived:savedDerived});
+  normalizeChartOptions();
+  const ctx={mode,no};
+  closeModal('exportMask');
+  exportDialogState=null;
+  if(ctx.mode==='single')exportSystemBundle(ctx.no,options.exportSettings);
+  else exportAllSystemsBundle(options.exportSettings);
+}
+
+/* =========================================================
  * 事件绑定
  * ======================================================= */
-$('themeBtn').addEventListener('click',()=>applyTheme(currentTheme==='dark'?'light':'dark'));
+$('styleBtn')?.addEventListener('click',openStyleModal);
+$('styleApplyBtn')?.addEventListener('click',()=>applyStyleFromUI(false));
+$('styleResetBtn')?.addEventListener('click',()=>applyStyleFromUI(true));
+$('exportConfirmBtn')?.addEventListener('click',confirmExportDialog);
+$('exportBody')?.addEventListener('change',updateExportDialogPreview);
+$('themeBtn')?.addEventListener('click',()=>applyTheme(currentTheme==='dark'?'light':'dark'));
 $('derivedBtn').addEventListener('click',openDerivedModal);
 $('addSystemBtn').addEventListener('click',addSystem);
 $('removeSystemBtn').addEventListener('click',removeSystem);
-$('exportAllSystemsBtn').addEventListener('click',exportAllSystemsBundle);
+$('exportAllSystemsBtn').addEventListener('click',()=>openExportDialog({mode:'all'}));
+document.addEventListener('click',e=>{
+  const more=$('headerMore');
+  if(more&&more.hasAttribute('open')&&!more.contains(e.target))more.removeAttribute('open');
+  document.querySelectorAll('details.action-menu[open],details.col-menu[open]').forEach(d=>{
+    if(!d.contains(e.target))d.removeAttribute('open');
+  });
+});
 
 $('linkZoomChk').addEventListener('change',e=>{
   options.linkZoom=e.target.checked;
@@ -3780,6 +5278,7 @@ let resizeTimer=null;
 window.addEventListener('resize',()=>{
   if(resizeTimer)clearTimeout(resizeTimer);
   resizeTimer=setTimeout(()=>{
+    if(document.body.classList.contains('pre-import')||!dataRows.length)return;
     for(let no=1;no<=systemCount;no++)charts[no]?.resize();
   },80);
 });
@@ -3813,10 +5312,17 @@ function initApp(){
     if(!isDefaultSystemTitle(no,n))systemNames[no]=n;
   }
 
-  options={
-    filterInvalid:saved.options&&saved.options.filterInvalid===false?false:true,
-    linkZoom:!!(saved.options&&saved.options.linkZoom)
-  };
+  const savedOpts=saved.options&&typeof saved.options==='object'?saved.options:{};
+  options=Object.assign({
+    filterInvalid:true,linkZoom:false,
+    palette:DEFAULT_CHART_STYLE.palette,legendPos:DEFAULT_CHART_STYLE.legendPos,
+    tooltipMode:DEFAULT_CHART_STYLE.tooltipMode,tooltipSort:DEFAULT_CHART_STYLE.tooltipSort,
+    legendValues:DEFAULT_CHART_STYLE.legendValues,
+    statsMode:'simple',statsCols:SIMPLE_STATS_COLS.slice(),
+    exportSettings:clone(DEFAULT_EXPORT_SETTINGS)
+  },clone(savedOpts));
+  options.exportSettings=Object.assign({},DEFAULT_EXPORT_SETTINGS,options.exportSettings||{});
+  normalizeChartOptions();
   derivedDefs=Array.isArray(saved.derived)
     ?saved.derived.filter(d=>d&&d.name&&d.expr).map(d=>({name:String(d.name),expr:String(d.expr),unit:String(d.unit||'')}))
     :[];
@@ -3825,6 +5331,8 @@ function initApp(){
   if(saved.configs)configs=clone(saved.configs);
 
   buildSystemUI();
+  document.body.classList.add('pre-import');
+  renderSystemNav();
   resetDropZone();
   applyTheme(currentTheme);
 }
