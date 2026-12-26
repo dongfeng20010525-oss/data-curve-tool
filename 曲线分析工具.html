@@ -638,7 +638,7 @@ html.dark .delta-down{color:#34d399}
     <div class="brand">
       <div class="brand-icon">📈</div>
       <div>
-        <h1>数据曲线分析工具 <span class="version-pill">v2.2</span></h1>
+        <h1>数据曲线分析工具 <span class="version-pill">v2.3</span></h1>
         <p class="subtitle">本地解析 CSV / Excel · 数据不上传 · 支持数据体检、区间统计、计算曲线</p>
       </div>
     </div>
@@ -2590,17 +2590,20 @@ function safeSheetName(name,used){
   used.add(out);
   return out;
 }
-function setSheetWidths(ws,rows){
+function sheetWidths(rows){
   const widths=[];
-  rows.slice(0,120).forEach(r=>{
-    r.forEach((v,i)=>{
+  (rows||[]).slice(0,120).forEach(r=>{
+    (r||[]).forEach((v,i)=>{
       const s=String(v===null||v===undefined?'':v);
       let w=0;
       for(const ch of s)w+=ch.charCodeAt(0)>255?2:1;
       widths[i]=Math.max(widths[i]||0,Math.min(44,Math.max(8,w+2)));
     });
   });
-  ws['!cols']=widths.map(w=>({wch:w}));
+  return widths;
+}
+function setSheetWidths(ws,rows){
+  ws['!cols']=sheetWidths(rows).map(w=>({wch:w}));
 }
 function buildWorkbook(sheets){
   if(typeof XLSX==='undefined'||!XLSX.utils)return null;
@@ -2617,6 +2620,113 @@ function buildWorkbook(sheets){
     return null;
   }
 }
+
+/* ---------- 曲线图嵌入 Excel：ExcelJS 按需加载 ---------- */
+let excelJsLoader=null;
+const EXCELJS_URLS=[
+  'https://fastly.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js',
+  'https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js',
+  'https://unpkg.com/exceljs@4.4.0/dist/exceljs.min.js'
+];
+function ensureExcelJS(){
+  if(window.ExcelJS&&window.ExcelJS.Workbook)return Promise.resolve(window.ExcelJS);
+  if(excelJsLoader){
+    return excelJsLoader.then(()=>(window.ExcelJS&&window.ExcelJS.Workbook)?window.ExcelJS:null);
+  }
+  excelJsLoader=new Promise(resolve=>{
+    let idx=0;
+    const finish=val=>resolve(val);
+    const next=()=>{
+      if(window.ExcelJS&&window.ExcelJS.Workbook)return finish(window.ExcelJS);
+      if(idx>=EXCELJS_URLS.length){excelJsLoader=null;return finish(null);}
+      const url=EXCELJS_URLS[idx++];
+      const s=document.createElement('script');
+      let settled=false;
+      const fail=()=>{
+        if(settled)return;settled=true;
+        clearTimeout(timer);
+        try{s.remove()}catch(e){}
+        next();
+      };
+      const timer=setTimeout(fail,12000);
+      s.src=url;s.async=true;
+      s.dataset.lazyLib='exceljs';
+      s.onload=()=>{
+        if(settled)return;
+        if(window.ExcelJS&&window.ExcelJS.Workbook){settled=true;clearTimeout(timer);try{s.remove()}catch(e){};finish(window.ExcelJS);}
+        else fail();
+      };
+      s.onerror=fail;
+      document.head.appendChild(s);
+    };
+    next();
+  });
+  return excelJsLoader;
+}
+function captureSystemChart(no){
+  const chart=charts[no];
+  if(!chart)return null;
+  try{
+    const dataUrl=chart.getDataURL({type:'png',pixelRatio:2,backgroundColor:currentTheme==='dark'?'#151f33':'#ffffff'});
+    if(!dataUrl||dataUrl.indexOf('base64,')<0)return null;
+    return {dataUrl,width:chart.getWidth()||1200,height:chart.getHeight()||460};
+  }catch(e){
+    return null;
+  }
+}
+function makeChartSheet(name,title,img){
+  return {
+    name,chart:{title,dataUrl:img.dataUrl,width:img.width,height:img.height},
+    rows:[
+      [title],
+      ['曲线图按导出时页面中的曲线选择、颜色/线型、第二纵轴、图例与横轴缩放状态生成；数据明细见统计表与区间数据工作表。']
+    ]
+  };
+}
+async function buildExcelJsBuffer(sheets){
+  await ensureExcelJS();
+  const ExcelJS=window.ExcelJS;
+  if(!ExcelJS||!ExcelJS.Workbook)return null;
+  const wb=new ExcelJS.Workbook();
+  wb.creator='数据曲线分析工具';
+  wb.created=new Date();
+  const used=new Set();
+  sheets.forEach(sh=>{
+    const name=safeSheetName(sh.name,used);
+    const isImage=!!sh.chart;
+    const ws=wb.addWorksheet(name,isImage?{}:{views:[{state:'frozen',ySplit:1}]});
+    (sh.rows||[]).forEach((r,idx)=>{
+      const row=ws.addRow((r||[]).map(v=>v===null||v===undefined?'':v));
+      if(idx===0&&!isImage){
+        row.font={bold:true};
+        row.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFEFF6FF'}};
+      }
+    });
+    if(isImage){
+      const img=sh.chart;
+      ws.getColumn(1).width=14;
+      const titleCell=ws.getCell('A1');
+      titleCell.value=img.title;
+      titleCell.font={bold:true,size:14,color:{argb:'FF0F1E35'}};
+      ws.getRow(1).height=24;
+      ws.getRow(2).height=18;
+      const base64=String(img.dataUrl).split(',')[1];
+      if(base64){
+        const imgId=wb.addImage({base64,extension:'png'});
+        const maxW=1000,maxH=680;
+        const scale=Math.max(0.4,Math.min(maxW/(img.width||1200),maxH/(img.height||460),2));
+        ws.addImage(imgId,{
+          tl:{col:0.15,row:3},
+          ext:{width:Math.round((img.width||1200)*scale),height:Math.round((img.height||460)*scale)}
+        });
+      }
+    }else{
+      const widths=sheetWidths(sh.rows||[]);
+      widths.forEach((w,i)=>{ ws.getColumn(i+1).width=Math.max(8,Math.min(44,w)); });
+    }
+  });
+  return await wb.xlsx.writeBuffer();
+}
 function makeExportInfoRows(records,allSystems,skipped){
   const rows=[
     ['数据曲线分析工具 · 导出说明'],
@@ -2632,23 +2742,44 @@ function makeExportInfoRows(records,allSystems,skipped){
     rows.push(['','生成曲线（ƒx 计算曲线）',r.generated.length?r.generated.map(k=>displayName(k)).join('、'):'（无）']);
     rows.push(['','自动附带生成曲线',r.autoGenerated.length?r.autoGenerated.map(k=>displayName(k)).join('、'):(r.generated.length?'（无，生成曲线均已在图中勾选）':'（无）')]);
     rows.push(['','生成曲线记录位置','统计表（曲线类型=计算曲线（ƒx））、区间数据（对应曲线列）、计算曲线工作表（公式与统计）']);
+    rows.push(['','曲线图工作表',r.chartSheet||'（未生成）']);
     rows.push(['','区间数据行数',Math.max(0,r.intervalRows.length-1)]);
   });
   if(skipped&&skipped.length)rows.push(['未导出系统（未选择曲线）',skipped.join('、')]);
-  rows.push(['工作表说明','统计：每行一条曲线（含自动附带的 ƒx 生成曲线）；区间数据：统计范围内的逐点数值；计算曲线：全部生成曲线的公式与统计。']);
+  rows.push(['工作表说明','曲线图：按页面当前曲线选择、双纵轴与缩放生成并嵌入 Excel 的曲线图；统计：每行一条曲线（含自动附带的 ƒx 生成曲线）；区间数据：统计范围内的逐点数值；计算曲线：全部生成曲线的公式与统计。']);
   rows.push(['备注','生成曲线（计算曲线）由系统内 ƒx 公式实时生成，即使未在图中勾选，也会自动附带显示在统计表并导出。']);
   return rows;
 }
 function buildSingleSystemSheets(rec){
-  return [
+  const sheets=[];
+  const img=rec.selected.length?captureSystemChart(rec.no):null;
+  if(img){
+    rec.chartSheet='曲线图';
+    sheets.push(makeChartSheet('曲线图',`${rec.title} · 曲线图`,img));
+  }else{
+    rec.chartSheet='';
+  }
+  sheets.push(
     {name:'导出说明',rows:makeExportInfoRows([rec],false)},
     {name:'统计',rows:[EXPORT_STATS_HEADER,...rec.statsRows]},
     {name:'区间数据',rows:rec.intervalRows},
     {name:'计算曲线',rows:[EXPORT_DERIVED_HEADER,...rec.derivedRows]}
-  ];
+  );
+  return sheets;
 }
 function buildAllSystemsSheets(records,skipped){
+  const chartSheets=[];
+  records.forEach(r=>{
+    const img=r.selected.length?captureSystemChart(r.no):null;
+    if(img){
+      r.chartSheet=`曲线图_${r.no}号`;
+      chartSheets.push(makeChartSheet(r.chartSheet,`${r.title} · 曲线图`,img));
+    }else{
+      r.chartSheet='';
+    }
+  });
   const sheets=[
+    ...chartSheets,
     {name:'导出说明',rows:makeExportInfoRows(records,true,skipped)},
     {name:'全部统计',rows:[EXPORT_STATS_HEADER,...records.flatMap(r=>r.statsRows)]},
     {name:'计算曲线',rows:[EXPORT_DERIVED_HEADER,...records.flatMap(r=>r.derivedRows)]}
@@ -2656,12 +2787,37 @@ function buildAllSystemsSheets(records,skipped){
   records.forEach(r=>sheets.push({name:`区间数据_${r.no}号`,rows:r.intervalRows}));
   return sheets;
 }
-function dispatchWorkbook(fileName,sheets){
-  const wb=buildWorkbook(sheets);
+function downloadDataUrl(name,dataUrl){
+  const a=document.createElement('a');
+  a.href=dataUrl;
+  a.download=name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
+async function dispatchWorkbook(fileName,sheets){
+  // 1) 首选 ExcelJS：把 ECharts 曲线图作为 PNG 嵌入工作表
+  let buffer=null;
+  try{ buffer=await buildExcelJsBuffer(sheets); }catch(e){ buffer=null; }
+  if(buffer){
+    downloadBlob(fileName,new Blob([buffer],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+    return {kind:'xlsx',embedded:true,pngs:0};
+  }
+  // 2) ExcelJS 不可用：仍导出数据工作簿，同时把曲线图单独保存为 PNG
+  let pngs=0;
+  const pngBase=fileName.replace(/\.xlsx$/i,'');
+  sheets.forEach(sh=>{
+    if(sh.chart&&sh.chart.dataUrl){
+      downloadDataUrl(`${pngBase}_${sh.name}.png`,sh.chart.dataUrl);
+      pngs++;
+    }
+  });
+  const dataSheets=sheets.map(sh=>sh.chart?{name:sh.name,rows:[sh.rows[0],['（当前环境未能将曲线图嵌入 Excel，曲线图片已另存为 PNG）']]}:sh);
+  const wb=buildWorkbook(dataSheets);
   if(wb){
     const buf=XLSX.write(wb,{bookType:'xlsx',type:'array'});
     downloadBlob(fileName,new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
-    return 'xlsx';
+    return {kind:'xlsx',embedded:false,pngs};
   }
   const rowsArr=[];
   sheets.forEach((sh,idx)=>{
@@ -2670,22 +2826,38 @@ function dispatchWorkbook(fileName,sheets){
     sh.rows.forEach(r=>rowsArr.push(r));
   });
   downloadCsv(fileName.replace(/\.xlsx$/i,'.csv'),rowsArr);
-  return 'csv';
+  return {kind:'csv',embedded:false,pngs};
 }
-function exportSystemBundle(no){
+async function exportSystemBundle(no){
   if(!dataRows.length)return notify('请先导入数据','error');
   const info=exportKeysForSystem(no);
   if(!info.keys.length)return notify('请先选择曲线，或先添加 ƒx 计算曲线','error');
   const rec=collectSystemExport(no);
   if(!rec)return;
-  const sheets=buildSingleSystemSheets(rec);
-  const kind=dispatchWorkbook(`${fileBaseName()}_${no}号系统_完整导出_${timestampTag()}.xlsx`,sheets);
-  const rows=Math.max(0,rec.intervalRows.length-1);
-  if(kind==='xlsx')notify(`已导出「${rec.title}」：统计 + 区间数据 + ${rec.generated.length} 条计算曲线（${rec.keys.length} 条曲线 · ${rows} 行）`,'success');
-  else notify(`Excel 组件未加载，已改为合并 CSV 导出「${rec.title}」`,'success');
+  const btn=document.querySelector(`.system-panel[data-system="${no}"] .js-export-all`);
+  if(btn&&btn.disabled)return;
+  const oldLabel=btn?btn.textContent:'';
+  if(btn){btn.disabled=true;btn.textContent='⏳ 生成中…';}
+  try{
+    const sheets=buildSingleSystemSheets(rec);
+    notify('正在生成含曲线图的 Excel…');
+    const res=await dispatchWorkbook(`${fileBaseName()}_${no}号系统_完整导出_${timestampTag()}.xlsx`,sheets);
+    const rows=Math.max(0,rec.intervalRows.length-1);
+    if(res.kind==='xlsx'&&res.embedded){
+      notify(`已导出「${rec.title}」：曲线图 + 统计 + 区间数据 + ${rec.generated.length} 条计算曲线（${rec.keys.length} 条曲线 · ${rows} 行）`,'success');
+    }else if(res.kind==='xlsx'){
+      notify(`Excel 图像组件未加载：已导出数据工作簿，并单独保存 ${res.pngs} 张曲线图 PNG`,'success');
+    }else{
+      notify(`Excel 组件未加载：已导出合并 CSV${res.pngs?`，并单独保存 ${res.pngs} 张曲线图 PNG`:''}`,'success');
+    }
+  }finally{
+    if(btn){btn.disabled=false;btn.textContent=oldLabel;}
+  }
 }
-function exportAllSystemsBundle(){
+async function exportAllSystemsBundle(){
   if(!dataRows.length)return notify('请先导入数据','error');
+  const btn=$('exportAllSystemsBtn');
+  if(btn&&btn.disabled)return;
   const records=[],skipped=[];
   for(let no=1;no<=systemCount;no++){
     if(!document.querySelector(`.system-panel[data-system="${no}"]`))continue;
@@ -2694,12 +2866,24 @@ function exportAllSystemsBundle(){
     if(rec)records.push(rec);
   }
   if(!records.length)return notify('所有曲线系统都还没有选择曲线','error');
-  const sheets=buildAllSystemsSheets(records,skipped);
-  const kind=dispatchWorkbook(`${fileBaseName()}_全部系统_完整导出_${timestampTag()}.xlsx`,sheets);
-  const totalCurves=records.reduce((a,r)=>a+r.keys.length,0);
-  const totalRows=records.reduce((a,r)=>a+Math.max(0,r.intervalRows.length-1),0);
-  if(kind==='xlsx')notify(`已导出全部 ${records.length} 个系统：${totalCurves} 条曲线（含 ${records.reduce((a,r)=>a+r.generated.length,0)} 条计算曲线）· ${totalRows} 行区间数据`,'success');
-  else notify(`Excel 组件未加载，已改为合并 CSV 导出全部 ${records.length} 个系统`,'success');
+  const oldLabel=btn?btn.textContent:'';
+  if(btn){btn.disabled=true;btn.textContent='⏳ 生成中…';}
+  try{
+    const sheets=buildAllSystemsSheets(records,skipped);
+    notify('正在生成含全部曲线图的 Excel…');
+    const res=await dispatchWorkbook(`${fileBaseName()}_全部系统_完整导出_${timestampTag()}.xlsx`,sheets);
+    const totalCurves=records.reduce((a,r)=>a+r.keys.length,0);
+    const totalRows=records.reduce((a,r)=>a+Math.max(0,r.intervalRows.length-1),0);
+    if(res.kind==='xlsx'&&res.embedded){
+      notify(`已导出全部 ${records.length} 个系统：曲线图 + ${totalCurves} 条曲线（含 ${records.reduce((a,r)=>a+r.generated.length,0)} 条计算曲线）· ${totalRows} 行区间数据`,'success');
+    }else if(res.kind==='xlsx'){
+      notify(`Excel 图像组件未加载：已导出数据工作簿，并单独保存 ${res.pngs} 张曲线图 PNG`,'success');
+    }else{
+      notify(`Excel 组件未加载：已导出合并 CSV${res.pngs?`，并单独保存 ${res.pngs} 张曲线图 PNG`:''}`,'success');
+    }
+  }finally{
+    if(btn){btn.disabled=false;btn.textContent=oldLabel;}
+  }
 }
 
 /* =========================================================
@@ -3499,6 +3683,7 @@ function buildExportHtml(){
   root.querySelectorAll('.mask.show').forEach(m=>m.classList.remove('show'));
   root.querySelectorAll('details.curve-selector[open]').forEach(d=>d.removeAttribute('open'));
   root.querySelectorAll('script#monitor-state-script').forEach(s=>s.remove());
+  root.querySelectorAll('script[data-lazy-lib]').forEach(s=>s.remove());
   root.querySelectorAll('#toastWrap .toast').forEach(t=>t.remove());
   const fileNameEl=root.querySelector('#dropTitle');
   if(fileNameEl)fileNameEl.textContent=DROP_DEFAULT_TITLE;
