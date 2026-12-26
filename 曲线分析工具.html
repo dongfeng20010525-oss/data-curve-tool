@@ -135,6 +135,10 @@ button,input,select,textarea{font-family:inherit}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 .btn.axis-on{color:var(--primary);border-color:var(--primary);background:var(--primary-soft);font-weight:600}
 .btn.axis-on:hover{background:var(--primary-soft);border-color:var(--primary-hover)}
+.btn.export-all{border-color:var(--primary);color:var(--primary);background:var(--primary-soft);font-weight:600}
+.btn.export-all:hover{background:var(--primary);color:#fff;border-color:var(--primary)}
+#exportAllSystemsBtn{border-color:var(--primary);color:var(--primary);background:var(--primary-soft);font-weight:600}
+#exportAllSystemsBtn:hover{background:var(--primary);color:#fff;border-color:var(--primary)}
 
 /* ===== 主体 ===== */
 .main{max-width:1500px;margin:0 auto;padding:16px 24px 48px}
@@ -665,6 +669,7 @@ html.dark .delta-down{color:#34d399}
     <div class="right">
       <label class="switch" title="打开后，缩放任意一个系统的横轴，其他系统同步缩放"><input type="checkbox" id="linkZoomChk"> 🔗 联动缩放</label>
       <label class="switch" title="自动忽略 3276.7、-3276.8、327.67、65535 等常见无效值（如传感器未接入）"><input type="checkbox" id="filterInvalidChk" checked> 🧹 过滤无效值</label>
+      <button id="exportAllSystemsBtn" class="btn sm" type="button" title="一键导出全部曲线系统：统计表、区间数据与全部 ƒx 计算曲线（单个 Excel 工作簿）">📦 一键导出所有系统</button>
       <button id="removeSystemBtn" class="btn ghost sm" type="button">－ 减少系统</button>
       <button id="addSystemBtn" class="btn sm" type="button">＋ 新增系统</button>
     </div>
@@ -1601,8 +1606,7 @@ function createSystemPanel(no){
         <span class="stats-spacer"></span>
         <label class="inline-check" title="勾选后统计范围跟随图表横轴缩放区间，取消则统计全部数据"><input type="checkbox" class="js-follow" checked> 跟随缩放</label>
         <span class="stats-actions">
-          <button class="btn xs ghost js-export-stats" type="button">导出统计 CSV</button>
-          <button class="btn xs ghost js-export-data" type="button">导出区间数据 CSV</button>
+          <button class="btn xs export-all js-export-all" type="button" title="将本系统的统计表、区间数据和全部 ƒx 计算曲线合并导出为一个 Excel 工作簿（统计 + 数据 + 生成曲线）">⬇ 一键导出本系统</button>
         </span>
       </div>
       <div class="stats-body">
@@ -1706,8 +1710,7 @@ function createSystemPanel(no){
     section.querySelector('.stats-panel').classList.toggle('collapsed');
   });
   section.querySelector('.js-follow').addEventListener('change',()=>renderStats(no));
-  section.querySelector('.js-export-stats').addEventListener('click',()=>exportStatsCsv(no));
-  section.querySelector('.js-export-data').addEventListener('click',()=>exportRangeCsv(no));
+  section.querySelector('.js-export-all').addEventListener('click',()=>exportSystemBundle(no));
 }
 
 function disposeSystem(no){
@@ -2468,8 +2471,7 @@ function csvCell(v){
   const s=String(v===null||v===undefined?'':v);
   return /[",\r\n]/.test(s)?`"${s.replace(/"/g,'""')}"`:s;
 }
-function downloadText(name,text,mime='text/html;charset=utf-8'){
-  const blob=new Blob([text],{type:mime});
+function downloadBlob(name,blob){
   const url=URL.createObjectURL(blob);
   const a=document.createElement('a');
   a.href=url;
@@ -2478,6 +2480,9 @@ function downloadText(name,text,mime='text/html;charset=utf-8'){
   a.click();
   a.remove();
   setTimeout(()=>URL.revokeObjectURL(url),1200);
+}
+function downloadText(name,text,mime='text/html;charset=utf-8'){
+  downloadBlob(name,new Blob([text],{type:mime}));
 }
 function downloadCsv(name,rowsArr){
   const text='\uFEFF'+rowsArr.map(r=>r.map(csvCell).join(',')).join('\r\n');
@@ -2490,51 +2495,205 @@ function timestampTag(){
   const d=new Date();
   return `${d.getFullYear()}${pad2(d.getMonth()+1)}${pad2(d.getDate())}_${pad2(d.getHours())}${pad2(d.getMinutes())}${pad2(d.getSeconds())}`;
 }
-
-function exportStatsCsv(no){
-  if(!dataRows.length)return notify('请先导入数据','error');
-  const keys=(selectedKeys[no]||[]).filter(k=>configs[k]&&headers.includes(k));
-  if(!keys.length)return notify('请先选择曲线','error');
-  const scope=getStatsScope(no);
-  const scopeText=scope.zoomed?`${timeFullAt(scope.start)} ~ ${timeFullAt(scope.end)}`:'全部数据';
-  const rowsArr=[['系统','曲线','单位','统计范围','有效点数','总点数','首值','末值','末值时间','最小值','最小值时间','最大值','最大值时间','平均值','标准差','极差','最大单步变化','最大跳变时间']];
-  keys.forEach(key=>{
-    const cfg=configs[key];
-    const st=computeStatsForKey(key,scope.start,scope.end);
-    if(!st.n){
-      rowsArr.push([`${no}#系统`,key,cfg.unit||'',scopeText,0,st.total,'','','','','','','','','','','','']);
-      return;
-    }
-    rowsArr.push([
-      `${no}#系统`,key,cfg.unit||'',scopeText,st.n,st.total,
-      formatDisplayAt(key,st.firstIdx)??'',formatDisplayAt(key,st.lastIdx)??'',timeLabelAt(st.lastIdx),
-      formatDisplayAt(key,st.minIdx)??'',timeLabelAt(st.minIdx),
-      formatDisplayAt(key,st.maxIdx)??'',timeLabelAt(st.maxIdx),
-      roundNum(st.mean,3),roundNum(st.std,3),roundNum(st.range,3),
-      st.hasJump?roundNum(st.jumpDelta,3):'',st.hasJump?timeLabelAt(st.jumpIdx):''
-    ]);
-  });
-  downloadCsv(`${fileBaseName()}_${no}号系统_统计_${timestampTag()}.csv`,rowsArr);
-  notify(`已导出 ${no}#系统统计 CSV`,'success');
+function exportNowText(){
+  const d=new Date();
+  return `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())} ${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}`;
 }
 
-function exportRangeCsv(no){
-  if(!dataRows.length)return notify('请先导入数据','error');
-  const keys=(selectedKeys[no]||[]).filter(k=>configs[k]&&headers.includes(k));
-  if(!keys.length)return notify('请先选择曲线','error');
+/* ---------- 一键导出：统计 + 区间数据 + ƒx 计算曲线 ---------- */
+const EXPORT_STATS_HEADER=['系统','曲线','曲线类型','是否勾选','单位','比例','计算公式','统计范围','有效点数','总点数','首值','末值','末值时间','最小值','最小值时间','最大值','最大值时间','平均值','标准差','极差','最大单步变化','最大跳变时间'];
+const EXPORT_DERIVED_HEADER=['系统','曲线','单位','比例','计算公式','是否勾选','统计范围','有效点数','总点数','首值','末值','最小值','最大值','平均值','标准差','极差'];
+
+function exportNumber(v){
+  if(v===null||v===undefined||v==='')return '';
+  const n=typeof v==='number'?v:Number(v);
+  return Number.isFinite(n)?n:v;
+}
+function derivedExportKeys(){
+  return derivedDefs.map(d=>d.name).filter(k=>headers.includes(k)&&isDerivedKey(k));
+}
+function exportKeysForSystem(no){
+  const selected=(selectedKeys[no]||[]).filter(k=>configs[k]&&headers.includes(k));
+  const generated=derivedExportKeys();
+  const keys=selected.slice();
+  generated.forEach(k=>{if(!keys.includes(k))keys.push(k);});
+  return {keys,selected,generated,autoGenerated:generated.filter(k=>!selected.includes(k))};
+}
+function collectSystemExport(no){
+  const section=document.querySelector(`.system-panel[data-system="${no}"]`);
+  if(!section)return null;
+  const {keys,selected,generated,autoGenerated}=exportKeysForSystem(no);
   const scope=getStatsScope(no);
-  const header=['时间（原始）',...keys.map(k=>displayName(k))];
-  const rowsArr=[header];
-  for(let i=scope.start;i<=scope.end;i++){
-    const row=[timeFullAt(i)];
-    keys.forEach(key=>{
-      const t=formatDisplayAt(key,i);
-      row.push(t===null?'':t);
-    });
-    rowsArr.push(row);
+  const scopeText=scope.zoomed?`${timeFullAt(scope.start)} ~ ${timeFullAt(scope.end)}`:'全部数据';
+  const selectedSet=new Set(selected);
+  const sysName=systemPanelTitle(no);
+  const defByKey={};
+  derivedDefs.forEach(d=>{defByKey[d.name]=d});
+  const statsRows=keys.map(key=>{
+    const cfg=configs[key]||{};
+    const derived=isDerivedKey(key);
+    const def=derived?defByKey[key]:null;
+    const st=computeStatsForKey(key,scope.start,scope.end);
+    const base=[
+      sysName,key,derived?'计算曲线（ƒx）':'原始曲线',
+      selectedSet.has(key)?'是':(derived?'否（自动附带）':'否'),
+      cfg.unit||'',exportNumber(safeRatio(key)),
+      derived?(def?.expr||''):'',scopeText,st.n,st.total
+    ];
+    if(!st.n)return [...base,'','','','','','','','','','','',''];
+    const disp=idx=>exportNumber(formatDisplayAt(key,idx));
+    return [...base,
+      disp(st.firstIdx),disp(st.lastIdx),timeLabelAt(st.lastIdx),
+      disp(st.minIdx),timeLabelAt(st.minIdx),
+      disp(st.maxIdx),timeLabelAt(st.maxIdx),
+      exportNumber(roundNum(st.mean,3)),exportNumber(roundNum(st.std,3)),exportNumber(roundNum(st.range,3)),
+      st.hasJump?exportNumber(roundNum(st.jumpDelta,3)):'',st.hasJump?timeLabelAt(st.jumpIdx):''
+    ];
+  });
+  const intervalRows=[['时间（原始）',...keys.map(k=>displayName(k))]];
+  if(scope.end>=scope.start){
+    for(let i=scope.start;i<=scope.end;i++){
+      const row=[timeFullAt(i)];
+      keys.forEach(key=>{
+        const t=formatDisplayAt(key,i);
+        row.push(t===null?'':exportNumber(t));
+      });
+      intervalRows.push(row);
+    }
   }
-  downloadCsv(`${fileBaseName()}_${no}号系统_区间数据_${timestampTag()}.csv`,rowsArr);
-  notify(`已导出 ${no}#系统 ${scope.end-scope.start+1} 行区间数据`,'success');
+  const derivedRows=generated.map(key=>{
+    const cfg=configs[key]||{};
+    const def=defByKey[key]||{};
+    const st=computeStatsForKey(key,scope.start,scope.end);
+    const disp=idx=>exportNumber(formatDisplayAt(key,idx));
+    return [sysName,key,cfg.unit||'',exportNumber(safeRatio(key)),def.expr||'',
+      selectedSet.has(key)?'是':'否（自动附带）',scopeText,st.n,st.total,
+      st.n?disp(st.firstIdx):'',st.n?disp(st.lastIdx):'',
+      st.n?disp(st.minIdx):'',st.n?disp(st.maxIdx):'',
+      st.n?exportNumber(roundNum(st.mean,3)):'',st.n?exportNumber(roundNum(st.std,3)):'',st.n?exportNumber(roundNum(st.range,3)):''];
+  });
+  return {no,title:sysName,keys,selected,generated,autoGenerated,scope,scopeText,statsRows,intervalRows,derivedRows};
+}
+
+function safeSheetName(name,used){
+  const s=String(name||'Sheet').replace(/[\\\/\?\*\[\]:]/g,'_').replace(/^'+|'+$/g,'').trim().slice(0,31)||'Sheet';
+  let out=s,i=2;
+  while(used.has(out)){
+    const suffix=`_${i++}`;
+    out=s.slice(0,Math.max(1,31-suffix.length))+suffix;
+  }
+  used.add(out);
+  return out;
+}
+function setSheetWidths(ws,rows){
+  const widths=[];
+  rows.slice(0,120).forEach(r=>{
+    r.forEach((v,i)=>{
+      const s=String(v===null||v===undefined?'':v);
+      let w=0;
+      for(const ch of s)w+=ch.charCodeAt(0)>255?2:1;
+      widths[i]=Math.max(widths[i]||0,Math.min(44,Math.max(8,w+2)));
+    });
+  });
+  ws['!cols']=widths.map(w=>({wch:w}));
+}
+function buildWorkbook(sheets){
+  if(typeof XLSX==='undefined'||!XLSX.utils)return null;
+  try{
+    const wb=XLSX.utils.book_new();
+    const used=new Set();
+    sheets.forEach(sh=>{
+      const ws=XLSX.utils.aoa_to_sheet(sh.rows);
+      setSheetWidths(ws,sh.rows);
+      XLSX.utils.book_append_sheet(wb,ws,safeSheetName(sh.name,used));
+    });
+    return wb;
+  }catch(e){
+    return null;
+  }
+}
+function makeExportInfoRows(records,allSystems,skipped){
+  const rows=[
+    ['数据曲线分析工具 · 导出说明'],
+    ['导出时间',exportNowText()],
+    ['数据文件',currentFileName||'—'],
+    ['导出模式',allSystems?'全部曲线系统':'单个曲线系统'],
+    ['导出系统数',records.length],
+    ['无效值过滤',options.filterInvalid?'开启':'关闭']
+  ];
+  records.forEach(r=>{
+    rows.push([`系统 ${r.no}：${r.title}`,'统计范围',r.scopeText,r.scope.zoomed?`${r.scope.end-r.scope.start+1} 点`:'全部数据']);
+    rows.push(['','已选曲线',r.selected.length?r.selected.join('、'):'（无）']);
+    rows.push(['','计算曲线（ƒx）',r.generated.length?r.generated.map(k=>displayName(k)).join('、'):'（无）']);
+    rows.push(['','自动附带生成曲线',r.autoGenerated.length?r.autoGenerated.map(k=>displayName(k)).join('、'):'（无）']);
+    rows.push(['','区间数据行数',Math.max(0,r.intervalRows.length-1)]);
+  });
+  if(skipped&&skipped.length)rows.push(['未导出系统（未选择曲线）',skipped.join('、')]);
+  rows.push(['工作表说明','统计：每行一条曲线（含自动附带的 ƒx 计算曲线）；区间数据：统计范围内的逐点数值；计算曲线：全部 ƒx 计算曲线的公式与统计。']);
+  rows.push(['备注','计算曲线（生成曲线）由系统内 ƒx 公式实时生成，即使未在图中勾选，也会自动附带导出。']);
+  return rows;
+}
+function buildSingleSystemSheets(rec){
+  return [
+    {name:'导出说明',rows:makeExportInfoRows([rec],false)},
+    {name:'统计',rows:[EXPORT_STATS_HEADER,...rec.statsRows]},
+    {name:'区间数据',rows:rec.intervalRows},
+    {name:'计算曲线',rows:[EXPORT_DERIVED_HEADER,...rec.derivedRows]}
+  ];
+}
+function buildAllSystemsSheets(records,skipped){
+  const sheets=[
+    {name:'导出说明',rows:makeExportInfoRows(records,true,skipped)},
+    {name:'全部统计',rows:[EXPORT_STATS_HEADER,...records.flatMap(r=>r.statsRows)]},
+    {name:'计算曲线',rows:[EXPORT_DERIVED_HEADER,...records.flatMap(r=>r.derivedRows)]}
+  ];
+  records.forEach(r=>sheets.push({name:`区间数据_${r.no}号`,rows:r.intervalRows}));
+  return sheets;
+}
+function dispatchWorkbook(fileName,sheets){
+  const wb=buildWorkbook(sheets);
+  if(wb){
+    const buf=XLSX.write(wb,{bookType:'xlsx',type:'array'});
+    downloadBlob(fileName,new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+    return 'xlsx';
+  }
+  const rowsArr=[];
+  sheets.forEach((sh,idx)=>{
+    if(idx)rowsArr.push([]);
+    rowsArr.push([`【${sh.name}】`]);
+    sh.rows.forEach(r=>rowsArr.push(r));
+  });
+  downloadCsv(fileName.replace(/\.xlsx$/i,'.csv'),rowsArr);
+  return 'csv';
+}
+function exportSystemBundle(no){
+  if(!dataRows.length)return notify('请先导入数据','error');
+  const info=exportKeysForSystem(no);
+  if(!info.keys.length)return notify('请先选择曲线，或先添加 ƒx 计算曲线','error');
+  const rec=collectSystemExport(no);
+  if(!rec)return;
+  const sheets=buildSingleSystemSheets(rec);
+  const kind=dispatchWorkbook(`${fileBaseName()}_${no}号系统_完整导出_${timestampTag()}.xlsx`,sheets);
+  const rows=Math.max(0,rec.intervalRows.length-1);
+  if(kind==='xlsx')notify(`已导出「${rec.title}」：统计 + 区间数据 + ${rec.generated.length} 条计算曲线（${rec.keys.length} 条曲线 · ${rows} 行）`,'success');
+  else notify(`Excel 组件未加载，已改为合并 CSV 导出「${rec.title}」`,'success');
+}
+function exportAllSystemsBundle(){
+  if(!dataRows.length)return notify('请先导入数据','error');
+  const records=[],skipped=[];
+  for(let no=1;no<=systemCount;no++){
+    if(!document.querySelector(`.system-panel[data-system="${no}"]`))continue;
+    if(!exportKeysForSystem(no).selected.length){skipped.push(systemPanelTitle(no));continue;}
+    const rec=collectSystemExport(no);
+    if(rec)records.push(rec);
+  }
+  if(!records.length)return notify('所有曲线系统都还没有选择曲线','error');
+  const sheets=buildAllSystemsSheets(records,skipped);
+  const kind=dispatchWorkbook(`${fileBaseName()}_全部系统_完整导出_${timestampTag()}.xlsx`,sheets);
+  const totalCurves=records.reduce((a,r)=>a+r.keys.length,0);
+  const totalRows=records.reduce((a,r)=>a+Math.max(0,r.intervalRows.length-1),0);
+  if(kind==='xlsx')notify(`已导出全部 ${records.length} 个系统：${totalCurves} 条曲线（含 ${records.reduce((a,r)=>a+r.generated.length,0)} 条计算曲线）· ${totalRows} 行区间数据`,'success');
+  else notify(`Excel 组件未加载，已改为合并 CSV 导出全部 ${records.length} 个系统`,'success');
 }
 
 /* =========================================================
@@ -3383,6 +3542,7 @@ $('themeBtn').addEventListener('click',()=>applyTheme(currentTheme==='dark'?'lig
 $('derivedBtn').addEventListener('click',openDerivedModal);
 $('addSystemBtn').addEventListener('click',addSystem);
 $('removeSystemBtn').addEventListener('click',removeSystem);
+$('exportAllSystemsBtn').addEventListener('click',exportAllSystemsBundle);
 
 $('linkZoomChk').addEventListener('change',e=>{
   options.linkZoom=e.target.checked;
@@ -3497,6 +3657,8 @@ window.__CURVE_TOOL__={
     const s=getStatsScope(no);
     return keys.map(k=>({key:k,...computeStatsForKey(k,s.start,s.end)}));
   },
+  exportKeysForSystem,
+  collectSystemExport,
   drawChart,
   renderStats,
   getState,
