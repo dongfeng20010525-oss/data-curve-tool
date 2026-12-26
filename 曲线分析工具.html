@@ -133,6 +133,8 @@ button,input,select,textarea{font-family:inherit}
 .btn.sm{padding:6px 10px;font-size:12.5px}
 .btn.icon{padding:7px 9px}
 .btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.axis-on{color:var(--primary);border-color:var(--primary);background:var(--primary-soft);font-weight:600}
+.btn.axis-on:hover{background:var(--primary-soft);border-color:var(--primary-hover)}
 
 /* ===== 主体 ===== */
 .main{max-width:1500px;margin:0 auto;padding:16px 24px 48px}
@@ -276,7 +278,23 @@ button,input,select,textarea{font-family:inherit}
   font-size:13px;font-weight:700;color:#fff;
   background:linear-gradient(135deg,#2563eb,#0ea5e9);
 }
-.system-title{margin:0;font-size:16px;color:var(--title)}
+.system-title{
+  margin:0;font-size:16px;color:var(--title);
+  padding:2px 6px;border:1px solid transparent;border-radius:6px;outline:none;
+  max-width:min(360px,50vw);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  cursor:text;transition:background .15s,border-color .15s,box-shadow .15s;
+}
+.system-title:hover{background:var(--hover-bg);border-color:var(--border)}
+.system-title:focus{background:var(--input-bg);border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-soft);max-width:min(420px,62vw);overflow:visible;text-overflow:clip}
+.system-title:empty::before{content:attr(data-placeholder);color:var(--muted)}
+.name-edit{
+  display:inline-flex;align-items:center;justify-content:center;
+  height:22px;padding:0 6px;margin-left:-3px;
+  border:1px solid transparent;border-radius:6px;background:transparent;
+  font-size:11px;line-height:1;color:var(--muted);cursor:pointer;opacity:.65;
+  white-space:nowrap;transition:.15s;
+}
+.name-edit:hover{opacity:1;color:var(--primary);background:var(--hover-bg);border-color:var(--border)}
 .sel-count-inline{font-size:12px;color:var(--muted);background:var(--sub-bg);border:1px solid var(--border);padding:2px 9px;border-radius:99px}
 .system-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 
@@ -365,6 +383,15 @@ button,input,select,textarea{font-family:inherit}
 .sel-item.checked .sel-name{font-weight:600;color:var(--title)}
 .sel-item.dim .sel-name{color:var(--muted)}
 .sel-item .tag{flex-shrink:0}
+.sel-axis{
+  flex-shrink:0;margin-left:auto;
+  padding:1px 7px;border-radius:99px;
+  border:1px solid var(--border);background:var(--sub-bg);color:var(--muted);
+  font-size:11px;line-height:17px;cursor:pointer;transition:.12s;
+}
+.sel-axis:hover{border-color:var(--primary);color:var(--primary)}
+.sel-axis.right{background:var(--primary);border-color:var(--primary);color:#fff;font-weight:600}
+.sel-axis.right:hover{background:var(--primary-hover);color:#fff}
 .sel-empty{grid-column:1/-1;padding:20px;text-align:center;color:var(--muted);font-size:13px}
 .sel-footer{
   display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;
@@ -821,6 +848,7 @@ let configs={},tempConfigs={};
 let selectedKeys={};
 const selectorState={};       // no -> {q,cat,hideInvalid}
 let systemCount=2;
+let systemNames={};          // no -> 自定义系统名称（空 = 默认“曲线系统”）
 let currentTheme='light';
 let options={filterInvalid:true,linkZoom:false};
 let linkedZoom=null;
@@ -1497,6 +1525,23 @@ function applyTheme(theme){
 /* =========================================================
  * 系统面板
  * ======================================================= */
+const SYSTEM_DEFAULT_TITLE='曲线系统';
+const SYSTEM_NAME_MAX=24;
+function sanitizeSystemName(raw){
+  return String(raw===null||raw===undefined?'':raw)
+    .replace(/[\r\n\t]+/g,' ')
+    .replace(/\s+/g,' ')
+    .trim()
+    .slice(0,SYSTEM_NAME_MAX);
+}
+function systemPanelTitle(no){
+  return sanitizeSystemName(systemNames[no])||SYSTEM_DEFAULT_TITLE;
+}
+function systemChartTitle(no){
+  const name=sanitizeSystemName(systemNames[no]);
+  if(!name)return `${no}#系统`;
+  return name.startsWith(`${no}#`)?name:`${no}# · ${name}`;
+}
 function updateSystemToolbar(){
   $('addSystemBtn').disabled=systemCount>=MAX_SYSTEMS;
   $('removeSystemBtn').disabled=systemCount<=MIN_SYSTEMS;
@@ -1532,7 +1577,8 @@ function createSystemPanel(no){
     <div class="system-header">
       <div class="system-heading">
         <span class="system-badge">${no}#</span>
-        <h2 class="system-title">曲线系统</h2>
+        <h2 class="system-title" contenteditable="plaintext-only" spellcheck="false" role="textbox" aria-label="系统名称，可点击修改" title="点击可自定义系统名称（Enter 保存，Esc 取消）" data-placeholder="${SYSTEM_DEFAULT_TITLE}">${escapeHtml(systemPanelTitle(no))}</h2>
+        <button class="name-edit js-rename" type="button" title="自定义系统名称" aria-label="自定义系统名称">✎ 改名</button>
         <span class="sel-count-inline js-count">已选 0 条曲线</span>
       </div>
       <div class="system-actions">
@@ -1540,6 +1586,7 @@ function createSystemPanel(no){
           <summary><span>📈 显示曲线</span><span class="sel-count-inline js-sel-count">0</span><span class="caret">▼</span></summary>
           <div class="curve-dropdown js-dropdown"></div>
         </details>
+        <button class="btn ghost sm js-axis-toggle" type="button" aria-pressed="false" title="一键启用右侧第二纵轴">⇄ 第二纵轴</button>
         <button class="btn ghost sm js-settings" type="button">⚙ 曲线设置</button>
         <button class="btn ghost sm js-reset" type="button" title="恢复横纵轴默认缩放">↺ 重置缩放</button>
         <button class="btn ghost sm js-fullscreen" type="button" title="全屏查看该图表">⛶ 全屏</button>
@@ -1586,6 +1633,67 @@ function createSystemPanel(no){
   $('systems').appendChild(section);
   charts[no]=echarts.init(section.querySelector(`#chart${no}`));
 
+  // 系统名称：点击标题或 ✎ 就地编辑，Enter/失焦保存，Esc 取消
+  const titleEl=section.querySelector('.system-title');
+  titleEl.addEventListener('focus',()=>{
+    titleEl.dataset.prev=systemPanelTitle(no);
+    titleEl.dataset.cancel='';
+    try{
+      const range=document.createRange();
+      range.selectNodeContents(titleEl);
+      const sel=window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    }catch(e){}
+  });
+  titleEl.addEventListener('keydown',e=>{
+    if(e.key==='Enter'){
+      e.preventDefault();
+      titleEl.blur();
+    }else if(e.key==='Escape'){
+      e.preventDefault();
+      titleEl.dataset.cancel='1';
+      titleEl.textContent=titleEl.dataset.prev||systemPanelTitle(no);
+      titleEl.blur();
+    }
+  });
+  titleEl.addEventListener('input',()=>{
+    const t=titleEl.textContent.replace(/[\r\n]+/g,' ');
+    if(t.length>SYSTEM_NAME_MAX){
+      titleEl.textContent=t.slice(0,SYSTEM_NAME_MAX);
+      try{
+        const range=document.createRange();
+        range.selectNodeContents(titleEl);
+        range.collapse(false);
+        const sel=window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+      }catch(e){}
+    }
+  });
+  titleEl.addEventListener('blur',()=>{
+    if(titleEl.dataset.cancel==='1'){
+      titleEl.dataset.cancel='';
+      titleEl.textContent=systemPanelTitle(no);
+      return;
+    }
+    const before=sanitizeSystemName(systemNames[no]);
+    const val=sanitizeSystemName(titleEl.textContent);
+    if(!val||val===SYSTEM_DEFAULT_TITLE){
+      delete systemNames[no];
+    }else{
+      systemNames[no]=val;
+    }
+    titleEl.textContent=systemPanelTitle(no);
+    const after=sanitizeSystemName(systemNames[no]);
+    if(before!==after){
+      if(dataRows.length)drawChart(no);else drawEmptyState(no);
+      notify(`系统 ${no}# 已重命名为「${systemPanelTitle(no)}」`,'success');
+    }
+  });
+  section.querySelector('.js-rename').addEventListener('click',()=>titleEl.focus());
+  section.querySelector('.js-axis-toggle').addEventListener('click',()=>toggleSecondAxis(no));
+
   const detailsEl=section.querySelector('details.curve-selector');
   detailsEl.addEventListener('toggle',()=>{
     if(detailsEl.open)renderDropdown(no);
@@ -1615,12 +1723,14 @@ function disposeSystem(no){
   delete selectorState[no];
   delete zoomState[no];
   delete statsTimers[no];
+  delete systemNames[no];
 }
 
 function addSystem(){
   if(systemCount>=MAX_SYSTEMS)return notify(`最多只能新增到 ${MAX_SYSTEMS} 个系统。`);
   systemCount+=1;
   selectedKeys[systemCount]=[];
+  delete systemNames[systemCount];
   selectorState[systemCount]={q:'',cat:'all',hideInvalid:true};
   createSystemPanel(systemCount);
   renderDropdown(systemCount);
@@ -1639,6 +1749,50 @@ function removeSystem(){
   updateSystemToolbar();
 }
 
+function rightAxisKeys(no){
+  return (selectedKeys[no]||[]).filter(k=>configs[k]&&configs[k].axis===2);
+}
+function updateAxisButton(no){
+  const section=document.querySelector(`.system-panel[data-system="${no}"]`);
+  const btn=section?.querySelector('.js-axis-toggle');
+  if(!btn)return;
+  const cnt=rightAxisKeys(no).length;
+  btn.classList.toggle('axis-on',cnt>0);
+  btn.setAttribute('aria-pressed',cnt>0?'true':'false');
+  btn.textContent=cnt>0?`⇄ 第二纵轴 · ${cnt}`:'⇄ 第二纵轴';
+  btn.title=cnt>0
+    ?`右侧第二纵轴已启用（${cnt} 条曲线），点击将右轴曲线全部移回左轴`
+    :'一键启用右侧第二纵轴：不同单位自动分到右轴，单位相同时把最后一条曲线移到右轴';
+}
+function toggleSecondAxis(no){
+  const keys=(selectedKeys[no]||[]).filter(k=>configs[k]&&headers.includes(k));
+  if(!keys.length)return notify('请先选择曲线，再启用第二纵轴。','error');
+  const right=keys.filter(k=>configs[k].axis===2);
+  let msg='';
+  if(right.length){
+    right.forEach(k=>{configs[k].axis=1;});
+    msg=`已关闭第二纵轴：${right.length} 条曲线移回左轴`;
+  }else{
+    if(keys.length<2)return notify('至少选择 2 条曲线后，才能一键启用第二纵轴（也可在下拉列表或「⚙ 曲线设置」中单独指定右轴）。','error');
+    const unitOf=k=>String(configs[k]?.unit||'').trim();
+    const baseUnit=unitOf(keys[0]);
+    let moved=keys.filter(k=>{const u=unitOf(k);return u&&u!==baseUnit;});
+    let how='按单位自动分配';
+    if(!moved.length){
+      moved=[keys[keys.length-1]];
+      how='将最后一条曲线移到右轴';
+    }
+    moved.forEach(k=>{configs[k].axis=2;});
+    msg=`已启用第二纵轴（${how}）：${moved.map(k=>displayName(k)).join('、')}`;
+  }
+  for(let o=1;o<=systemCount;o++){
+    renderDropdown(o);
+    drawChart(o);
+    renderStats(o);
+    updatePanelBadges(o);
+  }
+  notify(msg,'success');
+}
 function updatePanelBadges(no){
   const section=document.querySelector(`.system-panel[data-system="${no}"]`);
   if(!section)return;
@@ -1647,6 +1801,7 @@ function updatePanelBadges(no){
   const c2=section.querySelector('.js-sel-count');
   if(c1)c1.textContent=`已选 ${count} 条曲线`;
   if(c2)c2.textContent=String(count);
+  updateAxisButton(no);
 }
 
 function syncSystem(no){
@@ -1806,7 +1961,11 @@ function renderSelectorList(no){
       }else{
         selectedKeys[no]=selectedKeys[no].filter(k=>k!==key);
       }
-      label.classList.toggle('checked',input.checked);
+      const listEl=label.closest('.sel-list');
+      const st=listEl?listEl.scrollTop:0;
+      renderSelectorList(no);
+      const nextList=box.querySelector('.sel-list');
+      if(nextList)nextList.scrollTop=st;
       syncSystem(no);
     });
     const dot=document.createElement('span');
@@ -1825,6 +1984,28 @@ function renderSelectorList(no){
       }else if(meta.isConst){
         const tag=document.createElement('span');tag.className='tag amber';tag.textContent='常量';label.appendChild(tag);
       }
+    }
+    if(checked){
+      const onRight=configs[key]?.axis===2;
+      const axisBtn=document.createElement('button');
+      axisBtn.type='button';
+      axisBtn.className='sel-axis'+(onRight?' right':'');
+      axisBtn.textContent=onRight?'右轴':'左轴';
+      axisBtn.title=onRight?'点击移到左侧主纵轴（对所有系统生效）':'点击移到右侧第二纵轴（对所有系统生效）';
+      axisBtn.addEventListener('click',e=>{
+        e.preventDefault();e.stopPropagation();
+        if(!configs[key])return;
+        configs[key].axis=configs[key].axis===2?1:2;
+        const on=configs[key].axis===2;
+        for(let o=1;o<=systemCount;o++){
+          renderDropdown(o);
+          drawChart(o);
+          renderStats(o);
+          updatePanelBadges(o);
+        }
+        notify(`「${displayName(key)}」已${on?'移到右侧第二纵轴':'移回左侧主纵轴'}（对所有系统生效）`,'success');
+      });
+      label.appendChild(axisBtn);
     }
     frag.appendChild(label);
   });
@@ -1872,7 +2053,7 @@ function drawEmptyState(no){
   chart.off('datazoom');
   chart.setOption({
     title:{
-      text:`${no}#系统`,
+      text:systemChartTitle(no),
       subtext:dataRows.length?'点击右上角「📈 显示曲线」勾选要绘制的字段':'请先导入 CSV / Excel 数据文件',
       left:'center',top:'40%',itemGap:10,
       textStyle:{color:c.title,fontSize:17,fontWeight:600},
@@ -2068,7 +2249,7 @@ function drawChart(no){
     backgroundColor:'transparent',
     textStyle:{color:c.text},
     title:{
-      text:`${no}#系统`,
+      text:systemChartTitle(no),
       left:'center',
       top:10,
       textStyle:{color:c.title,fontSize:16,fontWeight:600}
@@ -2108,9 +2289,10 @@ function drawChart(no){
               }
             }
           }
+          const axisTag=configs[key]?.axis===2?`<span style="font-size:10px;line-height:15px;padding:0 4px;border-radius:4px;border:1px solid ${c.split};color:${c.muted}">右轴</span>`:'';
           html+=`<div style="display:flex;align-items:center;gap:6px;line-height:1.85;min-width:200px">
             <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${item.color};flex-shrink:0"></span>
-            <span>${escapeHtml(item.seriesName)}</span>
+            <span>${escapeHtml(item.seriesName)}</span>${axisTag}
             <span style="margin-left:auto;padding-left:16px;font-weight:700">${escapeHtml(valText)}${escapeHtml(unit)}</span>${delta}
           </div>`;
         });
@@ -2662,6 +2844,7 @@ $('applyBtn').onclick=()=>{
     renderDropdown(no);
     drawChart(no);
     renderStats(no);
+    updatePanelBadges(no);
   }
 };
 
@@ -2987,6 +3170,7 @@ function getState(){
     selectedKeys:clone(selectedKeys),
     theme:currentTheme,
     systemCount,
+    systemNames:clone(systemNames),
     options:clone(options),
     derived:derivedDefs.map(d=>({name:d.name,expr:d.expr,unit:d.unit||''}))
   };
@@ -3126,6 +3310,12 @@ function initApp(){
     selectorState[no]={q:'',cat:'all',hideInvalid:true};
   }
 
+  systemNames={};
+  for(let no=1;no<=systemCount;no++){
+    const n=saved.systemNames?sanitizeSystemName(saved.systemNames[no]):'';
+    if(n&&n!==SYSTEM_DEFAULT_TITLE)systemNames[no]=n;
+  }
+
   options={
     filterInvalid:saved.options&&saved.options.filterInvalid===false?false:true,
     linkZoom:!!(saved.options&&saved.options.linkZoom)
@@ -3150,6 +3340,7 @@ window.__CURVE_TOOL__={
   get columnMeta(){return columnMeta},
   get xKey(){return xKey},
   get selectedKeys(){return clone(selectedKeys)},
+  get systemNames(){return clone(systemNames)},
   get configs(){return clone(configs)},
   get options(){return clone(options)},
   get derivedDefs(){return clone(derivedDefs.map(d=>({name:d.name,expr:d.expr,unit:d.unit||'',error:d._error||null})))},
