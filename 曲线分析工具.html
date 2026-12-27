@@ -432,6 +432,20 @@ body.pseudo-fullscreen-open{overflow:hidden}
   font-size:12.5px;line-height:1.5;color:var(--muted);pointer-events:none;opacity:.9;
 }
 .chart-drag-tip.hidden{display:none}
+/* 悬浮曲线时，在右侧数据标签中同步凸显对应行 */
+.curve-tt-row{
+  display:flex;align-items:center;gap:6px;line-height:1.82;min-width:230px;
+  padding:1px 6px;margin:1px -6px;border-radius:6px;border:1px solid transparent;
+  transition:background .12s,border-color .12s,opacity .12s,box-shadow .12s;
+}
+.curve-tt-row .tt-dot{transition:transform .12s,box-shadow .12s}
+.curve-tt-row.tt-active{
+  background:var(--primary-soft);border-color:var(--primary);
+  box-shadow:inset 3px 0 0 var(--curve-color,var(--primary));
+}
+.curve-tt-row.tt-active .tt-name{font-weight:700;color:var(--title)}
+.curve-tt-row.tt-active .tt-dot{transform:scale(1.25);box-shadow:0 0 0 2px var(--primary-soft)}
+.curve-tt-row.tt-dim{opacity:.42}
 .axis-brush-box{
   position:absolute;z-index:3;pointer-events:none;
   border:1px dashed var(--primary);background:var(--primary-soft);border-radius:4px;
@@ -931,7 +945,7 @@ body.export-busy .btn.export-all,body.export-busy #exportAllSystemsBtn,body.expo
     <div class="brand">
       <div class="brand-icon" aria-hidden="true"><svg class="icon"><use href="#i-activity"></use></svg></div>
       <div>
-        <h1>数据曲线分析工具 <span class="version-pill">v3.5</span></h1>
+        <h1>数据曲线分析工具 <span class="version-pill">v3.6</span></h1>
         <p class="subtitle">本地解析 CSV / Excel · 数据不上传 · 数据体检、区间统计、ƒx 计算曲线与 Excel 报告导出</p>
       </div>
     </div>
@@ -1261,6 +1275,7 @@ let exportDialogState=null;
 let stylePreviewBackup=null;
 
 const charts={};
+const hoveredSeriesByNo={};
 const $=id=>document.getElementById(id);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
@@ -3151,7 +3166,7 @@ function buildSeriesOption(keys,c,opt){
     };
   });
 }
-function makeTooltipOption(keys,c){
+function makeTooltipOption(keys,c,no){
   if(options.tooltipMode==='off')return {show:false};
   const mode=options.tooltipMode;
   const sort=options.tooltipSort;
@@ -3184,12 +3199,15 @@ function makeTooltipOption(keys,c){
       if(sort==='desc')items.sort((a,b)=>b.disp-a.disp);
       else if(sort==='asc')items.sort((a,b)=>a.disp-b.disp);
       if(!items.length)return '';
+      const hi=hoveredSeriesByNo[no]??-1;
+      const hasHi=hi>=0&&items.some(x=>x.item.seriesIndex===hi);
       let html=`<div style="margin-bottom:4px;font-weight:600">${escapeHtml(timeFullAt(index))}</div>`;
       items.forEach(({item,key,arr,raw,disp})=>{
         const valText=formatDisplayAt(key,index);
         if(valText===null)return;
         const ratio=safeRatio(key);
         const unit=configs[key]?.unit||'';
+        const rowCls='curve-tt-row'+(hasHi?(item.seriesIndex===hi?' tt-active':' tt-dim'):'');
         let delta='';
         if(index>0){
           const prevRaw=arr[index-1];
@@ -3202,10 +3220,10 @@ function makeTooltipOption(keys,c){
           }
         }
         const axisTag=configs[key]?.axis===2?`<span style="font-size:12.5px;line-height:18px;padding:0 5px;border-radius:4px;border:1px solid ${c.split};color:${c.muted}">右轴</span>`:'';
-        html+=`<div style="display:flex;align-items:center;gap:6px;line-height:1.82;min-width:230px">
-          <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${item.color};flex-shrink:0"></span>
-          <span>${escapeHtml(item.seriesName)}</span>${axisTag}
-          <span style="margin-left:auto;padding-left:16px;font-weight:700">${escapeHtml(valText)}${escapeHtml(unit)}</span>${delta}
+        html+=`<div class="${rowCls}" data-series-index="${item.seriesIndex}" style="--curve-color:${escapeHtml(item.color)}">
+          <span class="tt-dot" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${item.color};flex-shrink:0"></span>
+          <span class="tt-name">${escapeHtml(item.seriesName)}</span>${axisTag}
+          <span class="tt-val" style="margin-left:auto;padding-left:16px;font-weight:700">${escapeHtml(valText)}${escapeHtml(unit)}</span>${delta}
         </div>`;
       });
       return html;
@@ -3274,7 +3292,7 @@ function buildPageChartOption(no){
     backgroundColor:'transparent',
     textStyle:{color:c.text},
     title:{show:false},
-    tooltip:makeTooltipOption(keys,c),
+    tooltip:makeTooltipOption(keys,c,no),
     legend,
     grid,
     xAxis:{
@@ -3481,10 +3499,54 @@ function bindAxisBandBrush(no,chart){
   dom.addEventListener('pointerup',finishDrag);
   dom.addEventListener('pointercancel',finishDrag);
 }
+function applyTooltipRowHighlight(no){
+  const chart=charts[no];
+  if(!chart)return;
+  const dom=chart.getDom&&chart.getDom();
+  if(!dom)return;
+  const hi=hoveredSeriesByNo[no]??-1;
+  const rows=dom.querySelectorAll('.curve-tt-row');
+  let hasHi=false;
+  rows.forEach(row=>{if(Number(row.dataset.seriesIndex)===hi)hasHi=true;});
+  rows.forEach(row=>{
+    const active=hasHi&&Number(row.dataset.seriesIndex)===hi;
+    row.classList.toggle('tt-active',active);
+    row.classList.toggle('tt-dim',hasHi&&!active);
+  });
+}
+function bindSeriesHover(no,chart){
+  const zr=chart.getZr();
+  if(chart.__hoverZrMove){
+    zr.off('mousemove',chart.__hoverZrMove);
+    zr.off('globalout',chart.__hoverZrGlobal);
+  }
+  const set=idx=>{
+    if((hoveredSeriesByNo[no]??-1)===idx)return;
+    hoveredSeriesByNo[no]=idx;
+    applyTooltipRowHighlight(no);
+  };
+  const seriesIndexOf=el=>{
+    let p=el;
+    for(let i=0;p&&i<8;i++,p=p.parent){
+      const info=p.__ecComponentInfo;
+      if(info&&info.mainType==='series'&&Number.isInteger(info.index))return info.index;
+    }
+    return -1;
+  };
+  // ECharts 在 trigger:'axis' 下不保证派发 chart 级 mouseover，这里直接监听 zrender：
+  // 命中折线/数据点图元时，其祖先 group 的 __ecComponentInfo 标明所属 series index
+  chart.__hoverZrMove=e=>set(e&&e.target?seriesIndexOf(e.target):-1);
+  chart.__hoverZrGlobal=()=>set(-1);
+  if(zr&&zr.on){
+    zr.on('mousemove',chart.__hoverZrMove);
+    zr.on('globalout',chart.__hoverZrGlobal);
+  }
+}
 function attachChartInteractions(no,chart){
   chart.off('datazoom');
   chart.on('datazoom',()=>handleDataZoom(no));
   bindAxisBandBrush(no,chart);
+  bindSeriesHover(no,chart);
   try{
     const zr=chart.getZr();
     zr.off('dblclick');
@@ -3494,6 +3556,7 @@ function attachChartInteractions(no,chart){
 function drawChart(no){
   const chart=charts[no];
   if(!chart)return;
+  hoveredSeriesByNo[no]=-1;
   const keys=chartKeys(no);
   if(!keys.length){
     zoomState[no]=zoomState[no]||{start:0,end:100};
