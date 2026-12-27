@@ -2988,29 +2988,61 @@ function shortLegendName(name,max){
   const lim=max||16;
   return chars.length>lim?chars.slice(0,lim-1).join('')+'…':chars.join('');
 }
-function makeLegendOption(keys,c,placement,hasSecondAxis,opt){
+let legendMeasureCtx=null;
+function measureLegendTextWidth(text,fontSize){
+  try{
+    if(!legendMeasureCtx)legendMeasureCtx=document.createElement('canvas').getContext('2d');
+    legendMeasureCtx.font=`${fontSize}px sans-serif`;
+    const w=legendMeasureCtx.measureText(String(text)).width;
+    if(Number.isFinite(w))return w;
+  }catch(e){}
+  return [...String(text)].reduce((s,ch)=>s+(ch.charCodeAt(0)>255?fontSize:fontSize*0.58),0);
+}
+function legendLabelText(key,opt){
   opt=opt||{};
   const exportMode=!!opt.exportMode;
   const showValues=opt.showValues!==undefined?opt.showValues:options.legendValues;
   const z=opt.zoomPercent||null;
   const range=opt.range||null;
+  const name=displayName(key);
+  if(!showValues)return shortLegendName(name,exportMode?24:18);
+  let val='—';
+  if(dataRows.length){
+    if(range){val=lastValidDisplayInRange(key,range.start,range.end)??'—';}
+    else if(z){const r=zoomIndexRange(z.start,z.end,dataRows.length);val=lastValidDisplayInRange(key,r.start,r.end)??'—';}
+    else{val=lastValidDisplayInRange(key,0,dataRows.length-1)??'—';}
+  }
+  return `${shortLegendName(name,exportMode?24:15)}  ${val}`;
+}
+/* 根据图例文字实际宽度估算横向图例（普通图例自动换行，不再分页）会占几行，用于动态抬高 grid.bottom */
+function estimateLegendLayout(keys,opt,availableWidth){
+  opt=opt||{};
+  const exportMode=!!opt.exportMode;
+  const fs=exportMode?13:12;
+  const itemGap=exportMode?18:10;
+  const usable=Math.max(240,availableWidth);
+  let rows=1,cur=0;
+  for(const key of keys){
+    const text=legendLabelText(key,opt);
+    const w=18+5+measureLegendTextWidth(text,fs)+itemGap;
+    if(cur>0&&cur+w>usable){rows++;cur=w;}
+    else cur+=w;
+  }
+  // ECharts 普通图例换行后的高度：每行文字高度 + 行间 itemGap，再留一点余量
+  const lineH=Math.round(fs*1.2);
+  return {rows,height:rows*lineH+Math.max(0,rows-1)*itemGap+4};
+}
+function makeLegendOption(keys,c,placement,hasSecondAxis,opt){
+  opt=opt||{};
+  const exportMode=!!opt.exportMode;
   const formatter=name=>{
-    if(!showValues)return shortLegendName(name,exportMode?24:18);
     const key=keys.find(k=>displayName(k)===name);
-    if(!key)return name;
-    let val='—';
-    if(dataRows.length){
-      if(range){val=lastValidDisplayInRange(key,range.start,range.end)??'—';}
-      else if(z){const r=zoomIndexRange(z.start,z.end,dataRows.length);val=lastValidDisplayInRange(key,r.start,r.end)??'—';}
-      else{val=lastValidDisplayInRange(key,0,dataRows.length-1)??'—';}
-    }
-    return `${shortLegendName(name,exportMode?24:15)}  ${val}`;
+    return key?legendLabelText(key,opt):name;
   };
   const common={
-    type:'scroll',formatter,itemWidth:18,itemHeight:10,
+    type:'plain',formatter,itemWidth:18,itemHeight:10,
     textStyle:{color:c.text,fontSize:exportMode?13:12},
-    inactiveColor:c.muted,pageTextStyle:{color:c.muted},
-    pageIconColor:c.muted,pageIconInactiveColor:c.split,pageIconSize:10,
+    inactiveColor:c.muted,
     tooltip:{show:false}
   };
   if(exportMode||placement==='bottom'){
@@ -3021,7 +3053,7 @@ function makeLegendOption(keys,c,placement,hasSecondAxis,opt){
     });
   }
   return Object.assign(common,{
-    orient:'vertical',right:hasSecondAxis?64:32,top:'middle',width:158,itemGap:9
+    orient:'vertical',right:hasSecondAxis?64:32,top:'middle',width:158,itemGap:keys.length>12?5:9
   });
 }
 function buildYAxisOption(axisUnits,secondary,visible,axisKeys,c,opt){
@@ -3201,9 +3233,11 @@ function buildPageChartOption(no){
   }
   const legendRight=options.legendPos==='right';
   const legend=makeLegendOption(keys,c,options.legendPos,hasSecondAxis,{exportMode:false,zoomPercent:z});
+  const chartW=(chart.getWidth&&chart.getWidth())||(chart.getDom&&chart.getDom().clientWidth)||1200;
+  const legendLayout=estimateLegendLayout(keys,{exportMode:false,zoomPercent:z},Math.max(320,chartW-66-14));
   const grid=legendRight
     ?{left:hasSecondAxis?78:56,right:hasSecondAxis?256:192,top:36,bottom:58,containLabel:true}
-    :{left:hasSecondAxis?70:56,right:hasSecondAxis?54:24,top:38,bottom:70,containLabel:true};
+    :{left:hasSecondAxis?70:56,right:hasSecondAxis?54:24,top:38,bottom:Math.max(70,26+legendLayout.height+12),containLabel:true};
   return {
     animation:true,
     animationDuration:160,
@@ -3250,6 +3284,10 @@ function buildExportChartOption(no,opt){
   const rangeText=dataRows.length?`${timeFullAt(range.start)} – ${timeFullAt(range.end)} · ${xData.length} 点`:'';
   const subParts=[`${keys.length} 条曲线`,rangeText];
   if(derivedDefs.length)subParts.push(`${derivedDefs.length} 条 ƒx 计算曲线`);
+  const exportLegendOpt={exportMode:true,showValues:true,range};
+  const exportLegend=makeLegendOption(keys,c,'bottom',hasSecondAxis,exportLegendOpt);
+  const exportLegendLayout=estimateLegendLayout(keys,exportLegendOpt,Math.max(320,1400-56-14));
+  const exportGridBottom=Math.max(66,12+exportLegendLayout.height+14);
   return {
     animation:false,
     backgroundColor:c.bg,
@@ -3265,8 +3303,8 @@ function buildExportChartOption(no,opt){
       subtextStyle:{color:c.muted,fontSize:13,fontWeight:400}
     },
     tooltip:{show:false},
-    legend:makeLegendOption(keys,c,'bottom',hasSecondAxis,{exportMode:true,showValues:true,range}),
-    grid:{left:hasSecondAxis?78:68,right:hasSecondAxis?68:32,top:86,bottom:66,containLabel:true},
+    legend:exportLegend,
+    grid:{left:hasSecondAxis?78:68,right:hasSecondAxis?68:32,top:86,bottom:exportGridBottom,containLabel:true},
     xAxis:{
       type:'category',
       boundaryGap:false,
