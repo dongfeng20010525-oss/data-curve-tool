@@ -548,6 +548,8 @@ html.dark .delta-down{color:#34d399}
 .settings-table td{padding:7px 6px;border-bottom:1px solid var(--border);vertical-align:middle;font-size:13px}
 .settings-table td.sys{color:var(--muted);white-space:nowrap}
 .settings-table td.key{font-weight:500;color:var(--title);max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.settings-table th.num,.settings-table td.maxval{text-align:right}
+.settings-table td.maxval{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--title);font-weight:600;min-width:72px}
 .settings-table input[type=text],.settings-table input[type=number],.settings-table select{
   width:100%;min-width:58px;padding:6px 7px;
   border:1px solid var(--border);border-radius:6px;
@@ -978,7 +980,7 @@ body.export-busy .btn.export-all,body.export-busy #exportAllSystemsBtn,body.expo
       <button class="modal-close" type="button" data-close="settingsMask" aria-label="关闭">×</button>
     </div>
     <div class="modal-body">
-      <p class="modal-note">显示值 = 原始值 ÷ 比例（比例 1 表示不换算；例如压力 0.01 MPa 想显示为 kPa，比例填 0.001）。鼠标悬浮提示与坐标轴保留原始小数位，不四舍五入；勾选“第二纵轴”可将曲线移到右侧第二纵坐标。</p>
+      <p class="modal-note">显示值 = 原始值 ÷ 比例（比例 1 表示不换算；例如压力 0.01 MPa 想显示为 kPa，比例填 0.001）。鼠标悬浮提示与坐标轴保留原始小数位，不四舍五入；「最大值」按当前比例换算并以显示值展示，方便对比不同量级后勾选“第二纵轴”移到右侧第二纵坐标。</p>
       <div style="overflow:auto">
         <table class="settings-table">
           <thead>
@@ -990,6 +992,7 @@ body.export-busy .btn.export-all,body.export-busy #exportAllSystemsBtn,body.expo
               <th>线型</th>
               <th>比例</th>
               <th>单位</th>
+              <th class="num" title="当前显示值（原始值 ÷ 比例）的最大值；自动忽略空值与常见无效值">最大值</th>
               <th>第二纵轴</th>
             </tr>
           </thead>
@@ -2272,7 +2275,7 @@ function updateAxisButton(no){
   if(lbl)lbl.innerHTML=html;else btn.innerHTML=html;
   btn.title=cnt>0
     ?`右侧第二纵轴已启用（${cnt} 条曲线）；再次点击：若左右分配与数值量级不一致会先自动重新分组，否则全部移回左轴`
-    :'一键启用右侧第二纵轴：按数值量级自动分组（量级相差 8 倍以上分居左右轴），量级接近时按单位或末条曲线分配';
+    :'一键启用右侧第二纵轴：按数值量级自动分组（量级相差 8 倍以上时，大量级组在左轴、小量级组在右轴），量级接近时按单位或末条曲线分配';
 }
 /* 以显示值的均方根衡量曲线典型量级（自动忽略空值与已过滤的哨兵值） */
 function curveMagnitude(key){
@@ -2290,6 +2293,24 @@ function curveMagnitude(key){
   }
   return n?Math.sqrt(sum/n):0;
 }
+/* 当前显示值（原始值 ÷ 比例）的最大值；自动忽略空值与常见无效值，供曲线设置中比较量级 */
+function curveDisplayMax(key,ratioOverride){
+  const arr=getNumericArray(key);
+  if(!arr||!arr.length)return null;
+  const ratio=Number.isFinite(ratioOverride)&&ratioOverride!==0?ratioOverride:safeRatio(key);
+  let max=-Infinity;
+  for(let i=0;i<arr.length;i++){
+    const v=arr[i];
+    if(v===null||v===undefined)continue;
+    if(SENTINEL_SET.includes(v))continue;
+    const d=v/ratio;
+    if(Number.isFinite(d)&&d>max)max=d;
+  }
+  return Number.isFinite(max)?max:null;
+}
+function formatCurveMax(v){
+  return v===null||v===undefined?'—':trimFloatNumber(Number(v.toPrecision(15)));
+}
 /* 将已选曲线按数值量级排序，在相邻量级差距最大处切成两组；差距不足 8 倍时返回 null */
 function autoScaleAxisSplit(keys){
   if(keys.length<2)return null;
@@ -2304,9 +2325,8 @@ function autoScaleAxisSplit(keys){
     if(ratio>bestRatio){bestRatio=ratio;bestIdx=i;}
   }
   if(bestIdx<1||bestRatio<8)return null;
-  const lowSet=new Set(items.slice(0,bestIdx).map(x=>x.k));
-  // 首次选中的曲线所在组优先留在左轴，另一组放到右轴
-  const leftSet=lowSet.has(keys[0])?lowSet:new Set(items.slice(bestIdx).map(x=>x.k));
+  // 不依赖曲线选择顺序：量大的一组固定放左轴，量小的一组固定放右轴
+  const leftSet=new Set(items.slice(bestIdx).map(x=>x.k));
   const leftKeys=keys.filter(k=>leftSet.has(k));
   const rightKeys=keys.filter(k=>!leftSet.has(k));
   if(!leftKeys.length||!rightKeys.length)return null;
@@ -4500,12 +4520,24 @@ function openSettings(no){
     unit.type='text';unit.placeholder='例如 ℃';unit.value=c.unit||'';unit.dataset.type='unit';
     tdUnit.appendChild(unit);
 
+    const tdMax=document.createElement('td');
+    tdMax.className='maxval';
+    tdMax.title='当前显示值（原始值 ÷ 比例）的最大值，自动忽略空值与常见无效值';
+    const updateMaxCell=()=>{
+      const rv=Number(ratio.value);
+      const r=Number.isFinite(rv)&&rv!==0?rv:1;
+      tdMax.textContent=formatCurveMax(curveDisplayMax(key,r));
+    };
+    updateMaxCell();
+    ratio.addEventListener('input',updateMaxCell);
+    ratio.addEventListener('change',updateMaxCell);
+
     const tdAxis=document.createElement('td');
     const axis=document.createElement('input');
     axis.type='checkbox';axis.checked=c.axis===2;axis.title='勾选后该曲线绘制到右侧第二纵坐标轴';axis.dataset.type='axis';
     tdAxis.appendChild(axis);
 
-    tr.append(tdSystem,tdKey,tdColor,tdWidth,tdDash,tdRatio,tdUnit,tdAxis);
+    tr.append(tdSystem,tdKey,tdColor,tdWidth,tdDash,tdRatio,tdUnit,tdMax,tdAxis);
     tbody.appendChild(tr);
   });
   $('settingsScope').textContent=`· ${no}#系统 · ${keys.length} 条曲线`;
