@@ -945,7 +945,7 @@ body.export-busy .btn.export-all,body.export-busy #exportAllSystemsBtn,body.expo
     <div class="brand">
       <div class="brand-icon" aria-hidden="true"><svg class="icon"><use href="#i-activity"></use></svg></div>
       <div>
-        <h1>数据曲线分析工具 <span class="version-pill">v3.7</span></h1>
+        <h1>数据曲线分析工具 <span class="version-pill">v3.8</span></h1>
         <p class="subtitle">本地解析 CSV / Excel · 数据不上传 · 数据体检、区间统计、ƒx 计算曲线与 Excel 报告导出</p>
       </div>
     </div>
@@ -2306,7 +2306,7 @@ function updateAxisButton(no){
   if(lbl)lbl.innerHTML=html;else btn.innerHTML=html;
   btn.title=cnt>0
     ?`右侧第二纵轴已启用（${cnt} 条曲线）；再次点击：若左右分配与数值量级不一致会先自动重新分组，否则全部移回左轴`
-    :'一键启用右侧第二纵轴：按数值跨度自动分组（把数值范围悬殊的曲线分到左右轴，主曲线组即首条已选曲线所在组留左轴、另一组移右轴），量级接近时按单位或末条曲线分配';
+    :'一键启用右侧第二纵轴：按数值跨度与量级自动分组（支持任意数量曲线，含恒定值曲线；数值范围/量级悬殊的曲线分到左右轴，主曲线组即首条已选曲线所在组留左轴、另一组移右轴），量级接近时按单位或末条曲线分配';
 }
 /* 以显示值的均方根衡量曲线典型量级（自动忽略空值与已过滤的哨兵值） */
 function curveMagnitude(key){
@@ -2383,84 +2383,321 @@ function axisSplitCost(extents){
   }
   return sum;
 }
-/* 按“轴跨度代价最小”自动把已选曲线分成两组（不依赖选择顺序）：
-   - 先只对有波动的曲线（跨度 > 0）做二分；曲线数 ≤16 时枚举全部方案，更多时按跨度排序后枚举连续切分。
-   - 常量曲线（跨度为 0，如固定限频值、固定回油升频转速）不参与二分，再按“放入哪一侧代价增加最小”归组：
-     数值落在轴范围内则不增加代价，优先归入当前跨度更小的组；落到范围外会撑大轴跨度，自动归到能容纳它的组。
-   - 组内轴跨度或均方根量级任一相差达到 8 倍即允许拆轴；两者均不足 8 倍时才视为量级接近。
-     例如 30~40℃ 的温度与 0~210 的阀开度绝对量级仅约 4 倍，但组内轴跨度相差约 19 倍，也会正确分到左右轴。
-   - 分组与选择顺序无关；方位上主曲线组（首条已选曲线所在组）固定左轴，另一组移到右轴。 */
-function autoScaleAxisSplit(keys){
-  if(keys.length<2)return null;
-  const items=[];
-  for(const k of keys){
-    const ext=curveExtent(k);
-    if(!ext)return null;
-    items.push({k,ext,mag:curveMagnitude(k)});
+/* === 通用双纵轴自动分组（v3.8） ===
+   目标：任意数量已选曲线（含 2 条到全部 277 条数值点、含恒定值曲线）都能按数值尺度区分“大/小”：
+   1. 单轴代价 = (该轴总跨度 / 组内曲线自身跨度)^2 之和（参考 Metabase axisCost），并让常量曲线参与轴跨度与最优切分；
+   2. 活动曲线（跨度>0）≤10 条时穷举全部分组；11~16 条时穷举后取代价最小的前 64 组候选再做常量最优分配；
+     >16 条时按跨度/量级/绝对尺度/中心/上下界等多种排序枚举连续切分，并对前 3 组候选做单条移动局部搜索，避免原实现只按跨度排序导致同跨度曲线受选择顺序影响；
+   3. 恒定值曲线（跨度=0）按数值排序后做单调最优切分（低值→A/高值→B 与反向两种方向），与活动曲线一起计算总代价；
+   4. 触发拆轴：最小活动跨度/总跨度 ≤5%（Metabase 的“小曲线被压扁”判据）或两组均方根量级比 ≥3 或两组活动轴跨度比 ≥8；
+   5. 分组与选择顺序无关；主曲线组（首条已选曲线所在组）固定左轴，另一组移右轴。 */
+function axisItemCost(arr){
+  if(!arr.length)return 0;
+  return axisSplitCost(arr.map(x=>x.ext));
+}
+function axisStatsOfItems(arr){
+  let lo=Infinity,hi=-Infinity,S=0,n=0;
+  for(var i=0;i<arr.length;i++){
+    const x=arr[i],sp=x.ext[1]-x.ext[0];
+    if(x.ext[0]<lo)lo=x.ext[0];
+    if(x.ext[1]>hi)hi=x.ext[1];
+    if(sp>0)S+=1/(sp*sp);
+    n++;
   }
-  const active=items.filter(x=>x.ext[1]-x.ext[0]>0);
-  const constants=items.filter(x=>!(x.ext[1]-x.ext[0]>0));
-  if(active.length<2)return null;
-  const costOf=arr=>axisSplitCost(arr.map(x=>x.ext));
-  let best=null;
-  const consider=(A,B)=>{
-    const cost=costOf(A)+costOf(B);
-    if(!best||cost<best.cost)best={cost,A,B};
-  };
-  const n=active.length;
-  if(n<=16){
-    // 固定第 1 条在 A 组，只枚举其余 n-1 条的归属（与枚举全部方案等价，少一半计算）
-    const rest=n-1;
-    const total=1<<rest;
-    for(let mask=0;mask<total-1;mask++){
-      const A=[active[0]],B=[];
-      for(let j=0;j<rest;j++){(mask&(1<<j)?A:B).push(active[j+1]);}
-      consider(A,B);
-    }
-  }else{
-    const sorted=active.slice().sort((a,b)=>(b.ext[1]-b.ext[0])-(a.ext[1]-a.ext[0]));
-    for(let cut=1;cut<sorted.length;cut++)consider(sorted.slice(0,cut),sorted.slice(cut));
+  return n?{lo,hi,span:hi-lo,S,n}:{lo:Infinity,hi:-Infinity,span:0,S:0,n:0};
+}
+function axisCanonicalCompare(a,b){
+  if(b.span!==a.span)return b.span-a.span;
+  if(b.mag!==a.mag)return b.mag-a.mag;
+  if(a.ext[0]!==b.ext[0])return a.ext[0]-b.ext[0];
+  if(a.ext[1]!==b.ext[1])return a.ext[1]-b.ext[1];
+  return a.k<b.k?-1:(a.k>b.k?1:0);
+}
+function axisCanonicalSort(items){
+  return items.slice().sort(axisCanonicalCompare);
+}
+function decodeAxisMask(mask,active){
+  const A=[active[0]],B=[];
+  for(let j=1;j<active.length;j++){
+    if(mask&(1<<(j-1)))A.push(active[j]);else B.push(active[j]);
   }
-  if(!best)return null;
-  const A=best.A.slice(),B=best.B.slice();
+  return [A,B];
+}
+/* 给定活动曲线二分 A/B，求恒定值曲线的最优归组：常量按数值排序后只可能按单调切分
+   分配到两侧（同时尝试低值→A/高值→B 与低值→B/高值→A 两个方向），总代价最小。 */
+function optimizeAxisConstants(A,B,constants){
+  const stA=axisStatsOfItems(A),stB=axisStatsOfItems(B);
+  const m=constants.length;
+  const vals=constants.map(c=>c.ext[0]);
   const EPS=1e-9;
-  for(const x of constants){
-    const baseA=costOf(A),baseB=costOf(B);
-    const deltaA=axisSplitCost(A.map(y=>y.ext).concat([x.ext]))-baseA;
-    const deltaB=axisSplitCost(B.map(y=>y.ext).concat([x.ext]))-baseB;
-    if(deltaA<deltaB-EPS)A.push(x);
-    else if(deltaB<deltaA-EPS)B.push(x);
-    else{
-      // 两侧代价增量相同：归入当前轴跨度更小的一组（不会抬高该轴范围时最划算）
-      const spanA=axisSpan(A.map(y=>y.ext)),spanB=axisSpan(B.map(y=>y.ext));
-      if(spanB<spanA-EPS)B.push(x);else A.push(x);
+  let best=null;
+  function evalAssign(setA,setB){
+    const allA=setA.length>0||A.length>0;
+    const allB=setB.length>0||B.length>0;
+    if(!allA||!allB)return;
+    let loA=stA.n?stA.lo:Infinity,hiA=stA.n?stA.hi:-Infinity;
+    let loB=stB.n?stB.lo:Infinity,hiB=stB.n?stB.hi:-Infinity;
+    if(setA.length){
+      if(setA[0]<loA)loA=setA[0];
+      const mx=setA[setA.length-1];if(mx>hiA)hiA=mx;
+    }
+    if(setB.length){
+      if(setB[0]<loB)loB=setB[0];
+      const mx=setB[setB.length-1];if(mx>hiB)hiB=mx;
+    }
+    const spanA=hiA>loA?hiA-loA:0,spanB=hiB>loB?hiB-loB:0;
+    const cost=spanA*spanA*stA.S+spanB*spanB*stB.S;
+    const tieSpan=spanA+spanB;
+    if(!best||cost<best.cost-EPS||(Math.abs(cost-best.cost)<=EPS&&tieSpan<best.tieSpan-EPS)){
+      best={cost,tieSpan,setA:setA.slice(),setB:setB.slice()};
     }
   }
+  for(let i=0;i<=m;i++){
+    evalAssign(vals.slice(0,i),vals.slice(i));
+    evalAssign(vals.slice(i),vals.slice(0,i));
+  }
+  return best;
+}
+function localSearchAxisSplit(Ainit,Binit){
+  let A=Ainit.slice(),B=Binit.slice();
+  let bestCost=axisItemCost(A)+axisItemCost(B);
+  const EPS=1e-9;
+  for(let pass=0;pass<30;pass++){
+    let bestMove=null,bestC=bestCost;
+    for(const fromA of [true,false]){
+      const src=fromA?A:B,dst=fromA?B:A;
+      if(src.length<=1)continue;
+      for(let idx=0;idx<src.length;idx++){
+        const x=src[idx];
+        const nA=fromA?A.filter((_,j)=>j!==idx):A.concat([x]);
+        const nB=fromA?B.concat([x]):B.filter((_,j)=>j!==idx);
+        const c=axisItemCost(nA)+axisItemCost(nB);
+        if(c<bestC-EPS*Math.max(1,bestC)){bestC=c;bestMove={fromA,x};}
+      }
+    }
+    if(!bestMove)break;
+    if(bestMove.fromA){
+      const i=A.indexOf(bestMove.x);A.splice(i,1);B.push(bestMove.x);
+    }else{
+      const i=B.indexOf(bestMove.x);B.splice(i,1);A.push(bestMove.x);
+    }
+    bestCost=bestC;
+    if(!A.length||!B.length)break;
+  }
+  return {A,B,cost:bestCost};
+}
+function allConstantAxisSplit(constants,keys){
+  const sorted=constants.slice().sort((a,b)=>a.ext[0]-b.ext[0]||(a.k<b.k?-1:(a.k>b.k?1:0)));
+  const vals=sorted.map(c=>c.ext[0]);
+  const totalRange=vals[vals.length-1]-vals[0];
+  if(!(totalRange>0))return null;
+  let maxGap=-1,cutIdx=-1,bestBalance=Infinity;
+  for(let i=1;i<vals.length;i++){
+    const gap=vals[i]-vals[i-1];
+    const balance=Math.abs((i-0.5)-vals.length/2);
+    if(gap>maxGap+1e-9||(Math.abs(gap-maxGap)<=1e-9&&balance<bestBalance)){
+      maxGap=gap;cutIdx=i;bestBalance=balance;
+    }
+  }
+  if(maxGap/totalRange<0.5-1e-9)return null;
+  const low=sorted.slice(0,cutIdx),high=sorted.slice(cutIdx);
   const groupMag=arr=>{
     let sum=0,cnt=0;
     for(const x of arr){if(x.mag>0){sum+=x.mag*x.mag;cnt++;}}
     return cnt?Math.sqrt(sum/cnt):0;
   };
-  const magA=groupMag(A),magB=groupMag(B);
-  const hiMag=Math.max(magA,magB),loMag=Math.min(magA,magB);
-  if(!(hiMag>0))return null;
-  const magRatio=loMag>1e-9?hiMag/loMag:Infinity;
-  // 同时比较两组轴跨度：温度（30~40℃）与阀开度（0~210）绝对量级只差约 4 倍，
-  // 但跨度相差约 19 倍，仅看均方根量级会漏判，导致退化成“只移动最后一条曲线”。
-  const spanA=axisSpan(A.map(x=>x.ext)),spanB=axisSpan(B.map(x=>x.ext));
-  const hiSpan=Math.max(spanA,spanB),loSpan=Math.min(spanA,spanB);
-  const spanRatio=loSpan>1e-9?hiSpan/loSpan:(hiSpan>0?Infinity:1);
-  if(magRatio<8&&spanRatio<8)return null;
-  const gapRatio=Math.max(magRatio,spanRatio);
-  // 分组由代价最小决定，与选择顺序无关；保持主曲线组（首条已选曲线所在组）在左轴，
-  // 避免温度+阀开度场景因阀开度数值更大而把主温度曲线推到右轴。
+  const mA=groupMag(low),mB=groupMag(high);
+  const hiMag=Math.max(mA,mB),loMag=Math.min(mA,mB);
+  let magRatio;
+  if(!(hiMag>1e-9))magRatio=1;
+  else if(loMag>1e-9)magRatio=hiMag/loMag;
+  else{
+    const other=mA>mB?low:high;
+    const otherMax=Math.max(...other.map(x=>Math.abs(x.ext[0])));
+    magRatio=otherMax>=10?Infinity:1;
+  }
+  const spanLow=vals[cutIdx-1]-vals[0];
+  const spanHigh=vals[vals.length-1]-vals[cutIdx];
+  const smallClusterSpan=Math.min(spanLow,spanHigh);
+  const bunched=smallClusterSpan/totalRange<=0.05+1e-9;
+  if(magRatio<3&&!bunched)return null;
   const firstKey=keys[0];
-  const firstGroup=A.some(x=>x.k===firstKey)?A:(B.some(x=>x.k===firstKey)?B:(magA>=magB?A:B));
-  const leftSet=new Set(firstGroup.map(x=>x.k));
+  const lowFirst=low.some(x=>x.k===firstKey);
+  const leftGroup=lowFirst?low:high,rightGroup=lowFirst?high:low;
+  return {
+    leftKeys:keys.filter(k=>leftGroup.some(x=>x.k===k)),
+    rightKeys:keys.filter(k=>rightGroup.some(x=>x.k===k)),
+    ratio:Math.max(bunched?1/Math.max(smallClusterSpan/totalRange,1e-9):1,magRatio)
+  };
+}
+function autoScaleAxisSplit(keys){
+  if(keys.length<2)return null;
+  const EPS=1e-9;
+  const items=[];
+  for(const k of keys){
+    const ext=curveExtent(k);
+    if(!ext)return null;
+    const span=ext[1]-ext[0];
+    items.push({k,ext,mag:curveMagnitude(k),span,active:span>EPS});
+  }
+  const activeRaw=items.filter(x=>x.active);
+  const constantsAll=items.filter(x=>!x.active);
+  const constantsSorted=constantsAll.slice().sort((a,b)=>a.ext[0]-b.ext[0]||(a.k<b.k?-1:(a.k>b.k?1:0)));
+  if(!activeRaw.length)return allConstantAxisSplit(constantsAll,keys);
+  const active=axisCanonicalSort(activeRaw);
+  const n=active.length;
+  let finalBest=null;
+  function pushBest(opt,A,B){
+    if(!opt)return;
+    if(!finalBest||opt.cost<finalBest.opt.cost-EPS||(Math.abs(opt.cost-finalBest.opt.cost)<=EPS&&opt.tieSpan<finalBest.opt.tieSpan-EPS)){
+      finalBest={opt,A,B};
+    }
+  }
+  function evalCandidate(A,B){
+    const opt=optimizeAxisConstants(A,B,constantsSorted);
+    pushBest(opt,A,B);
+  }
+  if(n<=10){
+    const total=1<<(n-1);
+    for(let mask=0;mask<total;mask++){
+      const [A,B]=decodeAxisMask(mask,active);
+      evalCandidate(A,B);
+    }
+  }else{
+    let cands=[];
+    if(n<=16){
+      const total=1<<(n-1);
+      for(let mask=0;mask<total;mask++){
+        let loA=active[0].ext[0],hiA=active[0].ext[1],SA=1/(active[0].span*active[0].span);
+        let loB=Infinity,hiB=-Infinity,SB=0;
+        for(let j=1;j<n;j++){
+          const x=active[j];
+          if(mask&(1<<(j-1))){if(x.ext[0]<loA)loA=x.ext[0];if(x.ext[1]>hiA)hiA=x.ext[1];SA+=1/(x.span*x.span);}
+          else{if(x.ext[0]<loB)loB=x.ext[0];if(x.ext[1]>hiB)hiB=x.ext[1];SB+=1/(x.span*x.span);}
+        }
+        const spanA=hiA-loA,spanB=hiB>loB?hiB-loB:0;
+        cands.push({cost:spanA*spanA*SA+spanB*spanB*SB,kind:'mask',mask});
+      }
+      cands.sort((a,b)=>a.cost-b.cost);
+      cands=cands.slice(0,64);
+    }else{
+      const orders=[];
+      const addOrder=(cmp)=>orders.push(active.slice().sort(cmp));
+      addOrder((a,b)=>(b.span-a.span)||axisCanonicalCompare(a,b));
+      addOrder((a,b)=>(b.mag-a.mag)||axisCanonicalCompare(a,b));
+      addOrder((a,b)=>Math.max(Math.abs(b.ext[0]),Math.abs(b.ext[1]))-Math.max(Math.abs(a.ext[0]),Math.abs(a.ext[1]))||axisCanonicalCompare(a,b));
+      addOrder((a,b)=>((a.ext[0]+a.ext[1])-(b.ext[0]+b.ext[1]))||axisCanonicalCompare(a,b));
+      addOrder((a,b)=>(a.ext[0]-b.ext[0])||axisCanonicalCompare(a,b));
+      addOrder((a,b)=>(a.ext[1]-b.ext[1])||axisCanonicalCompare(a,b));
+      const unique=new Map();
+      const idxMap=new Map(active.map((x,i)=>[x.k,i]));
+      const sigOfSet=set=>{
+        const bits=new Array(n).fill('0');
+        for(const x of set)bits[idxMap.get(x.k)]='1';
+        return bits.join('');
+      };
+      for(const arr of orders){
+        const preLo=new Array(n),preHi=new Array(n),preS=new Array(n);
+        for(let i=0;i<n;i++){
+          const x=arr[i];
+          preLo[i]=i?Math.min(preLo[i-1],x.ext[0]):x.ext[0];
+          preHi[i]=i?Math.max(preHi[i-1],x.ext[1]):x.ext[1];
+          preS[i]=(i?preS[i-1]:0)+1/(x.span*x.span);
+        }
+        let sufLo=Infinity,sufHi=-Infinity,sufS=0;
+        const suf=new Array(n);
+        for(let i=n-1;i>=0;i--){
+          const x=arr[i];
+          sufLo=Math.min(sufLo,x.ext[0]);
+          sufHi=Math.max(sufHi,x.ext[1]);
+          sufS+=1/(x.span*x.span);
+          suf[i]={lo:sufLo,hi:sufHi,S:sufS};
+        }
+        for(let cut=1;cut<n;cut++){
+          const spanA=preHi[cut-1]-preLo[cut-1],spanB=suf[cut].hi-suf[cut].lo;
+          const cost=spanA*spanA*preS[cut-1]+spanB*spanB*suf[cut].S;
+          const A=arr.slice(0,cut);
+          const sig=sigOfSet(A);
+          if(!unique.has(sig)||unique.get(sig).cost>cost)unique.set(sig,{cost,kind:'cut',arr,cut,sig});
+        }
+      }
+      let kept=[...unique.values()].sort((a,b)=>a.cost-b.cost).slice(0,64);
+      const improvedMap=new Map(kept.map(c=>[c.sig,c]));
+      for(const c of kept.slice(0,Math.min(3,kept.length))){
+        const ls=localSearchAxisSplit(c.arr.slice(0,c.cut),c.arr.slice(c.cut));
+        if(ls.cost<c.cost-EPS){
+          const sig=sigOfSet(ls.A);
+          if(!improvedMap.has(sig))improvedMap.set(sig,{cost:ls.cost,kind:'ls',A:ls.A,B:ls.B,sig});
+        }
+      }
+      cands=[...improvedMap.values()].sort((a,b)=>a.cost-b.cost).slice(0,64);
+    }
+    for(const c of cands){
+      if(c.kind==='mask'){
+        const [A,B]=decodeAxisMask(c.mask,active);
+        evalCandidate(A,B);
+      }else if(c.kind==='cut'){
+        evalCandidate(c.arr.slice(0,c.cut),c.arr.slice(c.cut));
+      }else{
+        evalCandidate(c.A,c.B);
+      }
+    }
+    if(constantsSorted.length)evalCandidate(active,[]);
+  }
+  if(!finalBest)return null;
+  const {opt,A,B}=finalBest;
+  const countsA=new Map(),countsB=new Map();
+  for(const v of opt.setA)countsA.set(v,(countsA.get(v)||0)+1);
+  for(const v of opt.setB)countsB.set(v,(countsB.get(v)||0)+1);
+  const constA=[],constB=[];
+  const stA0=axisStatsOfItems(A),stB0=axisStatsOfItems(B);
+  for(const c of constantsSorted){
+    const v=c.ext[0];
+    if((countsA.get(v)||0)>0){constA.push(c);countsA.set(v,countsA.get(v)-1);}
+    else if((countsB.get(v)||0)>0){constB.push(c);countsB.set(v,countsB.get(v)-1);}
+    else if(stA0.n&&v>=stA0.lo&&v<=stA0.hi)constA.push(c);
+    else constB.push(c);
+  }
+  const groupA=A.concat(constA),groupB=B.concat(constB);
+  if(!groupA.length||!groupB.length)return null;
+  const totalSpan=axisSpan(items.map(x=>x.ext));
+  const minActiveSpan=Math.min(...activeRaw.map(x=>x.span));
+  const flattenRatio=minActiveSpan>EPS&&totalSpan>EPS?totalSpan/minActiveSpan:1;
+  const groupMag=arr=>{
+    let sum=0,cnt=0;
+    for(const x of arr){if(x.mag>0){sum+=x.mag*x.mag;cnt++;}}
+    return cnt?Math.sqrt(sum/cnt):0;
+  };
+  const magA=groupMag(groupA),magB=groupMag(groupB);
+  const hiMag=Math.max(magA,magB),loMag=Math.min(magA,magB);
+  let magRatio;
+  if(!(hiMag>EPS))magRatio=1;
+  else if(loMag>EPS)magRatio=hiMag/loMag;
+  else{
+    const zeroGroup=magA<=magB?groupA:groupB,other=magA<=magB?groupB:groupA;
+    const ze=axisStatsOfItems(zeroGroup),oe=axisStatsOfItems(other);
+    const unionLo=Math.min(ze.lo,oe.lo),unionHi=Math.max(ze.hi,oe.hi);
+    const expansion=oe.span>EPS?(unionHi-unionLo)/oe.span:1;
+    // 0 常量若落在另一轴范围内（如 0 与 0~500 同轴），不会带来压扁，不触发拆轴；
+    // 若 0 远离另一轴（如 0 与 1000~1100，合并后轴跨度扩大 11 倍），才按量级差异处理。
+    magRatio=expansion>=3?expansion:1;
+  }
+  const spanActiveA=A.length?axisSpan(A.map(x=>x.ext)):0;
+  const spanActiveB=B.length?axisSpan(B.map(x=>x.ext)):0;
+  const spanRatio=spanActiveA>EPS&&spanActiveB>EPS?Math.max(spanActiveA,spanActiveB)/Math.min(spanActiveA,spanActiveB):1;
+  const flattenTrigger=minActiveSpan>EPS&&totalSpan>EPS&&minActiveSpan/totalSpan<=0.05+1e-9;
+  if(!flattenTrigger&&magRatio<3&&spanRatio<8)return null;
+  const ratio=Math.max(flattenRatio,spanRatio,magRatio);
+  const firstKey=keys[0];
+  let leftGroup=null;
+  if(groupA.some(x=>x.k===firstKey))leftGroup=groupA;
+  else if(groupB.some(x=>x.k===firstKey))leftGroup=groupB;
+  else leftGroup=magA>=magB?groupA:groupB;
+  const leftSet=new Set(leftGroup.map(x=>x.k));
   const leftKeys=keys.filter(k=>leftSet.has(k));
   const rightKeys=keys.filter(k=>!leftSet.has(k));
   if(!leftKeys.length||!rightKeys.length)return null;
-  return {leftKeys,rightKeys,ratio:gapRatio};
+  return {leftKeys,rightKeys,ratio};
 }
 function toggleSecondAxis(no){
   const keys=(selectedKeys[no]||[]).filter(k=>configs[k]&&headers.includes(k));
@@ -2476,8 +2713,12 @@ function toggleSecondAxis(no){
     }else{
       split.leftKeys.forEach(k=>{configs[k].axis=1;});
       split.rightKeys.forEach(k=>{configs[k].axis=2;});
-      const ratioTxt=split.ratio>=100?fmtInt(Math.round(split.ratio)):roundNum(split.ratio,1);
-      msg=`已按数值量级自动分配左右纵轴（约 ${ratioTxt} 倍差距）：主曲线组左轴 ${split.leftKeys.map(displayName).join('、')}；右轴 ${split.rightKeys.map(displayName).join('、')}`;
+      const ratioTxt=Number.isFinite(split.ratio)
+        ?(split.ratio>=100?fmtInt(Math.round(split.ratio)):roundNum(split.ratio,1))
+        :'';
+      msg=ratioTxt
+        ?`已按数值量级自动分配左右纵轴（约 ${ratioTxt} 倍差距）：主曲线组左轴 ${split.leftKeys.map(displayName).join('、')}；右轴 ${split.rightKeys.map(displayName).join('、')}`
+        :`已按数值量级自动分配左右纵轴（量级差距悬殊）：主曲线组左轴 ${split.leftKeys.map(displayName).join('、')}；右轴 ${split.rightKeys.map(displayName).join('、')}`;
     }
   }else if(right.length){
     right.forEach(k=>{configs[k].axis=1;});
