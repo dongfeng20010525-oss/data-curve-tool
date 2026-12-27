@@ -931,7 +931,7 @@ body.export-busy .btn.export-all,body.export-busy #exportAllSystemsBtn,body.expo
     <div class="brand">
       <div class="brand-icon" aria-hidden="true"><svg class="icon"><use href="#i-activity"></use></svg></div>
       <div>
-        <h1>数据曲线分析工具 <span class="version-pill">v3.4</span></h1>
+        <h1>数据曲线分析工具 <span class="version-pill">v3.5</span></h1>
         <p class="subtitle">本地解析 CSV / Excel · 数据不上传 · 数据体检、区间统计、ƒx 计算曲线与 Excel 报告导出</p>
       </div>
     </div>
@@ -2289,7 +2289,7 @@ function updateAxisButton(no){
   if(lbl)lbl.innerHTML=html;else btn.innerHTML=html;
   btn.title=cnt>0
     ?`右侧第二纵轴已启用（${cnt} 条曲线）；再次点击：若左右分配与数值量级不一致会先自动重新分组，否则全部移回左轴`
-    :'一键启用右侧第二纵轴：按数值跨度自动分组（把数值范围悬殊的曲线分到左右轴，量级大的组在左轴、量级小的组在右轴），量级接近时按单位或末条曲线分配';
+    :'一键启用右侧第二纵轴：按数值跨度自动分组（把数值范围悬殊的曲线分到左右轴，主曲线组即首条已选曲线所在组留左轴、另一组移右轴），量级接近时按单位或末条曲线分配';
 }
 /* 以显示值的均方根衡量曲线典型量级（自动忽略空值与已过滤的哨兵值） */
 function curveMagnitude(key){
@@ -2370,8 +2370,9 @@ function axisSplitCost(extents){
    - 先只对有波动的曲线（跨度 > 0）做二分；曲线数 ≤16 时枚举全部方案，更多时按跨度排序后枚举连续切分。
    - 常量曲线（跨度为 0，如固定限频值、固定回油升频转速）不参与二分，再按“放入哪一侧代价增加最小”归组：
      数值落在轴范围内则不增加代价，优先归入当前跨度更小的组；落到范围外会撑大轴跨度，自动归到能容纳它的组。
-   - 两组显示值均方根量级相差不足 8 倍时返回 null（视为量级接近，不强行拆轴）。
-   - 量级大的一组固定左轴，量级小的一组固定右轴。 */
+   - 组内轴跨度或均方根量级任一相差达到 8 倍即允许拆轴；两者均不足 8 倍时才视为量级接近。
+     例如 30~40℃ 的温度与 0~210 的阀开度绝对量级仅约 4 倍，但组内轴跨度相差约 19 倍，也会正确分到左右轴。
+   - 分组与选择顺序无关；方位上主曲线组（首条已选曲线所在组）固定左轴，另一组移到右轴。 */
 function autoScaleAxisSplit(keys){
   if(keys.length<2)return null;
   const items=[];
@@ -2426,13 +2427,23 @@ function autoScaleAxisSplit(keys){
   const magA=groupMag(A),magB=groupMag(B);
   const hiMag=Math.max(magA,magB),loMag=Math.min(magA,magB);
   if(!(hiMag>0))return null;
-  const ratio=loMag>1e-9?hiMag/loMag:Infinity;
-  if(ratio<8)return null;
-  const leftSet=new Set((magA>=magB?A:B).map(x=>x.k));
+  const magRatio=loMag>1e-9?hiMag/loMag:Infinity;
+  // 同时比较两组轴跨度：温度（30~40℃）与阀开度（0~210）绝对量级只差约 4 倍，
+  // 但跨度相差约 19 倍，仅看均方根量级会漏判，导致退化成“只移动最后一条曲线”。
+  const spanA=axisSpan(A.map(x=>x.ext)),spanB=axisSpan(B.map(x=>x.ext));
+  const hiSpan=Math.max(spanA,spanB),loSpan=Math.min(spanA,spanB);
+  const spanRatio=loSpan>1e-9?hiSpan/loSpan:(hiSpan>0?Infinity:1);
+  if(magRatio<8&&spanRatio<8)return null;
+  const gapRatio=Math.max(magRatio,spanRatio);
+  // 分组由代价最小决定，与选择顺序无关；保持主曲线组（首条已选曲线所在组）在左轴，
+  // 避免温度+阀开度场景因阀开度数值更大而把主温度曲线推到右轴。
+  const firstKey=keys[0];
+  const firstGroup=A.some(x=>x.k===firstKey)?A:(B.some(x=>x.k===firstKey)?B:(magA>=magB?A:B));
+  const leftSet=new Set(firstGroup.map(x=>x.k));
   const leftKeys=keys.filter(k=>leftSet.has(k));
   const rightKeys=keys.filter(k=>!leftSet.has(k));
   if(!leftKeys.length||!rightKeys.length)return null;
-  return {leftKeys,rightKeys,ratio};
+  return {leftKeys,rightKeys,ratio:gapRatio};
 }
 function toggleSecondAxis(no){
   const keys=(selectedKeys[no]||[]).filter(k=>configs[k]&&headers.includes(k));
@@ -2449,7 +2460,7 @@ function toggleSecondAxis(no){
       split.leftKeys.forEach(k=>{configs[k].axis=1;});
       split.rightKeys.forEach(k=>{configs[k].axis=2;});
       const ratioTxt=split.ratio>=100?fmtInt(Math.round(split.ratio)):roundNum(split.ratio,1);
-      msg=`已按数值量级自动分配左右纵轴（约 ${ratioTxt} 倍差距）：左轴 ${split.leftKeys.map(displayName).join('、')}；右轴 ${split.rightKeys.map(displayName).join('、')}`;
+      msg=`已按数值量级自动分配左右纵轴（约 ${ratioTxt} 倍差距）：主曲线组左轴 ${split.leftKeys.map(displayName).join('、')}；右轴 ${split.rightKeys.map(displayName).join('、')}`;
     }
   }else if(right.length){
     right.forEach(k=>{configs[k].axis=1;});
