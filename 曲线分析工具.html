@@ -945,7 +945,7 @@ body.export-busy .btn.export-all,body.export-busy #exportAllSystemsBtn,body.expo
     <div class="brand">
       <div class="brand-icon" aria-hidden="true"><svg class="icon"><use href="#i-activity"></use></svg></div>
       <div>
-        <h1>数据曲线分析工具 <span class="version-pill">v3.6</span></h1>
+        <h1>数据曲线分析工具 <span class="version-pill">v3.7</span></h1>
         <p class="subtitle">本地解析 CSV / Excel · 数据不上传 · 数据体检、区间统计、ƒx 计算曲线与 Excel 报告导出</p>
       </div>
     </div>
@@ -1276,6 +1276,8 @@ let stylePreviewBackup=null;
 
 const charts={};
 const hoveredSeriesByNo={};
+const pointerIndexByNo={};
+let keyboardChartNo=-1;
 const $=id=>document.getElementById(id);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
@@ -2107,7 +2109,7 @@ function createSystemPanel(no){
       </div>
     </div>
     <div class="system-body">
-      <div class="chart-box"><div class="chart-drag-tip js-chart-tip">拖横/纵坐标刻度或滑块轨道框选缩放 · 拖蓝色滑块段平移 · 双击重置</div><div id="chart${no}" class="chart" role="img" aria-label="曲线图"></div></div>
+      <div class="chart-box"><div class="chart-drag-tip js-chart-tip">拖横/纵坐标刻度或滑块轨道框选缩放 · 拖蓝色滑块段平移 · 双击重置 · 悬停后按 ←/→ 逐采样点微调指针</div><div id="chart${no}" class="chart" role="img" aria-label="曲线图，悬停后可按左右方向键逐采样点微调指针"></div></div>
       <div class="stats-panel" data-stats="${no}">
         <div class="stats-head">
           <button class="stats-toggle js-stats-toggle" type="button" aria-expanded="true"><span class="arrow">▼</span><span><svg class="icon"><use href="#i-table"></use></svg> 统计分析</span></button>
@@ -3542,11 +3544,84 @@ function bindSeriesHover(no,chart){
     zr.on('globalout',chart.__hoverZrGlobal);
   }
 }
+function bindKeyboardPointer(no,chart){
+  const dom=chart.getDom&&chart.getDom();
+  const zr=chart.getZr();
+  if(!dom||!zr)return;
+  if(chart.__ptrEnter){
+    dom.removeEventListener('pointerenter',chart.__ptrEnter);
+    dom.removeEventListener('pointerleave',chart.__ptrLeave);
+    zr.off('globalout',chart.__ptrZrOut);
+  }
+  if(chart.__ptrMove)zr.off('mousemove',chart.__ptrMove);
+  chart.__ptrEnter=()=>{keyboardChartNo=no;};
+  chart.__ptrLeave=()=>{if(keyboardChartNo===no)keyboardChartNo=-1;};
+  chart.__ptrZrOut=()=>{if(keyboardChartNo===no)keyboardChartNo=-1;};
+  dom.addEventListener('pointerenter',chart.__ptrEnter);
+  dom.addEventListener('pointerleave',chart.__ptrLeave);
+  zr.on('globalout',chart.__ptrZrOut);
+  chart.__ptrMove=e=>{
+    keyboardChartNo=no;
+    if(!e)return;
+    const x=e.offsetX!==undefined?e.offsetX:(e.event&&e.event.offsetX);
+    if(!Number.isFinite(Number(x)))return;
+    try{
+      const v=chart.convertFromPixel({xAxisIndex:0},Number(x));
+      const idx=Math.round(Number(v));
+      if(Number.isInteger(idx)&&idx>=0&&idx<dataRows.length)pointerIndexByNo[no]=idx;
+    }catch(err){}
+  };
+  if(zr.on)zr.on('mousemove',chart.__ptrMove);
+}
+function chartPointerRange(chart){
+  const total=dataRows.length;
+  const z=getXZoomFromChart(chart);
+  const start=Math.max(0,Math.min(total-1,Math.floor(total*z.start/100)));
+  const end=Math.max(start,Math.min(total-1,Math.ceil(total*z.end/100)-1));
+  return {start,end};
+}
+function isTypingTarget(el){
+  if(!el)return false;
+  if(el.isContentEditable)return true;
+  const tag=el.tagName;
+  if(tag==='TEXTAREA'||tag==='SELECT')return true;
+  if(tag==='INPUT'){
+    const type=(el.type||'').toLowerCase();
+    return !['checkbox','radio','button','range','submit','reset'].includes(type);
+  }
+  return false;
+}
+function moveChartPointerByKey(no,delta){
+  const chart=charts[no];
+  if(!chart||!dataRows.length||!chartKeys(no).length)return false;
+  if(options.tooltipMode==='off')return false;
+  const {start,end}=chartPointerRange(chart);
+  if(end<start)return false;
+  let idx=pointerIndexByNo[no];
+  if(!Number.isInteger(idx)||idx<0)idx=delta>0?start:end;
+  else idx=Math.max(start,Math.min(end,idx+delta));
+  pointerIndexByNo[no]=idx;
+  try{
+    const opt=chart.getOption();
+    const seriesIndex=Math.max(0,(opt.series||[]).findIndex(s=>s&&s.type==='line'));
+    chart.dispatchAction({type:'showTip',seriesIndex,dataIndex:idx});
+  }catch(err){}
+  return true;
+}
+window.addEventListener('keydown',e=>{
+  if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;
+  if(e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return;
+  if(document.querySelector('.mask.show'))return;
+  if(isTypingTarget(document.activeElement))return;
+  if(keyboardChartNo<0)return;
+  if(moveChartPointerByKey(keyboardChartNo,e.key==='ArrowRight'?1:-1))e.preventDefault();
+});
 function attachChartInteractions(no,chart){
   chart.off('datazoom');
   chart.on('datazoom',()=>handleDataZoom(no));
   bindAxisBandBrush(no,chart);
   bindSeriesHover(no,chart);
+  bindKeyboardPointer(no,chart);
   try{
     const zr=chart.getZr();
     zr.off('dblclick');
@@ -3557,6 +3632,8 @@ function drawChart(no){
   const chart=charts[no];
   if(!chart)return;
   hoveredSeriesByNo[no]=-1;
+  pointerIndexByNo[no]=-1;
+  if(keyboardChartNo===no)keyboardChartNo=-1;
   const keys=chartKeys(no);
   if(!keys.length){
     zoomState[no]=zoomState[no]||{start:0,end:100};
