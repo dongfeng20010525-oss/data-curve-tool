@@ -1137,6 +1137,8 @@ body.export-busy .btn.export-all,body.export-busy #exportAllSystemsBtn,body.expo
 .stats-table th.sortable-th.sorted-asc::after{content:'▲'}
 .stats-table td.col-num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum";text-align:center}
 .stats-table td.col-num .num-box{display:inline-block;min-width:72px;text-align:right;font-variant-numeric:tabular-nums}
+.stats-table tbody td.col-curve-name{text-align:left;padding-left:14px}
+.stats-table tbody td.col-curve-name .curve-cell{justify-content:flex-start;max-width:none}
 .detail-table-wrap{width:100%;overflow:auto;max-height:390px;border:1px solid var(--border);border-radius:10px;background:var(--panel-bg)}
 .detail-table{min-width:640px;table-layout:fixed}
 .detail-table th{text-align:center}
@@ -1269,7 +1271,7 @@ body.export-busy .btn.export-all,body.export-busy #exportAllSystemsBtn,body.expo
     <div class="brand">
       <div class="brand-icon" aria-hidden="true"><svg class="icon"><use href="#i-activity"></use></svg></div>
       <div>
-        <h1>数据曲线分析工具 <span class="version-pill">v4.0</span></h1>
+        <h1>数据曲线分析工具 <span class="version-pill">v4.1</span></h1>
         <p class="subtitle">本地解析 CSV / Excel · 数据不上传 · 数据体检、区间统计、ƒx 计算曲线与 Excel 报告导出</p>
       </div>
     </div>
@@ -5176,7 +5178,7 @@ function renderStats(no){
     if(c.key==='curve'){
       const swatch=`<span class="curve-swatch" style="background:${escapeHtml(effectiveCurveColor(row.key)||'#64748b')}"></span>`;
       const autoTag=row.auto?'<span class="tag amber" title="未在图中勾选，统计与导出时自动附带">自动附带</span>':'';
-      return `<td><div class="curve-cell">${swatch}<span class="name" title="${escapeHtml(row.key)}">${escapeHtml(row.name)}</span>${row.isDerived?'<span class="tag purple" title="由系统内 ƒx 公式实时生成">ƒx</span>':''}${autoTag}</div></td>`;
+      return `<td class="col-curve-name"><div class="curve-cell">${swatch}<span class="name" title="${escapeHtml(row.key)}">${escapeHtml(row.name)}</span>${row.isDerived?'<span class="tag purple" title="由系统内 ƒx 公式实时生成">ƒx</span>':''}${autoTag}</div></td>`;
     }
     if(c.key==='formula')return `<td class="${c.align==='left'?'col-curve':'col-num'}"><span style="font-family:Consolas,'Courier New',monospace;font-size:13.5px;color:var(--primary)">${escapeHtml(v)}</span></td>`;
     if(c.align==='left')return `<td class="col-curve">${escapeHtml(v)}</td>`;
