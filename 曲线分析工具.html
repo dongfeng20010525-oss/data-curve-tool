@@ -1018,7 +1018,7 @@ body.export-busy .btn.export-all,body.export-busy #exportAllSystemsBtn,body.expo
 #exportHint{text-align:center;font-size:13.5px}
 
 /* 曲线设置表：表头、数据、输入控件统一居中 */
-.settings-table{min-width:820px}
+.settings-table{min-width:740px}
 .settings-table th{padding:9px 6px;text-align:center;font-size:14px}
 .settings-table td{padding:8px 6px;text-align:center;font-size:14.5px}
 .settings-table td.sys,.settings-table td.key{text-align:center}
@@ -1157,7 +1157,7 @@ body.export-busy .btn.export-all,body.export-busy #exportAllSystemsBtn,body.expo
     <div class="brand">
       <div class="brand-icon" aria-hidden="true"><svg class="icon"><use href="#i-activity"></use></svg></div>
       <div>
-        <h1>数据曲线分析工具 <span class="version-pill">v3.10</span></h1>
+        <h1>数据曲线分析工具 <span class="version-pill">v3.11</span></h1>
         <p class="subtitle">本地解析 CSV / Excel · 数据不上传 · 数据体检、区间统计、ƒx 计算曲线与 Excel 报告导出</p>
       </div>
     </div>
@@ -1230,7 +1230,6 @@ body.export-busy .btn.export-all,body.export-busy #exportAllSystemsBtn,body.expo
               <th>线宽</th>
               <th>线型</th>
               <th>比例</th>
-              <th>单位</th>
               <th class="num" title="当前显示值（原始值 ÷ 比例）的最大值；自动忽略空值与常见无效值">最大值</th>
               <th>第二纵轴</th>
             </tr>
@@ -5648,11 +5647,6 @@ function openSettings(no){
     ratio.title='显示值 = 原始值 ÷ 比例';
     tdRatio.appendChild(ratio);
 
-    const tdUnit=document.createElement('td');
-    const unit=document.createElement('input');
-    unit.type='text';unit.placeholder='例如 ℃';unit.value=c.unit||'';unit.dataset.type='unit';
-    tdUnit.appendChild(unit);
-
     const tdMax=document.createElement('td');
     tdMax.className='maxval';
     tdMax.title='当前显示值（原始值 ÷ 比例）的最大值，自动忽略空值与常见无效值';
@@ -5670,7 +5664,7 @@ function openSettings(no){
     axis.type='checkbox';axis.checked=c.axis===2;axis.title='勾选后该曲线绘制到右侧第二纵坐标轴';axis.dataset.type='axis';
     tdAxis.appendChild(axis);
 
-    tr.append(tdSystem,tdKey,tdColor,tdWidth,tdDash,tdRatio,tdUnit,tdMax,tdAxis);
+    tr.append(tdSystem,tdKey,tdColor,tdWidth,tdDash,tdRatio,tdMax,tdAxis);
     tbody.appendChild(tr);
   });
   $('settingsScope').textContent=`· ${no}#系统 · ${keys.length} 条曲线`;
@@ -5706,7 +5700,6 @@ $('applyBtn').onclick=()=>{
         if(configs[key]&&input.value!==configs[key].dash)tempConfigs[key].dashCustom=true;
         return;
       }
-      if(type==='unit'){tempConfigs[key].unit=String(input.value).trim();return;}
     });
   });
   configs=tempConfigs;
