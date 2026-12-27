@@ -2328,17 +2328,21 @@ function curveExtent(key){
   }
   return Number.isFinite(min)&&Number.isFinite(max)?[min,max]:null;
 }
-/* 单个纵轴的分组代价（参考 GitHub 开源项目 Metabase 的 computeSplit / axisCost 思路）：
-   轴总跨度 ÷ 组内每条曲线自身跨度 的平方和。同组曲线跨度越接近，代价越小；
-   把 0~210 的阀开度塞进 0~5300 的转速轴，代价会急剧变大，从而自动被分到另一侧。 */
-function axisSplitCost(extents){
+function axisSpan(extents){
   if(!extents.length)return 0;
   let lo=Infinity,hi=-Infinity;
   for(let i=0;i<extents.length;i++){
     if(extents[i][0]<lo)lo=extents[i][0];
     if(extents[i][1]>hi)hi=extents[i][1];
   }
-  const axisRange=hi-lo;
+  return hi-lo;
+}
+/* 单个纵轴的分组代价（参考 GitHub 开源项目 Metabase 的 computeSplit / axisCost 思路）：
+   轴总跨度 ÷ 组内每条曲线自身跨度 的平方和。同组曲线跨度越接近，代价越小；
+   把 0~210 的阀开度塞进 0~5300 的转速轴，代价会急剧变大，从而自动被分到另一侧。 */
+function axisSplitCost(extents){
+  if(!extents.length)return 0;
+  const axisRange=axisSpan(extents);
   if(!(axisRange>0))return 0;
   let sum=0;
   for(let i=0;i<extents.length;i++){
@@ -2349,7 +2353,9 @@ function axisSplitCost(extents){
   return sum;
 }
 /* 按“轴跨度代价最小”自动把已选曲线分成两组（不依赖选择顺序）：
-   - 曲线数 ≤14 时枚举全部二分方案；更多时按跨度排序后枚举连续切分，避免组合爆炸。
+   - 先只对有波动的曲线（跨度 > 0）做二分；曲线数 ≤16 时枚举全部方案，更多时按跨度排序后枚举连续切分。
+   - 常量曲线（跨度为 0，如固定限频值、固定回油升频转速）不参与二分，再按“放入哪一侧代价增加最小”归组：
+     数值落在轴范围内则不增加代价，优先归入当前跨度更小的组；落到范围外会撑大轴跨度，自动归到能容纳它的组。
    - 两组显示值均方根量级相差不足 8 倍时返回 null（视为量级接近，不强行拆轴）。
    - 量级大的一组固定左轴，量级小的一组固定右轴。 */
 function autoScaleAxisSplit(keys){
@@ -2360,38 +2366,55 @@ function autoScaleAxisSplit(keys){
     if(!ext)return null;
     items.push({k,ext,mag:curveMagnitude(k)});
   }
-  const costOf=(arr)=>axisSplitCost(arr.map(x=>x.ext));
+  const active=items.filter(x=>x.ext[1]-x.ext[0]>0);
+  const constants=items.filter(x=>!(x.ext[1]-x.ext[0]>0));
+  if(active.length<2)return null;
+  const costOf=arr=>axisSplitCost(arr.map(x=>x.ext));
   let best=null;
   const consider=(A,B)=>{
     const cost=costOf(A)+costOf(B);
     if(!best||cost<best.cost)best={cost,A,B};
   };
-  const n=items.length;
-  if(n<=14){
+  const n=active.length;
+  if(n<=16){
     // 固定第 1 条在 A 组，只枚举其余 n-1 条的归属（与枚举全部方案等价，少一半计算）
     const rest=n-1;
     const total=1<<rest;
     for(let mask=0;mask<total-1;mask++){
-      const A=[items[0]],B=[];
-      for(let j=0;j<rest;j++){(mask&(1<<j)?A:B).push(items[j+1]);}
+      const A=[active[0]],B=[];
+      for(let j=0;j<rest;j++){(mask&(1<<j)?A:B).push(active[j+1]);}
       consider(A,B);
     }
   }else{
-    const sorted=items.slice().sort((a,b)=>(b.ext[1]-b.ext[0])-(a.ext[1]-a.ext[0]));
+    const sorted=active.slice().sort((a,b)=>(b.ext[1]-b.ext[0])-(a.ext[1]-a.ext[0]));
     for(let cut=1;cut<sorted.length;cut++)consider(sorted.slice(0,cut),sorted.slice(cut));
   }
   if(!best)return null;
+  const A=best.A.slice(),B=best.B.slice();
+  const EPS=1e-9;
+  for(const x of constants){
+    const baseA=costOf(A),baseB=costOf(B);
+    const deltaA=axisSplitCost(A.map(y=>y.ext).concat([x.ext]))-baseA;
+    const deltaB=axisSplitCost(B.map(y=>y.ext).concat([x.ext]))-baseB;
+    if(deltaA<deltaB-EPS)A.push(x);
+    else if(deltaB<deltaA-EPS)B.push(x);
+    else{
+      // 两侧代价增量相同：归入当前轴跨度更小的一组（不会抬高该轴范围时最划算）
+      const spanA=axisSpan(A.map(y=>y.ext)),spanB=axisSpan(B.map(y=>y.ext));
+      if(spanB<spanA-EPS)B.push(x);else A.push(x);
+    }
+  }
   const groupMag=arr=>{
     let sum=0,cnt=0;
     for(const x of arr){if(x.mag>0){sum+=x.mag*x.mag;cnt++;}}
     return cnt?Math.sqrt(sum/cnt):0;
   };
-  const magA=groupMag(best.A),magB=groupMag(best.B);
+  const magA=groupMag(A),magB=groupMag(B);
   const hiMag=Math.max(magA,magB),loMag=Math.min(magA,magB);
   if(!(hiMag>0))return null;
   const ratio=loMag>1e-9?hiMag/loMag:Infinity;
   if(ratio<8)return null;
-  const leftSet=new Set((magA>=magB?best.A:best.B).map(x=>x.k));
+  const leftSet=new Set((magA>=magB?A:B).map(x=>x.k));
   const leftKeys=keys.filter(k=>leftSet.has(k));
   const rightKeys=keys.filter(k=>!leftSet.has(k));
   if(!leftKeys.length||!rightKeys.length)return null;
