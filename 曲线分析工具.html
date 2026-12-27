@@ -1117,6 +1117,116 @@ body.export-busy .btn.export-all,body.export-busy #exportAllSystemsBtn,body.expo
   .quality-toolbar .btn{flex:1 1 auto}
   .export-style-groups{grid-template-columns:1fr}
 }
+/* ===== v4.0 专业交互与可读性增强（容器居中、正文左对齐、数值等宽） ===== */
+.modal-note{
+  max-width:840px;margin:0 auto 14px;text-align:left;line-height:1.75;text-wrap:pretty;
+}
+.modal-note code,.code-pill{
+  font-family:Consolas,"Cascadia Mono","Courier New",monospace;font-size:.93em;font-weight:600;
+  padding:1px 6px;border-radius:5px;background:var(--tag-bg);color:var(--primary);
+}
+.stat-bar{width:74%;max-width:150px;height:4px;border-radius:99px;background:var(--tag-bg);margin:8px auto 0;overflow:hidden}
+.stat-bar > i{display:block;height:100%;border-radius:99px;transition:width .3s ease}
+.stats-table th.sortable-th{cursor:pointer;user-select:none;padding-right:24px!important}
+.stats-table th.sortable-th:hover{color:var(--primary);background:var(--hover-bg)}
+.stats-table th.sortable-th::after{
+  content:'';display:inline-block;width:12px;position:absolute;right:6px;top:50%;transform:translateY(-50%);
+  font-size:11px;color:var(--primary);line-height:1;
+}
+.stats-table th.sortable-th.sorted-desc::after{content:'▼'}
+.stats-table th.sortable-th.sorted-asc::after{content:'▲'}
+.stats-table td.col-num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum";text-align:center}
+.stats-table td.col-num .num-box{display:inline-block;min-width:72px;text-align:right;font-variant-numeric:tabular-nums}
+.detail-table-wrap{width:100%;overflow:auto;max-height:390px;border:1px solid var(--border);border-radius:10px;background:var(--panel-bg)}
+.detail-table{min-width:640px;table-layout:fixed}
+.detail-table th{text-align:center}
+.detail-table td{text-align:center}
+.detail-table td.col-num{text-align:center;padding-left:8px;padding-right:8px}
+.detail-table td.col-num .num-box{min-width:0;text-align:center}
+.detail-table th:nth-child(1),.detail-table td:nth-child(1){position:sticky;left:0;background:var(--panel-bg);z-index:2;width:60px}
+.detail-table th:nth-child(1){background:var(--table-head);z-index:4;color:var(--muted)}
+.detail-table td:nth-child(1){color:var(--muted);font-variant-numeric:tabular-nums}
+.detail-table th:nth-child(2){position:sticky;left:60px;background:var(--table-head);z-index:3;min-width:0;width:180px;box-shadow:1px 0 0 var(--border)}
+.detail-table td:nth-child(2){position:sticky;left:60px;background:var(--panel-bg);z-index:2;font-variant-numeric:tabular-nums;min-width:0;width:180px;box-shadow:1px 0 0 var(--border)}
+.detail-table tbody tr{cursor:pointer}
+.detail-table tbody tr.detail-active td{background:var(--primary-soft)!important;color:var(--title);font-weight:600}
+.null-cell{color:var(--muted);cursor:help}
+.detail-toolbar{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;padding:0 0 10px;font-size:14px;color:var(--muted)}
+.detail-pager{display:flex;align-items:center;justify-content:center;gap:12px;padding:10px 0 2px;font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.q-capsule-row{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.q-capsule{
+  border:1px solid var(--border);background:var(--panel-bg);color:var(--text);border-radius:999px;
+  padding:5px 13px;font-size:13.5px;font-weight:600;cursor:pointer;transition:all .15s;display:inline-flex;align-items:center;gap:6px;
+}
+.q-capsule b{font-variant-numeric:tabular-nums;color:var(--title)}
+.q-capsule:hover{border-color:var(--primary);color:var(--primary)}
+.q-capsule.active{background:var(--primary);border-color:var(--primary);color:#fff}
+.q-capsule.active b{color:#fff}
+.q-capsule.warn.active{background:#d97706;border-color:#d97706}
+.q-op-cell{white-space:nowrap;text-align:center}
+.q-op-cell .q-target-sys{width:58px;height:28px;padding:2px 4px;font-size:12.5px;border-radius:6px;margin-right:4px;vertical-align:middle}
+.btn.xs{font-size:12.5px;padding:3px 9px;height:28px;border-radius:6px}
+@keyframes panelFlash{0%,100%{box-shadow:0 0 0 0 rgba(37,99,235,0)}30%{box-shadow:0 0 0 5px rgba(37,99,235,.32)}}
+.system-panel.panel-flash{animation:panelFlash 1.4s ease-out 2;border-color:var(--primary)}
+.live-legend{
+  position:absolute;right:64px;top:62px;width:236px;max-height:300px;overflow:auto;z-index:12;
+  background:var(--header-bg);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  border:1px solid var(--border);border-radius:10px;box-shadow:0 6px 22px rgba(15,30,53,.12);padding:8px 10px;font-size:13px;
+}
+.live-legend-head{display:flex;align-items:center;justify-content:space-between;font-weight:700;color:var(--title);font-size:12.5px;margin-bottom:6px;gap:6px}
+.live-legend-head .ll-time{font-weight:500;color:var(--muted);font-size:12px}
+.live-legend-item{display:flex;align-items:center;gap:6px;padding:3px 4px;border-radius:5px;cursor:default;line-height:1.35}
+.live-legend-item:hover,.live-legend-item.hl{background:var(--hover-bg)}
+.live-legend-item .ll-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text)}
+.live-legend-item .ll-ax{font-size:10.5px;padding:0 4px;border-radius:4px;background:var(--tag-bg);color:var(--muted);font-weight:700}
+.live-legend-item .ll-val{font-variant-numeric:tabular-nums;font-weight:700;color:var(--title);white-space:nowrap}
+.cursor-sync-line{position:absolute;width:0;border-left:1.5px dashed var(--primary);opacity:.85;pointer-events:none;z-index:6}
+.chart-box{position:relative}
+.mk-section{border:1px solid var(--border);border-radius:11px;padding:14px 16px;margin-bottom:14px;background:var(--panel-bg)}
+.mk-section h4{margin:0 0 10px;font-size:15.5px;color:var(--title);text-align:center}
+.mk-form-row{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.mk-form-row input[type="text"],.mk-form-row input[type="number"],.mk-form-row select{height:36px;padding:5px 10px;border:1px solid var(--border);border-radius:7px;background:var(--input-bg);color:var(--text);font-size:14px}
+.mk-list{max-height:150px;overflow:auto;margin-top:8px;border-top:1px dashed var(--border);padding-top:6px}
+.mk-item{display:flex;align-items:center;justify-content:center;gap:8px;padding:5px 0;font-size:13.5px;border-bottom:1px solid var(--border)}
+.mk-item:last-child{border-bottom:none}
+.mk-item .mk-time{color:var(--muted);font-variant-numeric:tabular-nums;min-width:80px;text-align:center}
+.mk-item input[type="text"]{height:30px;padding:3px 8px;border:1px solid var(--border);border-radius:6px;background:var(--input-bg);color:var(--text);flex:1;min-width:120px}
+.mk-empty{text-align:center;color:var(--muted);font-size:13.5px;padding:6px 0}
+.preset-item{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;padding:9px 10px;border:1px solid var(--border);border-radius:9px;margin-bottom:8px;background:var(--sub-bg)}
+.preset-item .p-name{font-weight:700;color:var(--title);font-size:14.5px;min-width:120px;text-align:center}
+.preset-item .p-meta{color:var(--muted);font-size:13px}
+.tpl-missing-box{margin:10px auto 0;max-width:800px;padding:10px 14px;border-radius:8px;background:rgba(220,38,38,.08);color:var(--danger);font-size:13.5px;text-align:left;line-height:1.6}
+.dv-fns{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;margin:0 auto 10px}
+.dv-fn-btn{height:30px;min-width:32px;padding:2px 9px;border:1px solid var(--border);border-radius:6px;background:var(--sub-bg);color:var(--title);font-size:13.5px;font-weight:600;cursor:pointer;font-family:Consolas,monospace}
+.dv-fn-btn:hover{border-color:var(--primary);color:var(--primary);background:var(--hover-bg)}
+.dv-templates{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin:0 auto 10px}
+.dv-tpl-btn{height:30px;padding:3px 11px;border:1px dashed var(--drop-border);border-radius:99px;background:var(--drop-bg);color:var(--drop-text);font-size:13px;font-weight:600;cursor:pointer}
+.dv-tpl-btn:hover{border-style:solid;filter:brightness(.97)}
+.dv-picker{position:relative}
+.dv-cand-list{max-height:176px;overflow:auto;border:1px solid var(--border);border-radius:8px;background:var(--panel-bg);margin-top:6px}
+.dv-cand-item{display:block;width:100%;text-align:left;padding:6px 12px;border:none;background:transparent;color:var(--text);font-size:13.5px;cursor:pointer;border-bottom:1px solid var(--border)}
+.dv-cand-item:last-child{border-bottom:none}
+.dv-cand-item:hover,.dv-cand-item.sel{background:var(--hover-bg);color:var(--primary)}
+#derivedMask .form-grid .field.full{grid-column:1/-1;width:100%;max-width:none;justify-self:stretch}
+#derivedMask .dv-picker{width:100%;display:block}
+#dvFieldSearch{box-sizing:border-box;display:block;width:100%;text-align:left}
+.quality-banner .qb-text{max-width:980px;text-align:left;margin:0 auto;text-wrap:pretty}
+/* 导出弹窗：包含内容改为全宽 3 列紧凑网格，避免纵向拉长出内部滚动条 */
+.export-block.format-block{order:1}
+.export-block.scope-block{order:2}
+.export-block.full.include-block{order:3}
+.export-block.chart-style-block{order:4}
+.export-block.include-block .export-options.checks{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 10px;padding:9px 11px}
+.export-block.include-block .exp-opt{padding:4px 8px;border:1px solid var(--border);border-radius:8px;background:var(--panel-bg);align-items:flex-start;gap:7px}
+.export-block.include-block .exp-opt.is-disabled{opacity:.55}
+.export-block.include-block .exp-opt-body{display:flex;flex-direction:column;gap:1px;min-width:0;text-align:left}
+.export-block.include-block .exp-opt-body b{font-size:14px;line-height:1.35}
+.export-block.include-block .export-options .exp-opt-body .opt-note{margin-left:0;font-size:12.5px;line-height:1.38}
+.export-file-line{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;margin:10px auto 0;font-size:13.5px;color:var(--muted);text-align:center;max-width:980px;line-height:1.5}
+.export-file-line .exp-file-tag{font-weight:600;color:var(--title)}
+.export-file-line .export-file-name{font-family:Consolas,"Courier New",monospace;font-weight:600;color:var(--primary);font-size:13.5px;word-break:break-all}
+.export-file-line .file-tip{font-size:12.5px}
+@media(max-width:980px){.export-block.include-block .export-options.checks{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
 
@@ -1151,23 +1261,28 @@ body.export-busy .btn.export-all,body.export-busy #exportAllSystemsBtn,body.expo
   <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0 0 18h1.5a2.5 2.5 0 0 0 0-5H12a2 2 0 0 1 0-4h4a5 5 0 0 0 5-5c0-2.2-4-4-9-4Z"/><circle cx="7.5" cy="10" r="1" fill="currentColor" stroke="none"/><circle cx="10" cy="6.5" r="1" fill="currentColor" stroke="none"/><circle cx="15" cy="6.5" r="1" fill="currentColor" stroke="none"/></symbol>
   <symbol id="i-table" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16"/></symbol>
   <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4.3 1.7c-.8.7-1.8 1.2-1.8 2.3M12 17h.01"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M5 3h12l4 4v14H3V3h2zm2 0v6h9V3M7 21v-7h10v7"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4m0 0h11l-2.5 4L16 12H5"/></symbol>
 </svg>
 <header class="app-header">
   <div class="header-inner">
     <div class="brand">
       <div class="brand-icon" aria-hidden="true"><svg class="icon"><use href="#i-activity"></use></svg></div>
       <div>
-        <h1>数据曲线分析工具 <span class="version-pill">v3.11</span></h1>
+        <h1>数据曲线分析工具 <span class="version-pill">v4.0</span></h1>
         <p class="subtitle">本地解析 CSV / Excel · 数据不上传 · 数据体检、区间统计、ƒx 计算曲线与 Excel 报告导出</p>
       </div>
     </div>
     <div class="header-actions">
+      <button id="undoBtn" class="btn ghost sm icon-only" type="button" title="撤销（Ctrl+Z）" aria-label="撤销" disabled style="font-size:18px;line-height:1">↶</button>
+      <button id="redoBtn" class="btn ghost sm icon-only" type="button" title="重做（Ctrl+Y）" aria-label="重做" disabled style="font-size:18px;line-height:1">↷</button>
       <button id="themeBtn" class="btn ghost sm" type="button" aria-label="切换亮暗主题" title="切换亮/暗主题"></button>
       <button id="derivedBtn" class="btn ghost sm" type="button" title="添加或管理 ƒx 计算曲线（公式派生曲线）"><span aria-hidden="true" style="font-weight:700;font-style:italic">ƒx</span> 计算曲线</button>
       <button id="styleBtn" class="btn ghost sm" type="button" title="配色方案、图例位置、悬浮提示等图表外观设置"><svg class="icon"><use href="#i-palette"></use></svg> 图表外观</button>
       <details id="headerMore" class="menu-details">
-        <summary title="更多操作：模板与源码" aria-label="更多操作"><svg class="icon"><use href="#i-more"></use></svg></summary>
+        <summary title="更多操作：视图模板与预设、导出 HTML 模板、复制页面源码" aria-label="更多操作"><svg class="icon"><use href="#i-more"></use></svg></summary>
         <div class="menu-pop" role="menu">
+          <button id="tplBtn" type="button" title="导入/导出轻量 JSON 视图模板，或管理本机命名预设"><svg class="icon"><use href="#i-save"></use></svg><span>视图模板与预设</span><small>JSON</small></button>
           <button id="exportBtn" type="button" title="保存工具配置为可复用的 HTML 模板（不含监控数据）"><svg class="icon"><use href="#i-file"></use></svg><span>导出复用模板</span><small>不含数据</small></button>
           <button id="copyBtn" type="button" title="复制当前工具页面 HTML 源码"><svg class="icon"><use href="#i-code"></use></svg><span>复制页面源码</span></button>
         </div>
@@ -1200,6 +1315,7 @@ body.export-busy .btn.export-all,body.export-busy #exportAllSystemsBtn,body.expo
     </div>
     <div class="right">
       <label class="switch" title="打开后，缩放任意一个系统的横轴，其他系统同步缩放"><input type="checkbox" id="linkZoomChk"> 联动缩放</label>
+      <label class="switch" title="开启后鼠标悬停某系统图表时，其它系统同步显示同一时刻参考竖线"><input type="checkbox" id="linkCursorChk"> 联动光标</label>
       <label class="switch" title="自动忽略 3276.7、-3276.8、327.67、65535 等常见无效值（如传感器未接入）"><input type="checkbox" id="filterInvalidChk" checked> 过滤无效值</label>
       <button id="exportAllSystemsBtn" class="btn sm" type="button" title="导出全部曲线系统为一个 Excel 工作簿，或导出 HTML 分析报告"><svg class="icon"><use href="#i-package"></use></svg><span>一键导出所有系统</span></button>
       <button id="removeSystemBtn" class="btn ghost sm" type="button" title="减少最后一个曲线系统"><svg class="icon"><use href="#i-minus"></use></svg> 减少系统</button>
@@ -1219,7 +1335,7 @@ body.export-busy .btn.export-all,body.export-busy #exportAllSystemsBtn,body.expo
       <button class="modal-close" type="button" data-close="settingsMask" aria-label="关闭">×</button>
     </div>
     <div class="modal-body">
-      <p class="modal-note">显示值 = 原始值 ÷ 比例（比例 1 表示不换算；例如压力 0.01 MPa 想显示为 kPa，比例填 0.001）。鼠标悬浮提示与坐标轴保留原始小数位，不四舍五入；「最大值」按当前比例换算并以显示值展示，方便对比不同量级后勾选“第二纵轴”移到右侧第二纵坐标。</p>
+      <p class="modal-note">显示值 = 原始值 ÷ 比例（比例 1 表示不换算；例如压力 0.01 MPa 想显示为 kPa，比例填 <code>0.001</code>）。鼠标悬浮提示与坐标轴保留原始小数位，不四舍五入；「最大值」按当前比例换算并以显示值展示，方便对比不同量级后勾选“第二纵轴”移到右侧第二纵坐标。</p>
       <div style="overflow:auto">
         <table class="settings-table">
           <thead>
@@ -1271,16 +1387,17 @@ body.export-busy .btn.export-all,body.export-busy #exportAllSystemsBtn,body.expo
         <table class="quality-table">
           <thead>
             <tr>
-              <th>字段名</th>
+              <th data-qsort="name" class="q-sort-th" style="cursor:pointer">字段名</th>
               <th>类型</th>
-              <th>有效点</th>
-              <th>无效 / 空</th>
-              <th>去重值</th>
-              <th>最小值</th>
-              <th>最大值</th>
-              <th>平均值</th>
+              <th data-qsort="validCount" class="q-sort-th" style="cursor:pointer">有效点</th>
+              <th data-qsort="invalidCount" class="q-sort-th" style="cursor:pointer">无效 / 空</th>
+              <th data-qsort="distinct" class="q-sort-th" style="cursor:pointer">去重值</th>
+              <th data-qsort="min" class="q-sort-th" style="cursor:pointer">最小值</th>
+              <th data-qsort="max" class="q-sort-th" style="cursor:pointer">最大值</th>
+              <th data-qsort="mean" class="q-sort-th" style="cursor:pointer">平均值</th>
               <th>状态</th>
               <th>示例 / 备注</th>
+              <th>操作</th>
             </tr>
           </thead>
           <tbody id="qualityBody"></tbody>
@@ -1303,10 +1420,29 @@ body.export-busy .btn.export-all,body.export-busy #exportAllSystemsBtn,body.expo
     </div>
     <div class="modal-body">
       <p class="modal-note">
-        用 <b>[字段名]</b> 引用数据列，支持 <b>+ - * / ( )</b> 以及函数 <b>abs / sqrt / min / max / round</b>。
-        例如：<b>[平均回风温度] - [平均送风温度]</b>、<b>[1-排气压力Pc] * 1000</b>。计算曲线会自动跟随“过滤无效值”设置。
+        用 <code>[字段名]</code> 引用数据列，支持 <code>+ - * / ( )</code>、函数 <code>abs / sqrt / min / max / round</code> 与 <code>ma([字段], N)</code> N 点移动平均（窗口内忽略无效值，取已有有效点平均，全无效时为无效点）。例如 <code>[平均回风温度] - [平均送风温度]</code>。计算曲线自动跟随「过滤无效值」设置并计入统计与导出。
       </p>
       <div id="derivedList" class="derived-list"></div>
+      <div class="dv-templates">
+        <span style="font-size:13px;color:var(--muted)">常用模板：</span>
+        <button type="button" class="dv-tpl-btn" data-dvtpl="diff">送回风温差</button>
+        <button type="button" class="dv-tpl-btn" data-dvtpl="pres">压差计算</button>
+        <button type="button" class="dv-tpl-btn" data-dvtpl="kpa">压力 kPa 换算</button>
+        <button type="button" class="dv-tpl-btn" data-dvtpl="ma">5 点移动平均</button>
+      </div>
+      <div class="dv-fns">
+        <button type="button" class="dv-fn-btn" data-dvins="+">+</button>
+        <button type="button" class="dv-fn-btn" data-dvins="-">-</button>
+        <button type="button" class="dv-fn-btn" data-dvins="*">×</button>
+        <button type="button" class="dv-fn-btn" data-dvins="/">÷</button>
+        <button type="button" class="dv-fn-btn" data-dvins="( )">( )</button>
+        <button type="button" class="dv-fn-btn" data-dvins="abs()">abs()</button>
+        <button type="button" class="dv-fn-btn" data-dvins="sqrt()">sqrt()</button>
+        <button type="button" class="dv-fn-btn" data-dvins="min()">min()</button>
+        <button type="button" class="dv-fn-btn" data-dvins="max()">max()</button>
+        <button type="button" class="dv-fn-btn" data-dvins="round()">round()</button>
+        <button type="button" class="dv-fn-btn" data-dvins="ma()">ma()</button>
+      </div>
       <div class="form-grid">
         <div class="field">
           <label for="dvName">曲线名称</label>
@@ -1316,13 +1452,16 @@ body.export-busy .btn.export-all,body.export-busy #exportAllSystemsBtn,body.expo
           <label for="dvUnit">单位（可选）</label>
           <input id="dvUnit" type="text" placeholder="如：℃" maxlength="12" autocomplete="off">
         </div>
-        <div class="field">
+        <div class="field full">
           <label for="dvExpr">公式</label>
-          <input id="dvExpr" type="text" placeholder="[平均回风温度] - [平均送风温度]" autocomplete="off" spellcheck="false">
+          <input id="dvExpr" type="text" placeholder="[平均回风温度] - [平均送风温度]" autocomplete="off" spellcheck="false" style="width:100%;font-family:Consolas,monospace">
         </div>
-        <div class="field">
-          <label for="dvPicker">插入字段</label>
-          <select id="dvPicker"><option value="">选择字段…</option></select>
+        <div class="field full">
+          <label for="dvFieldSearch">搜索并插入字段（点击候选或按回车插入到公式光标处）</label>
+          <div id="dvPicker" class="dv-picker">
+            <input id="dvFieldSearch" type="text" placeholder="输入关键字过滤字段，如「排气」「回风」…" autocomplete="off" style="width:100%;height:38px;padding:5px 10px;border:1px solid var(--border);border-radius:7px;background:var(--input-bg);color:var(--text)">
+            <div id="dvCandList" class="dv-cand-list hidden"></div>
+          </div>
         </div>
         <div id="dvPreview" class="derived-preview">输入公式后显示校验结果与预览</div>
       </div>
@@ -1330,6 +1469,90 @@ body.export-busy .btn.export-all,body.export-busy #exportAllSystemsBtn,body.expo
     <div class="modal-footer">
       <button class="btn ghost sm" type="button" data-close="derivedMask">关闭</button>
       <button id="dvAddBtn" class="btn sm" type="button">添加曲线</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 事件标注与参考线弹窗 ===== -->
+<div id="markMask" class="mask">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>事件标注与参考线</h2>
+      <button class="modal-close" type="button" data-close="markMask" aria-label="关闭">×</button>
+    </div>
+    <div class="modal-body">
+      <p class="modal-note">事件标注以竖向虚线标记关键实验时刻（如负载阶跃、启停）；阈值线与目标区间带按指定纵轴绘制，帮助直观判断超调与稳态。按 <code>M</code> 键可在当前时间指针处快速打标。标注会随视图模板保存，并可随报告图导出。</p>
+      <div class="mk-section">
+        <h4>事件标注（竖向虚线）</h4>
+        <div class="mk-form-row">
+          <input type="text" id="mkLabelInput" placeholder="标注说明，如：负载 50%→100%" style="min-width:230px">
+          <button type="button" id="mkAddBtn" class="btn sm">在当前指针位置添加</button>
+          <button type="button" id="mkAutoBtn" class="btn ghost sm" title="自动找出当前系统所有曲线中绝对单步跳变最大的时刻">标记最大单步跳变点</button>
+        </div>
+        <div id="mkList" class="mk-list"></div>
+      </div>
+      <div class="mk-section">
+        <h4>水平阈值参考线</h4>
+        <div class="mk-form-row">
+          <input type="number" id="rlValInput" step="any" placeholder="数值，如 40">
+          <select id="rlAxisSel"><option value="1">左纵轴</option><option value="2">右纵轴</option></select>
+          <input type="text" id="rlLabelInput" placeholder="名称（可选）" style="width:130px">
+          <button type="button" id="rlAddBtn" class="btn sm">添加阈值线</button>
+        </div>
+        <div id="rlList" class="mk-list"></div>
+      </div>
+      <div class="mk-section" style="margin-bottom:0">
+        <h4>目标区间带（色带）</h4>
+        <div class="mk-form-row">
+          <input type="number" id="bdLowInput" step="any" placeholder="下限，如 39.5">
+          <input type="number" id="bdHighInput" step="any" placeholder="上限，如 40.5">
+          <select id="bdAxisSel"><option value="1">左纵轴</option><option value="2">右纵轴</option></select>
+          <input type="text" id="bdLabelInput" placeholder="名称，如 回风目标带" style="width:140px">
+          <button type="button" id="bdAddBtn" class="btn sm">添加区间带</button>
+        </div>
+        <div id="bdList" class="mk-list"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <span id="markScopeHint" class="hint"></span>
+      <button class="btn sm" type="button" data-close="markMask">完成</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 视图模板与预设弹窗 ===== -->
+<div id="tplMask" class="mask">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>视图模板与命名预设</h2>
+      <button class="modal-close" type="button" data-close="tplMask" aria-label="关闭">×</button>
+    </div>
+    <div class="modal-body">
+      <p class="modal-note">视图模板只保存曲线勾选、左右轴、比例、颜色、ƒx 公式、事件标注与图表外观配置（几 KB JSON，<b>不含监控数据</b>）。导入时当前 CSV 中不存在的曲线会自动跳过并列出清单。本机预设保存在当前浏览器 localStorage，最多 20 套。</p>
+      <div class="mk-section">
+        <h4>JSON 视图模板文件（可跨电脑分享）</h4>
+        <div class="mk-form-row">
+          <input type="text" id="tplNameInput" placeholder="模板 / 预设名称，如：负载突变复盘" value="我的曲线方案" style="min-width:250px">
+        </div>
+        <div class="mk-form-row">
+          <button type="button" id="exportJsonTplBtn" class="btn sm">导出 JSON 模板</button>
+          <button type="button" id="importJsonTplBtn" class="btn ghost sm">从 JSON 文件导入</button>
+          <button type="button" id="copyJsonTplBtn" class="btn ghost sm">复制模板 JSON</button>
+        </div>
+      </div>
+      <div class="mk-section" style="margin-bottom:0">
+        <h4>本机命名预设（一键切换常用曲线组合）</h4>
+        <div class="mk-form-row">
+          <button type="button" id="savePresetBtn" class="btn sm">将当前配置保存为预设</button>
+        </div>
+        <div id="presetList" class="mk-list" style="max-height:220px"></div>
+      </div>
+      <div id="tplResultBox"></div>
+      <input type="file" id="importJsonFileInput" accept=".json,application/json" style="display:none">
+    </div>
+    <div class="modal-footer">
+      <span class="hint">同名 CSV 字段会自动匹配；不同实验文件间切换最实用</span>
+      <button class="btn sm" type="button" data-close="tplMask">关闭</button>
     </div>
   </div>
 </div>
@@ -1383,6 +1606,33 @@ body.export-busy .btn.export-all,body.export-busy #exportAllSystemsBtn,body.expo
           </label>
           <span class="field-hint">图例显示当前缩放区间内末值；曲线名过长时自动省略。</span>
         </div>
+        <div class="field full check-field">
+          <label class="checkbox-row" for="wheelYZoomChk">
+            <input type="checkbox" id="wheelYZoomChk"> <span>主图区滚轮与拖动直接缩放/平移纵轴</span>
+          </label>
+          <span class="field-hint">默认关闭：主图区滚轮与拖动只作用于时间横轴（可用左右滑块、轴带框选或 Shift+滚轮缩放纵轴）。开启后恢复纵轴随滚轮缩放。</span>
+        </div>
+        <div class="field">
+          <label for="connectNullSpanSel">无效值连线跨度</label>
+          <select id="connectNullSpanSel">
+            <option value="0">不连接（默认，保持真实断点）</option>
+            <option value="3">最多跨 3 个无效点插值连线</option>
+            <option value="10">最多跨 10 个无效点插值连线</option>
+          </select>
+          <span class="field-hint">仅改变屏幕绘图连线；插值点悬浮提示标「插值」，统计与导出仍按原始数据计算。</span>
+        </div>
+        <div class="field full check-field">
+          <label class="checkbox-row" for="liveLegendChk">
+            <input type="checkbox" id="liveLegendChk"> <span>显示光标实时读数面板</span>
+          </label>
+          <span class="field-hint">在图表右上角浮动显示各曲线当前时刻读数；鼠标移出后显示区间末值，悬停面板行可高亮对应曲线。</span>
+        </div>
+        <div class="field full check-field">
+          <label class="checkbox-row" for="linkCursorTipChk">
+            <input type="checkbox" id="linkCursorTipChk"> <span>「联动光标」开启时同时弹出其它系统的数值提示框</span>
+          </label>
+          <span class="field-hint">默认只同步十字参考竖线，画面更干净；勾选后其它系统同步弹出完整 tooltip。</span>
+        </div>
       </div>
     </div>
     <div class="modal-footer">
@@ -1429,10 +1679,11 @@ const MAX_SYSTEMS=10;
 const MIN_SYSTEMS=1;
 const LINE_TYPES={solid:'实线',dashed:'虚线',dotted:'点线'};
 const DEFAULT_EXPORT_SETTINGS={
-  format:'xlsx',scope:'stats',chart:true,chartType:'image',info:true,stats:true,interval:true,derived:true,overview:true,
+  format:'xlsx',scope:'stats',chart:true,chartType:'image',info:true,stats:true,interval:true,derived:true,overview:true,annotations:true,
   resolution:'hd',exportTheme:'light'
 };
-const DEFAULT_CHART_STYLE={palette:'default',legendPos:'bottom',tooltipMode:'all',tooltipSort:'none',legendValues:true};
+const DEFAULT_CHART_STYLE={palette:'default',legendPos:'bottom',tooltipMode:'all',tooltipSort:'none',legendValues:true,wheelYZoom:false,connectNullSpan:0,liveLegend:false};
+const PRESET_STORAGE_KEY='curveToolViewPresetsV1';
 const SIMPLE_STATS_COLS=['curve','last','min','max','mean','std','range','jump','valid'];
 
 const CATEGORIES=[
@@ -1468,11 +1719,25 @@ let systemCount=2;
 let systemNames={};          // no -> 自定义系统名称（空 = 默认“曲线系统”）
 let currentTheme='light';
 let options={
-  filterInvalid:true,linkZoom:false,
+  filterInvalid:true,linkZoom:false,linkCursor:false,
   palette:'default',legendPos:'bottom',tooltipMode:'all',tooltipSort:'none',legendValues:true,
-  statsMode:'simple',statsCols:SIMPLE_STATS_COLS.slice(),
+  wheelYZoom:false,connectNullSpan:0,liveLegend:false,
+  statsMode:'simple',statsCols:SIMPLE_STATS_COLS.slice(),statsSort:{key:'',dir:0},
   exportSettings:clone(DEFAULT_EXPORT_SETTINGS)
 };
+/* v4.0 共享状态 */
+let annotations=[];          // [{id,index,timeKey,label}]
+let refLines=[];             // [{id,value,axis,color,label}]
+let refBands=[];             // [{id,low,high,axis,label}]
+let markTargetNo=1;
+let markSeq=1;
+const undoStack=[], redoStack=[];
+let historyBusy=false;
+let syncingCursor=false;
+let linkCursorBound=false;
+const liveCursorIndexByNo={};
+const detailStateByNo={};
+let pendingChunkRows=null;
 let linkedZoom=null;
 let zoomState={};             // no -> {start,end}
 let currentFileName='';
@@ -1568,7 +1833,15 @@ function normalizeChartOptions(){
   if(!['light','page'].includes(es.exportTheme))es.exportTheme='light';
   if(!['image','editable'].includes(es.chartType))es.chartType='image';
   ['chart','info','stats','interval','derived','overview'].forEach(k=>{es[k]=es[k]!==false;});
+  es.annotations=es.annotations!==false;
   options.exportSettings=es;
+  options.wheelYZoom=!!options.wheelYZoom;
+  options.liveLegend=!!options.liveLegend;
+  options.linkCursor=!!options.linkCursor;
+  options.connectNullSpan=[0,3,10].includes(Number(options.connectNullSpan))?Number(options.connectNullSpan):0;
+  const ss=options.statsSort&&typeof options.statsSort==='object'?options.statsSort:{};
+  options.statsSort={key:String(ss.key||''),dir:(Number(ss.dir)===1||Number(ss.dir)===-1)?Number(ss.dir):0};
+  if(!options.statsSort.key)options.statsSort.dir=0;
 }
 function setBtnBusy(btn,busy,text){
   if(!btn)return;
@@ -1770,17 +2043,10 @@ function cleanHeaderText(v){
   return String(v===null||v===undefined?'':v).replace(/^\uFEFF/,'').trim();
 }
 
-function matrixToDataset(matrix,fileName){
-  if(!Array.isArray(matrix)||!matrix.length)throw new Error('文件内容为空');
-  const nonEmptyRows=matrix.filter(r=>Array.isArray(r)&&r.some(c=>String(c===null||c===undefined?'':c).trim()!==''));
-  if(nonEmptyRows.length<2)throw new Error('文件中没有可用数据行');
-  const rawHeader=nonEmptyRows[0]||[];
-  const dataMatrix=nonEmptyRows.slice(1);
+function cleanMatrixHeader(rawHeader,dataMatrix,notes){
   const width=Math.max(rawHeader.length,1);
   const names=[];
   const seen={};
-  const notes={renamed:[],dropped:[],rawColumnCount:rawHeader.length,rawRowCount:dataMatrix.length};
-
   for(let i=0;i<width;i++){
     let name=cleanHeaderText(rawHeader[i]);
     const hasData=dataMatrix.some(r=>String(r[i]===null||r[i]===undefined?'':r[i]).trim()!=='');
@@ -1798,8 +2064,18 @@ function matrixToDataset(matrix,fileName){
     }
     names.push(name);
   }
+  return names;
+}
+function matrixToDataset(matrix,fileName){
+  if(!Array.isArray(matrix)||!matrix.length)throw new Error('文件内容为空');
+  const nonEmptyRows=matrix.filter(r=>Array.isArray(r)&&r.some(c=>String(c===null||c===undefined?'':c).trim()!==''));
+  if(nonEmptyRows.length<2)throw new Error('文件中没有可用数据行');
+  const rawHeader=nonEmptyRows[0]||[];
+  const dataMatrix=nonEmptyRows.slice(1);
+  const notes={renamed:[],dropped:[],rawColumnCount:rawHeader.length,rawRowCount:dataMatrix.length};
+  const names=cleanMatrixHeader(rawHeader,dataMatrix,notes);
 
-  const rows=dataMatrix.map(r=>{
+  const rows=(pendingChunkRows&&pendingChunkRows.rowCount===dataMatrix.length)?pendingChunkRows.rows:dataMatrix.map(r=>{
     const o={};
     names.forEach((name,i)=>{
       if(!name)return;
@@ -1809,6 +2085,7 @@ function matrixToDataset(matrix,fileName){
     });
     return o;
   });
+  pendingChunkRows=null;
 
   const columns=names.filter(Boolean);
   if(!columns.length)throw new Error('未识别到有效字段名');
@@ -1821,13 +2098,50 @@ function matrixToDataset(matrix,fileName){
   buildTimeInfo();
   valueCache=new Map();
   derivedCache={};
-  recomputeDerived();
   baseNumericHeaders=buildBaseNumericHeaders();
   headers=baseNumericHeaders.concat(derivedDefs.map(d=>d.name));
+  recomputeDerived();
 }
 
 function buildBaseNumericHeaders(){
   return allColumns.filter(name=>name!==xKey&&columnMeta[name]&&columnMeta[name].type==='numeric');
+}
+
+/* 超大 CSV 分片构建行对象，避免 10 万行 × 300 列一次性冻结主线程 */
+async function prepareChunkedRowsIfLarge(matrix,fileName){
+  pendingChunkRows=null;
+  if(!Array.isArray(matrix))return;
+  const nonEmptyRows=matrix.filter(r=>Array.isArray(r)&&r.some(c=>String(c===null||c===undefined?'':c).trim()!==''));
+  if(nonEmptyRows.length<=20002)return;
+  const rawHeader=nonEmptyRows[0]||[];
+  const dataMatrix=nonEmptyRows.slice(1);
+  const width=Math.max(rawHeader.length,1);
+  const tmpNotes={renamed:[],dropped:[]};
+  const names=cleanMatrixHeader(rawHeader,dataMatrix,tmpNotes);
+  const rows=new Array(dataMatrix.length);
+  const total=dataMatrix.length;
+  const dropSub=$('dropSub');
+  document.body.classList.add('export-busy');
+  try{
+    for(let start=0;start<total;start+=5000){
+      const end=Math.min(total,start+5000);
+      for(let r=start;r<end;r++){
+        const src=dataMatrix[r]||[],o={};
+        names.forEach((name,i)=>{
+          if(!name)return;
+          let v=src[i];
+          if(typeof v==='string')v=v.trim();
+          o[name]=v===undefined||v===null?'':v;
+        });
+        rows[r]=o;
+      }
+      if(dropSub)dropSub.textContent=`正在本地分片解析大文件：已整理 ${fmtInt(end)} / ${fmtInt(total)} 行（不卡死页面）…`;
+      await sleep(0);
+    }
+    pendingChunkRows={rowCount:dataMatrix.length,rows};
+  }finally{
+    document.body.classList.remove('export-busy');
+  }
 }
 
 function buildColumnMeta(){
@@ -2017,7 +2331,7 @@ function compileExpression(expr,validRefs){
       if(!(peek().t==='op'&&peek().v==='('))throw new Error(`未知标识符「${tk.v}」：引用字段请写成 [字段名]`);
       pos++;
       const fn=tk.v.toLowerCase();
-      if(!['abs','sqrt','min','max','round'].includes(fn))throw new Error(`不支持的函数「${tk.v}」（支持 abs / sqrt / min / max / round）`);
+      if(!['abs','sqrt','min','max','round','ma'].includes(fn))throw new Error(`不支持的函数「${tk.v}」（支持 abs / sqrt / min / max / round / ma）`);
       const args=[];
       if(isOp(peek(),')')){pos++;}
       else{
@@ -2029,6 +2343,7 @@ function compileExpression(expr,validRefs){
         }
       }
       if(!args.length)throw new Error(`函数 ${tk.v} 缺少参数`);
+      if(fn==='ma'&&args.length!==2)throw new Error('移动平均函数 ma 需要 2 个参数：ma([字段], N)');
       return {t:'call',name:fn,args};
     }
     if(isOp(tk,'(')){
@@ -2073,6 +2388,17 @@ function evalNode(node,rowIdx){
       return NaN;
     }
     case 'call':{
+      if(node.name==='ma'){
+        const win=Math.round(Number(evalNode(node.args[1],rowIdx)));
+        if(!Number.isFinite(win)||win<1)return NaN;
+        const span=Math.min(win,500);
+        let s=0,c=0;
+        for(let j=Math.max(0,rowIdx-span+1);j<=rowIdx;j++){
+          const v=evalNode(node.args[0],j);
+          if(Number.isFinite(v)){s+=v;c++;}
+        }
+        return c>0?s/c:NaN;
+      }
       const vals=node.args.map(a=>evalNode(a,rowIdx));
       if(vals.some(v=>!Number.isFinite(v)))return NaN;
       switch(node.name){
@@ -2101,7 +2427,8 @@ function validRefsForDerived(extraName){
 function recomputeDerived(){
   derivedCache={};
   if(!dataRows.length)return;
-  const numericSet=new Set(baseNumericHeaders.length?baseNumericHeaders:buildBaseNumericHeaders());
+  // 始终基于当前数据集的 columnMeta 实时求基础数值列，避免沿用上一份文件缓存的 baseNumericHeaders
+  const numericSet=new Set(buildBaseNumericHeaders());
   derivedDefs.forEach(def=>{
     try{
       const valid=new Set([...numericSet,...Object.keys(derivedCache)]);
@@ -2211,6 +2538,40 @@ function themeColorsFor(theme){
     primary:dark?'#3b82f6':'#2563eb'
   };
 }
+/* C2：暗色主题下自动默认色板提亮（手动改色 colorCustom 不动，不改存储原值） */
+function adjustHexForDark(hex){
+  if(typeof hex!=='string'||!/^#[0-9a-fA-F]{6}$/.test(hex))return hex;
+  const r=parseInt(hex.slice(1,3),16)/255,g=parseInt(hex.slice(3,5),16)/255,b=parseInt(hex.slice(5,7),16)/255;
+  const max=Math.max(r,g,b),min=Math.min(r,g,b);
+  let h=0,s=0,l=(max+min)/2;
+  if(max!==min){
+    const d=max-min;
+    s=l>0.5?d/(2-max-min):d/(max+min);
+    switch(max){
+      case r:h=(g-b)/d+(g<b?6:0);break;
+      case g:h=(b-r)/d+2;break;
+      default:h=(r-g)/d+4;
+    }
+    h/=6;
+  }
+  if(l>=0.5)return hex;
+  l=Math.min(0.72,l+0.18);
+  const hue2rgb=(p,q,t)=>{
+    if(t<0)t+=1;if(t>1)t-=1;
+    if(t<1/6)return p+(q-p)*6*t;
+    if(t<1/2)return q;
+    if(t<2/3)return p+(q-p)*(2/3-t)*6;
+    return p;
+  };
+  const q=l<0.5?l*(1+s):l+s-l*s,p=2*l-q;
+  const toHex=v=>Math.round(v*255).toString(16).padStart(2,'0');
+  return `#${toHex(hue2rgb(p,q,h+1/3))}${toHex(hue2rgb(p,q,h))}${toHex(hue2rgb(p,q,h-1/3))}`;
+}
+function effectiveCurveColor(key){
+  const cfg=configs[key];
+  if(!cfg)return '#2563eb';
+  return (!cfg.colorCustom&&currentTheme==='dark')?adjustHexForDark(cfg.color):cfg.color;
+}
 function applyTheme(theme){
   currentTheme=theme==='dark'?'dark':'light';
   document.documentElement.classList.toggle('dark',currentTheme==='dark');
@@ -2252,6 +2613,7 @@ function updateSystemToolbar(){
   $('addSystemBtn').disabled=systemCount>=MAX_SYSTEMS;
   $('removeSystemBtn').disabled=systemCount<=MIN_SYSTEMS;
   $('linkZoomChk').checked=!!options.linkZoom;
+  if($('linkCursorChk'))$('linkCursorChk').checked=!!options.linkCursor;
   $('filterInvalidChk').checked=options.filterInvalid!==false;
   let hint=`当前 ${systemCount} / ${MAX_SYSTEMS} 个系统`;
   if(systemCount>=MAX_SYSTEMS)hint+='（已达上限）';
@@ -2299,6 +2661,7 @@ function createSystemPanel(no){
           <button class="btn ghost sm js-settings" type="button" title="设置当前系统已选曲线的颜色、线宽、线型、比例、单位和纵轴"><svg class="icon"><use href="#i-sliders"></use></svg> 曲线设置</button>
         </div>
         <div class="action-group" aria-label="视图操作">
+          <button class="btn ghost sm js-mark-btn" type="button" title="事件标注、水平阈值参考线与目标区间带管理（快捷键 M 快速打标）">${svgIcon('flag')} 标注/区间</button>
           <button class="btn ghost sm icon-only js-reset" type="button" title="重置横纵轴缩放（恢复全部数据）" aria-label="重置缩放"><svg class="icon"><use href="#i-rotate"></use></svg></button>
           <button class="btn ghost sm icon-only js-fullscreen" type="button" title="全屏查看该图表" aria-label="全屏查看"><svg class="icon"><use href="#i-maximize"></use></svg></button>
         </div>
@@ -2317,32 +2680,58 @@ function createSystemPanel(no){
       </div>
     </div>
     <div class="system-body">
-      <div class="chart-box"><div class="chart-drag-tip js-chart-tip">拖横/纵坐标刻度或滑块轨道框选缩放 · 拖蓝色滑块段平移 · 双击重置 · 悬停后按 ←/→ 逐采样点微调指针</div><div id="chart${no}" class="chart" role="img" aria-label="曲线图，悬停后可按左右方向键逐采样点微调指针"></div></div>
+      <div class="chart-box"><div class="chart-drag-tip js-chart-tip">滚轮缩放时间 · 拖动平移 · 轴带框选 · Shift+滚轮缩纵轴 · ←/→ 微调指针 · M 打标</div><div id="chart${no}" class="chart" role="img" aria-label="曲线图，悬停后可按左右方向键逐采样点微调指针"></div><div class="live-legend js-live-legend hidden"></div></div>
       <div class="stats-panel" data-stats="${no}">
         <div class="stats-head">
-          <button class="stats-toggle js-stats-toggle" type="button" aria-expanded="true"><span class="arrow">▼</span><span><svg class="icon"><use href="#i-table"></use></svg> 统计分析</span></button>
+          <button class="stats-toggle js-stats-toggle" type="button" aria-expanded="true"><span class="arrow">▼</span><span><svg class="icon"><use href="#i-table"></use></svg> 数据分析</span></button>
+          <span class="seg" role="group" aria-label="分析视图切换">
+            <button type="button" class="js-view-tab active" data-view="summary" title="按曲线一行聚合的统计指标">统计汇总</button>
+            <button type="button" class="js-view-tab" data-view="detail" title="当前区间逐时刻原始/显示值明细表，点击行定位光标">区间明细</button>
+          </span>
           <span class="stats-scope js-scope">未选择曲线</span>
           <span class="stats-spacer"></span>
-          <span class="seg" role="group" aria-label="统计表显示模式">
+          <span class="seg js-summary-only" role="group" aria-label="统计表显示模式">
             <button type="button" class="js-stats-mode" data-mode="simple" title="显示最常用的 9 列关键统计">精简</button>
             <button type="button" class="js-stats-mode" data-mode="full" title="显示全部 19 列统计字段（完整）">完整</button>
           </span>
-          <details class="col-menu">
+          <details class="col-menu js-summary-only">
             <summary title="选择要显示的统计列"><svg class="icon"><use href="#i-columns"></use></svg> 列</summary>
             <div class="col-menu-pop js-col-menu"></div>
           </details>
           <label class="inline-check js-follow-wrap" title="勾选后统计范围跟随图表横轴缩放区间；取消则统计全部数据。导出范围也会跟随这里的设置。"><input type="checkbox" class="js-follow" checked> 统计随缩放</label>
           <span class="stats-actions">
-            <button class="btn xs ghost js-copy-stats" type="button" title="把当前统计表复制为 TSV，可直接粘贴到 Excel / WPS"><svg class="icon"><use href="#i-copy"></use></svg> 复制 TSV</button>
-            <button class="btn xs ghost js-export-stats-csv" type="button" title="快速导出当前统计表为 CSV（不含区间数据）"><svg class="icon"><use href="#i-table"></use></svg> CSV</button>
+            <button class="btn xs ghost js-copy-stats" type="button" title="把当前表格（统计或区间明细）复制为 TSV，可直接粘贴到 Excel / WPS"><svg class="icon"><use href="#i-copy"></use></svg> 复制 TSV</button>
+            <button class="btn xs ghost js-export-stats-csv" type="button" title="快速导出当前表格（统计或区间明细）为 CSV"><svg class="icon"><use href="#i-table"></use></svg> CSV</button>
           </span>
         </div>
         <div class="stats-body">
-          <div class="stats-table-wrap">
+          <div class="stats-table-wrap js-summary-wrap">
             <table class="stats-table">
               <thead class="js-stats-head"></thead>
               <tbody class="js-stats-body"></tbody>
             </table>
+          </div>
+          <div class="js-detail-wrap hidden">
+            <div class="detail-toolbar">
+              <details class="col-menu js-detail-col-menu">
+                <summary title="选择明细表要显示的数据列（默认跟随当前图上已选曲线）"><svg class="icon"><use href="#i-columns"></use></svg> 明细列</summary>
+                <div class="col-menu-pop js-detail-col-pop"></div>
+              </details>
+              <label class="inline-check">数值口径
+                <select class="js-detail-valmode" style="height:30px;padding:2px 8px;border:1px solid var(--border);border-radius:6px;background:var(--input-bg);color:var(--text);margin-left:4px">
+                  <option value="disp">显示值（÷比例）</option>
+                  <option value="raw">原始值</option>
+                </select>
+              </label>
+              <span class="js-detail-hint">保留原始小数位；无效点显示 —，悬停可看原始读数；点击行定位图中指针</span>
+            </div>
+            <div class="detail-table-wrap">
+              <table class="stats-table detail-table">
+                <thead class="js-detail-head"></thead>
+                <tbody class="js-detail-body"></tbody>
+              </table>
+            </div>
+            <div class="detail-pager js-detail-pager"></div>
           </div>
         </div>
       </div>
@@ -2397,11 +2786,13 @@ function createSystemPanel(no){
     }
     const before=sanitizeSystemName(systemNames[no]);
     const val=sanitizeSystemName(titleEl.textContent);
+    const hSnap=before!==sanitizeSystemName(isDefaultSystemTitle(no,val)?'':val)?beginHistory():null;
     if(isDefaultSystemTitle(no,val)){
       delete systemNames[no];
     }else{
       systemNames[no]=val;
     }
+    commitHistory(hSnap,'重命名系统');
     titleEl.textContent=systemPanelTitle(no);
     const after=sanitizeSystemName(systemNames[no]);
     if(before!==after){
@@ -2425,6 +2816,47 @@ function createSystemPanel(no){
     if(detailsEl.open)renderDropdown(no);
   });
   section.querySelector('.js-settings').addEventListener('click',()=>openSettings(no));
+  section.querySelector('.js-mark-btn').addEventListener('click',()=>openMarkModal(no));
+  section.querySelectorAll('.js-view-tab').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      const st=detailStateOf(no);
+      st.view=btn.dataset.view==='detail'?'detail':'summary';
+      section.querySelectorAll('.js-view-tab').forEach(b=>b.classList.toggle('active',b.dataset.view===st.view));
+      section.querySelectorAll('.js-summary-only').forEach(el=>el.classList.toggle('hidden',st.view==='detail'));
+      section.querySelector('.js-summary-wrap')?.classList.toggle('hidden',st.view==='detail');
+      section.querySelector('.js-detail-wrap')?.classList.toggle('hidden',st.view!=='detail');
+      renderStats(no);
+    });
+  });
+  const dColMenu=section.querySelector('.js-detail-col-menu');
+  dColMenu.addEventListener('toggle',()=>{if(dColMenu.open)renderDetailColMenu(no);});
+  section.querySelector('.js-detail-col-pop').addEventListener('change',e=>{
+    if(!e.target.matches('input[data-dcol-key]'))return;
+    const st=detailStateOf(no);
+    st.followChart=false;
+    st.extraKeys=[...section.querySelectorAll('input[data-dcol-key]:checked')].map(i=>i.dataset.dcolKey);
+    renderStats(no);
+  });
+  section.querySelector('.js-detail-valmode').addEventListener('change',e=>{
+    detailStateOf(no).valueMode=e.target.value==='raw'?'raw':'disp';
+    renderStats(no);
+  });
+  section.querySelector('.js-detail-body').addEventListener('click',e=>{
+    const tr=e.target.closest('tr[data-idx]');
+    if(!tr)return;
+    const idx=Number(tr.dataset.idx);
+    if(!Number.isFinite(idx))return;
+    section.querySelectorAll('.detail-table tbody tr.detail-active').forEach(r=>r.classList.remove('detail-active'));
+    tr.classList.add('detail-active');
+    locateChartPointerAt(no,idx);
+  });
+  section.querySelector('.js-detail-pager').addEventListener('click',e=>{
+    const btn=e.target.closest('button[data-dpage]');
+    if(!btn||btn.disabled)return;
+    const st=detailStateOf(no);
+    st.page=Math.max(1,st.page+Number(btn.dataset.dpage));
+    renderStats(no);
+  });
   section.querySelector('.js-reset').addEventListener('click',()=>resetZoom(no));
   section.querySelector('.js-fullscreen').addEventListener('click',()=>toggleFullscreen(no));
   section.querySelector('.js-save-img').addEventListener('click',()=>saveChartImage(no));
@@ -2455,6 +2887,14 @@ function createSystemPanel(no){
     options.statsMode='custom';
     for(let o=1;o<=systemCount;o++)renderStats(o);
   });
+  const dColPop=section.querySelector('.js-detail-col-pop');
+  dColPop.addEventListener('input',e=>{
+    if(e.target.classList.contains('js-dcol-q')){
+      renderDetailColMenu(no,e.target.value);
+      const inp=dColPop.querySelector('.js-dcol-q');
+      if(inp){inp.focus();inp.setSelectionRange(inp.value.length,inp.value.length);}
+    }
+  });
   section.querySelector('.js-copy-stats').addEventListener('click',()=>copyStatsTsv(no));
   section.querySelector('.js-export-stats-csv').addEventListener('click',()=>exportStatsCsv(no));
 }
@@ -2472,9 +2912,14 @@ function disposeSystem(no){
   delete zoomState[no];
   delete statsTimers[no];
   delete systemNames[no];
+  delete detailStateByNo[no];
+  delete liveCursorIndexByNo[no];
 }
 
 function addSystem(){
+  runWithHistory('新增曲线系统',()=>addSystemInner());
+}
+function addSystemInner(){
   if(systemCount>=MAX_SYSTEMS)return notify(`最多只能新增到 ${MAX_SYSTEMS} 个系统。`);
   systemCount+=1;
   selectedKeys[systemCount]=[];
@@ -2493,10 +2938,12 @@ function addSystem(){
 
 function removeSystem(){
   if(systemCount<=MIN_SYSTEMS)return notify(`至少保留 ${MIN_SYSTEMS} 个系统。`);
-  disposeSystem(systemCount);
-  systemCount-=1;
-  updateSystemToolbar();
-  renderSystemNav();
+  runWithHistory('减少曲线系统',()=>{
+    disposeSystem(systemCount);
+    systemCount-=1;
+    updateSystemToolbar();
+    renderSystemNav();
+  });
 }
 
 function rightAxisKeys(no){
@@ -2908,6 +3355,9 @@ function autoScaleAxisSplit(keys){
   return {leftKeys,rightKeys,ratio};
 }
 function toggleSecondAxis(no){
+  runWithHistory('第二纵轴自动分配',()=>toggleSecondAxisInner(no));
+}
+function toggleSecondAxisInner(no){
   const keys=(selectedKeys[no]||[]).filter(k=>configs[k]&&headers.includes(k));
   if(!keys.length)return notify('请先选择曲线，再启用第二纵轴。','error');
   const right=keys.filter(k=>configs[k].axis===2);
@@ -3130,14 +3580,18 @@ function renderDropdown(no){
   const btnAll=document.createElement('button');
   btnAll.type='button';btnAll.className='btn xs ghost';btnAll.textContent='全选当前';
   btnAll.addEventListener('click',()=>{
-    visibleSelectorKeys(no).forEach(k=>{if(!selectedKeys[no].includes(k))selectedKeys[no].push(k);});
-    renderSelectorList(no);syncSystem(no);
+    runWithHistory('全选当前曲线',()=>{
+      visibleSelectorKeys(no).forEach(k=>{if(!selectedKeys[no].includes(k))selectedKeys[no].push(k);});
+      renderSelectorList(no);syncSystem(no);
+    });
   });
   const btnClear=document.createElement('button');
   btnClear.type='button';btnClear.className='btn xs ghost';btnClear.textContent='清空';
   btnClear.addEventListener('click',()=>{
-    selectedKeys[no]=[];
-    renderSelectorList(no);syncSystem(no);
+    runWithHistory('清空曲线',()=>{
+      selectedKeys[no]=[];
+      renderSelectorList(no);syncSystem(no);
+    });
   });
   const hideLabel=document.createElement('label');
   hideLabel.className='sel-hide';
@@ -3194,26 +3648,32 @@ function renderSelectedWorkspace(no){
       e.preventDefault();e.stopPropagation();
       const key=btn.dataset.axis;
       if(!configs[key])return;
-      configs[key].axis=configs[key].axis===2?1:2;
-      refreshAfterAxisChange(`${displayName(key)} 已${configs[key].axis===2?'移到右侧第二纵轴':'移回左侧主纵轴'}`);
-      notify(`「${displayName(key)}」已${configs[key].axis===2?'移到右侧第二纵轴':'移回左侧主纵轴'}（对所有系统生效）`,'success');
+      runWithHistory('切换曲线纵轴',()=>{
+        configs[key].axis=configs[key].axis===2?1:2;
+        refreshAfterAxisChange(`${displayName(key)} 已${configs[key].axis===2?'移到右侧第二纵轴':'移回左侧主纵轴'}`);
+        notify(`「${displayName(key)}」已${configs[key].axis===2?'移到右侧第二纵轴':'移回左侧主纵轴'}（对所有系统生效）`,'success');
+      });
     });
   });
   ws.querySelectorAll('[data-remove]').forEach(btn=>{
     btn.addEventListener('click',e=>{
       e.preventDefault();e.stopPropagation();
       const key=btn.dataset.remove;
-      selectedKeys[no]=(selectedKeys[no]||[]).filter(k=>k!==key);
-      renderSelectorList(no);syncSystem(no);
+      runWithHistory('移除已选曲线',()=>{
+        selectedKeys[no]=(selectedKeys[no]||[]).filter(k=>k!==key);
+        renderSelectorList(no);syncSystem(no);
+      });
     });
   });
   ws.querySelectorAll('[data-batch]').forEach(btn=>{
     btn.addEventListener('click',e=>{
       e.preventDefault();e.stopPropagation();
       const toRight=btn.dataset.batch==='right';
-      keys.forEach(k=>{if(configs[k])configs[k].axis=toRight?2:1;});
-      refreshAfterAxisChange(`已把 ${keys.length} 条已选曲线全部移到${toRight?'右侧第二纵轴':'左侧主纵轴'}`);
-      notify(`已把 ${keys.length} 条已选曲线全部移到${toRight?'右侧第二纵轴':'左侧主纵轴'}（对所有系统生效）`,'success');
+      runWithHistory(toRight?'已选全部移到右轴':'已选全部移到左轴',()=>{
+        keys.forEach(k=>{if(configs[k])configs[k].axis=toRight?2:1;});
+        refreshAfterAxisChange(`已把 ${keys.length} 条已选曲线全部移到${toRight?'右侧第二纵轴':'左侧主纵轴'}`);
+        notify(`已把 ${keys.length} 条已选曲线全部移到${toRight?'右侧第二纵轴':'左侧主纵轴'}（对所有系统生效）`,'success');
+      });
     });
   });
 }
@@ -3280,11 +3740,13 @@ function renderSelectorList(no){
     input.type='checkbox';
     input.checked=checked;
     input.addEventListener('change',()=>{
+      const hSnap=beginHistory();
       if(input.checked){
         if(!selectedKeys[no].includes(key))selectedKeys[no].push(key);
       }else{
         selectedKeys[no]=selectedKeys[no].filter(k=>k!==key);
       }
+      commitHistory(hSnap,'选择/取消曲线');
       const listEl=label.closest('.sel-list');
       const st=listEl?listEl.scrollTop:0;
       renderSelectorList(no);
@@ -3319,15 +3781,17 @@ function renderSelectorList(no){
       axisBtn.addEventListener('click',e=>{
         e.preventDefault();e.stopPropagation();
         if(!configs[key])return;
-        configs[key].axis=configs[key].axis===2?1:2;
-        const on=configs[key].axis===2;
-        for(let o=1;o<=systemCount;o++){
-          renderDropdown(o);
-          drawChart(o);
-          renderStats(o);
-          updatePanelBadges(o);
-        }
-        notify(`「${displayName(key)}」已${on?'移到右侧第二纵轴':'移回左侧主纵轴'}（对所有系统生效）`,'success');
+        runWithHistory('切换曲线纵轴',()=>{
+          configs[key].axis=configs[key].axis===2?1:2;
+          const on=configs[key].axis===2;
+          for(let o=1;o<=systemCount;o++){
+            renderDropdown(o);
+            drawChart(o);
+            renderStats(o);
+            updatePanelBadges(o);
+          }
+          notify(`「${displayName(key)}」已${on?'移到右侧第二纵轴':'移回左侧主纵轴'}（对所有系统生效）`,'success');
+        });
       });
       label.appendChild(axisBtn);
     }
@@ -3586,6 +4050,7 @@ function buildSeriesOption(keys,c,opt){
   opt=opt||{};
   const exportMode=!!opt.exportMode;
   const startIdx=opt.startIdx, endIdx=opt.endIdx;
+  const span=exportMode?0:(options.connectNullSpan||0);
   return keys.map((key,idx)=>{
     const cfg=configs[key];
     const ratio=safeRatio(key);
@@ -3596,8 +4061,26 @@ function buildSeriesOption(keys,c,opt){
       ?arr.slice(startIdx,endIdx+1)
       :arr;
     const data=vals.map(v=>v===null||v===undefined?null:v/ratio);
+    /* A5：仅屏幕预览做阈值跨度插值连线（统计与导出仍按原始数据） */
+    if(span>0){
+      const n=data.length;
+      for(let i=0;i<n;i++){
+        if(data[i]!==null)continue;
+        let j=i;
+        while(j<n&&data[j]===null)j++;
+        const runLen=j-i;
+        if(i>0&&j<n&&runLen<=span){
+          const v0=data[i-1],v1=data[j];
+          if(Number.isFinite(v0)&&Number.isFinite(v1)){
+            for(let k=1;k<=runLen;k++)data[i+k-1]=v0+(v1-v0)*(k/(runLen+1));
+          }
+        }
+        i=j;
+      }
+    }
     const count=data.length;
-    return {
+    const lineColor=effectiveCurveColor(key);
+    const seriesObj={
       name:displayName(key),
       type:'line',
       yAxisIndex:cfg.axis===2?1:0,
@@ -3607,15 +4090,107 @@ function buildSeriesOption(keys,c,opt){
       symbol:'circle',
       symbolSize:exportMode?6:5,
       unit:cfg.unit||'',
-      animation:!exportMode,
+      animation:!exportMode&&count<=5000,
       animationDuration:160,
       animationDurationUpdate:100,
-      lineStyle:{color:cfg.color,width,type:LINE_TYPES[cfg.dash]?cfg.dash:'solid'},
-      itemStyle:{color:cfg.color},
+      lineStyle:{color:lineColor,width,type:LINE_TYPES[cfg.dash]?cfg.dash:'solid'},
+      itemStyle:{color:lineColor},
       emphasis:{focus:'series'},
       data
     };
+    /* D3：屏幕预览超 5000 点启用 lttb 保峰谷降采样，导出不降采样 */
+    if(!exportMode&&count>5000)seriesObj.sampling='lttb';
+    return seriesObj;
   });
+}
+/* A3：事件标注、阈值参考线、目标区间带（按 yAxisIndex 归属分别挂到对应轴的首条曲线上） */
+function buildMarksForAxis(axis,startIdx,endIdx,c,labels,sliceOffset,includeVertical){
+  const lineData=[],areaData=[];
+  if(includeVertical){
+    annotations.forEach((m,i)=>{
+      if(!m||!Number.isInteger(m.index))return;
+      const gi=m.index;
+      if(gi<startIdx||gi>endIdx)return;
+      const xi=gi-sliceOffset;
+      const lbl=String(m.label||'').trim()||timeLabelAt(gi);
+      lineData.push({
+        xAxis:xi,
+        lineStyle:{color:'#d97706',width:1.5,type:'dashed'},
+        itemStyle:{color:'#d97706'},
+        label:{
+          show:true,formatter:lbl,position:'insideEndTop',rotate:0,
+          width:140,overflow:'truncate',align:'left',
+          offset:[10, 4 + (i%4)*22],
+          color:c.dark?'#fcd34d':'#b45309',
+          backgroundColor:c.dark?'rgba(30,41,59,.92)':'rgba(255,251,235,.95)',
+          borderColor:c.dark?'#92400e':'#fde68a',borderWidth:1,
+          padding:[2,6],borderRadius:4,fontSize:12.5,fontWeight:600
+        }
+      });
+    });
+  }
+  refLines.filter(r=>r&&(Number(r.axis)===axis)).forEach((r,ri)=>{
+    if(r.value===null||r.value===undefined||!Number.isFinite(Number(r.value)))return;
+    const col=r.color||'#dc2626';
+    const numTxt=trimFloatNumber(Number(r.value));
+    const rawLbl=String(r.label||'').trim();
+    const fmt=rawLbl?(rawLbl.includes(numTxt)?rawLbl:`${rawLbl} ${numTxt}`):numTxt;
+    lineData.push({
+      yAxis:Number(r.value),
+      lineStyle:{color:col,width:1.4,type:'dashed'},
+      itemStyle:{color:col},
+      label:{
+        show:true,formatter:fmt,position:'insideEndTop',rotate:0,width:180,overflow:'truncate',align:'right',
+        offset:[-8, -(ri%3)*20],
+        color:c.dark?'#fca5a5':col,backgroundColor:c.dark?'rgba(15,25,44,.86)':'rgba(255,255,255,.88)',
+        padding:[1,5],borderRadius:4,fontSize:12,fontWeight:600
+      }
+    });
+  });
+  refBands.filter(b=>b&&(Number(b.axis)===axis)).forEach((b,bi)=>{
+    const lo=Math.min(Number(b.low),Number(b.high)),hi=Math.max(Number(b.low),Number(b.high));
+    if(!Number.isFinite(lo)||!Number.isFinite(hi))return;
+    areaData.push([
+      {yAxis:lo,itemStyle:{color:c.dark?'rgba(16,185,129,.15)':'rgba(16,185,129,.10)'}},
+      {yAxis:hi,label:{
+        show:true,formatter:b.label||'目标区间',position:'inside',rotate:0,width:140,overflow:'truncate',
+        offset:[0, (bi%2)*16],
+        color:c.dark?'#6ee7b7':'#059669',backgroundColor:c.dark?'rgba(15,25,44,.78)':'rgba(255,255,255,.82)',
+        padding:[1,6],borderRadius:4,fontSize:12,fontWeight:600
+      }}
+    ]);
+  });
+  return {lineData,areaData};
+}
+function applyMarksToSeries(series,keys,startIdx,endIdx,c,includeMarks){
+  if(!series||!series.length||!includeMarks)return;
+  const labels=xLabels();
+  const sliceOffset=Number.isInteger(startIdx)?startIdx:0;
+  const end=Number.isInteger(endIdx)?endIdx:dataRows.length-1;
+  const hasLeft=series.some(s=>s.yAxisIndex!==1);
+  const hasRight=series.some(s=>s.yAxisIndex===1);
+  series.forEach(s=>{
+    const ax=s.yAxisIndex===1?2:1;
+    const firstForAxis=ax===1?(s===series.find(x=>x.yAxisIndex!==1)):(s===series.find(x=>x.yAxisIndex===1));
+    if(!firstForAxis)return;
+    const {lineData,areaData}=buildMarksForAxis(ax,startIdx,end,c,labels,sliceOffset,ax===1||!hasLeft);
+    if(lineData.length){
+      s.markLine={symbol:'none',silent:true,animation:false,precision:6,data:lineData};
+    }
+    if(areaData.length){
+      s.markArea={silent:true,animation:false,data:areaData};
+    }
+  });
+  // 若完全没有左轴曲线，竖向事件标注仍要画在右轴首条 series 上
+  if(!hasLeft&&hasRight&&annotations.length){
+    const target=series.find(x=>x.yAxisIndex===1);
+    if(target){
+      const {lineData}=buildMarksForAxis(2,startIdx,end,c,labels,sliceOffset,true);
+      const verticalOnly=lineData.filter(d=>d&&d.xAxis!==undefined);
+      const merged=(target.markLine?.data||[]).concat(verticalOnly);
+      if(merged.length)target.markLine={symbol:'none',silent:true,animation:false,precision:6,data:merged};
+    }
+  }
 }
 function makeTooltipOption(keys,c,no){
   if(options.tooltipMode==='off')return {show:false};
@@ -3641,11 +4216,20 @@ function makeTooltipOption(keys,c,no){
         if(!key)return null;
         const arr=getNumericArray(key);
         const raw=arr[index];
-        if(raw===null||raw===undefined)return null;
         const ratio=safeRatio(key);
+        if(raw===null||raw===undefined){
+          const span=options.connectNullSpan||0;
+          const pv=item.value;
+          if(span>0&&pv!==null&&pv!==undefined&&Number.isFinite(Number(pv))){
+            const disp=Number(pv);
+            if(mode==='nonzero'&&Math.abs(disp)<1e-12)return null;
+            return {item,key,arr,raw,disp,isInterp:true};
+          }
+          return null;
+        }
         const disp=raw/ratio;
         if(mode==='nonzero'&&Math.abs(disp)<1e-12)return null;
-        return {item,key,arr,raw,disp};
+        return {item,key,arr,raw,disp,isInterp:false};
       }).filter(Boolean);
       if(sort==='desc')items.sort((a,b)=>b.disp-a.disp);
       else if(sort==='asc')items.sort((a,b)=>a.disp-b.disp);
@@ -3653,14 +4237,14 @@ function makeTooltipOption(keys,c,no){
       const hi=hoveredSeriesByNo[no]??-1;
       const hasHi=hi>=0&&items.some(x=>x.item.seriesIndex===hi);
       let html=`<div style="margin-bottom:4px;font-weight:600">${escapeHtml(timeFullAt(index))}</div>`;
-      items.forEach(({item,key,arr,raw,disp})=>{
-        const valText=formatDisplayAt(key,index);
+      items.forEach(({item,key,arr,raw,disp,isInterp})=>{
+        const unit=configs[key]?.unit||'';
+        const valText=isInterp?trimFloatNumber(Number(item.value)):formatDisplayAt(key,index);
         if(valText===null)return;
         const ratio=safeRatio(key);
-        const unit=configs[key]?.unit||'';
         const rowCls='curve-tt-row'+(hasHi?(item.seriesIndex===hi?' tt-active':' tt-dim'):'');
         let delta='';
-        if(index>0){
+        if(!isInterp&&index>0){
           const prevRaw=arr[index-1];
           if(prevRaw!==null&&prevRaw!==undefined){
             const d=disp-prevRaw/ratio;
@@ -3670,11 +4254,12 @@ function makeTooltipOption(keys,c,no){
             }
           }
         }
+        const interpTag=isInterp?`<span style="font-size:11.5px;color:#d97706;margin-left:3px">（插值）</span>`:'';
         const axisTag=configs[key]?.axis===2?`<span style="font-size:12.5px;line-height:18px;padding:0 5px;border-radius:4px;border:1px solid ${c.split};color:${c.muted}">右轴</span>`:'';
         html+=`<div class="${rowCls}" data-series-index="${item.seriesIndex}" style="--curve-color:${escapeHtml(item.color)}">
           <span class="tt-dot" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${item.color};flex-shrink:0"></span>
           <span class="tt-name">${escapeHtml(item.seriesName)}</span>${axisTag}
-          <span class="tt-val" style="margin-left:auto;padding-left:16px;font-weight:700">${escapeHtml(valText)}${escapeHtml(unit)}</span>${delta}
+          <span class="tt-val" style="margin-left:auto;padding-left:16px;font-weight:700">${escapeHtml(valText)}${interpTag}${escapeHtml(unit)}</span>${delta}
         </div>`;
       });
       return html;
@@ -3710,23 +4295,31 @@ function buildPageChartOption(no){
     selectedDataBackground:{lineStyle:{color:'transparent'},areaStyle:{color:'transparent'}},
     emphasis:{handleStyle:{color:c.primary,borderColor:c.primary},moveHandleStyle:{color:c.primary,opacity:1}}
   };
+  const ySliderStyle=Object.assign({},sliderStyle,{showDataShadow:false,dataBackground:{lineStyle:{color:'transparent'},areaStyle:{color:'transparent'}},selectedDataBackground:{lineStyle:{color:'transparent'},areaStyle:{color:'transparent'}}});
+  const xSliderStyle=Object.assign({},sliderStyle,{
+    showDataShadow:true,
+    fillerColor:c.dark?'rgba(59,130,246,.20)':'rgba(37,99,235,.15)',
+    dataBackground:{lineStyle:{color:c.dark?'rgba(147,197,253,.42)':'rgba(37,99,235,.28)'},areaStyle:{color:c.dark?'rgba(59,130,246,.20)':'rgba(37,99,235,.14)'}},
+    selectedDataBackground:{lineStyle:{color:c.dark?'rgba(147,197,253,.8)':'rgba(37,99,235,.55)'},areaStyle:{color:c.dark?'rgba(59,130,246,.30)':'rgba(37,99,235,.24)'}}
+  });
+  const wheelY=!!options.wheelYZoom;
   const dataZoom=[
     {type:'inside',xAxisIndex:0,start:z.start,end:z.end,filterMode:'none',realtime:true,
       zoomOnMouseWheel:true,moveOnMouseMove:true,moveOnMouseWheel:false,preventDefaultMouseMove:true,throttle:16},
     {type:'slider',xAxisIndex:0,start:z.start,end:z.end,bottom:6,height:16,filterMode:'none',realtime:true,
-      showDetail:false,...sliderStyle},
+      showDetail:false,...xSliderStyle},
     {type:'inside',yAxisIndex:0,start:0,end:100,filterMode:'none',realtime:true,
-      zoomOnMouseWheel:true,moveOnMouseMove:true,moveOnMouseWheel:false,throttle:16},
+      zoomOnMouseWheel:wheelY,moveOnMouseMove:wheelY,moveOnMouseWheel:false,throttle:16},
     {type:'slider',yAxisIndex:0,start:0,end:100,
-      ...(hasSecondAxis?{left:3}:{right:3}),width:16,filterMode:'none',realtime:true,
-      showDetail:false,...sliderStyle}
+      ...(hasSecondAxis?{left:5}:{right:5}),width:12,filterMode:'none',realtime:true,
+      showDetail:false,...ySliderStyle}
   ];
   if(hasSecondAxis){
     dataZoom.push(
       {type:'inside',yAxisIndex:1,start:0,end:100,filterMode:'none',realtime:true,
-        zoomOnMouseWheel:true,moveOnMouseMove:true,moveOnMouseWheel:false,throttle:16},
-      {type:'slider',yAxisIndex:1,start:0,end:100,right:3,width:16,filterMode:'none',realtime:true,
-        showDetail:false,...sliderStyle}
+        zoomOnMouseWheel:wheelY,moveOnMouseMove:wheelY,moveOnMouseWheel:false,throttle:16},
+      {type:'slider',yAxisIndex:1,start:0,end:100,right:5,width:12,filterMode:'none',realtime:true,
+        showDetail:false,...ySliderStyle}
     );
   }
   const legendRight=options.legendPos==='right';
@@ -3735,7 +4328,9 @@ function buildPageChartOption(no){
   const legendLayout=estimateLegendLayout(keys,{exportMode:false,zoomPercent:z},Math.max(320,chartW-66-14));
   const grid=legendRight
     ?{left:hasSecondAxis?78:56,right:hasSecondAxis?256:192,top:36,bottom:58,containLabel:true}
-    :{left:hasSecondAxis?70:56,right:hasSecondAxis?54:24,top:38,bottom:Math.max(70,26+legendLayout.height+12),containLabel:true};
+    :{left:hasSecondAxis?76:64,right:hasSecondAxis?58:26,top:38,bottom:Math.max(70,26+legendLayout.height+12),containLabel:true};
+  const series=buildSeriesOption(keys,c,{exportMode:false});
+  applyMarksToSeries(series,keys,0,dataRows.length-1,c,true);
   return {
     animation:true,
     animationDuration:160,
@@ -3757,7 +4352,7 @@ function buildPageChartOption(no){
     },
     yAxis,
     dataZoom,
-    series:buildSeriesOption(keys,c,{exportMode:false})
+    series
   };
 }
 function buildExportChartOption(no,opt){
@@ -3786,6 +4381,9 @@ function buildExportChartOption(no,opt){
   const exportLegend=makeLegendOption(keys,c,'bottom',hasSecondAxis,exportLegendOpt);
   const exportLegendLayout=estimateLegendLayout(keys,exportLegendOpt,Math.max(320,1400-56-14));
   const exportGridBottom=Math.max(72,14+exportLegendLayout.height+16);
+  const series=buildSeriesOption(keys,c,{exportMode:true,startIdx:range.start,endIdx:range.end});
+  const exportCfg=opt.exportSettings||options.exportSettings||DEFAULT_EXPORT_SETTINGS;
+  applyMarksToSeries(series,keys,range.start,range.end,c,exportCfg.annotations!==false);
   return {
     animation:false,
     backgroundColor:c.bg,
@@ -3813,7 +4411,7 @@ function buildExportChartOption(no,opt){
       splitLine:{show:true,interval:pickInterval(xData.length),lineStyle:{type:'dashed',color:c.split,opacity:.6}}
     },
     yAxis,
-    series:buildSeriesOption(keys,c,{exportMode:true,startIdx:range.start,endIdx:range.end})
+    series
   };
 }
 function chartGridRect(chart){
@@ -3993,6 +4591,144 @@ function bindSeriesHover(no,chart){
     zr.on('globalout',chart.__hoverZrGlobal);
   }
 }
+function drawCursorOverlayLine(no,idx){
+  const chart=charts[no];
+  if(!chart||!dataRows.length){clearCursorOverlayLine(no);return;}
+  const box=chart.getDom()?.closest('.chart-box');
+  if(!box)return;
+  let lineEl=box.querySelector('.cursor-sync-line');
+  if(!lineEl){
+    lineEl=document.createElement('div');
+    lineEl.className='cursor-sync-line';
+    box.appendChild(lineEl);
+  }
+  try{
+    const r=chartGridRect(chart);
+    const px=Number(chart.convertToPixel({xAxisIndex:0},idx));
+    if(!Number.isFinite(px)||px<r.x-2||px>r.x+r.width+2){lineEl.style.display='none';return;}
+    lineEl.style.display='block';
+    lineEl.style.left=px+'px';
+    lineEl.style.top=r.y+'px';
+    lineEl.style.height=r.height+'px';
+  }catch(e){lineEl.style.display='none';}
+}
+function clearCursorOverlayLine(no){
+  const box=charts[no]?.getDom()?.closest('.chart-box');
+  const lineEl=box?.querySelector('.cursor-sync-line');
+  if(lineEl)lineEl.remove();
+}
+function syncCursorToOtherSystems(srcNo,idx){
+  if(!options.linkCursor||!Number.isInteger(idx)||!dataRows.length)return;
+  if(syncingCursor)return;
+  syncingCursor=true;
+  try{
+    for(let o=1;o<=systemCount;o++){
+      if(o===srcNo)continue;
+      const sec=document.querySelector(`.system-panel[data-system="${o}"]`);
+      if(!sec||sec.classList.contains('collapsed')||!charts[o]||!chartKeys(o).length)continue;
+      drawCursorOverlayLine(o,idx);
+      if(options.linkCursorTip&&options.tooltipMode!=='off'){
+        try{
+          const opt=charts[o].getOption();
+          const si=Math.max(0,(opt.series||[]).findIndex(s=>s&&s.type==='line'));
+          charts[o].dispatchAction({type:'showTip',seriesIndex:si,dataIndex:idx});
+        }catch(e){}
+      }
+      if(Number.isInteger(liveCursorIndexByNo[o])||options.liveLegend){
+        liveCursorIndexByNo[o]=idx;
+        renderLiveLegend(o);
+      }
+    }
+  }finally{
+    setTimeout(()=>{syncingCursor=false;},0);
+  }
+}
+function clearOtherCursorSync(srcNo){
+  for(let o=1;o<=systemCount;o++){
+    if(o===srcNo)continue;
+    clearCursorOverlayLine(o);
+    if(options.linkCursorTip&&options.tooltipMode!=='off'){
+      try{charts[o]?.dispatchAction({type:'hideTip'});}catch(e){}
+    }
+    if(liveCursorIndexByNo[o]!==undefined){
+      delete liveCursorIndexByNo[o];
+      renderLiveLegend(o);
+    }
+  }
+}
+function renderLiveLegend(no,hlSeriesIdx){
+  const box=document.querySelector(`.system-panel[data-system="${no}"] .js-live-legend`);
+  if(!box)return;
+  if(!options.liveLegend||!dataRows.length||!chartKeys(no).length){
+    box.classList.add('hidden');box.innerHTML='';return;
+  }
+  box.classList.remove('hidden');
+  // 右边缘严格对齐到绘图网格内侧 10px，绝不遮挡右侧第二纵轴刻度数字
+  const lch=charts[no];
+  if(lch&&lch.getOption){
+    try{
+      const gr=chartGridRect(lch);
+      const cw=lch.getDom().clientWidth||lch.getWidth()||1200;
+      box.style.right=Math.max(12,Math.round(cw-(gr.x+gr.width))+10)+'px';
+    }catch(e){}
+  }
+  const keys=chartKeys(no);
+  const idx=liveCursorIndexByNo[no];
+  const hasCursor=Number.isInteger(idx)&&idx>=0&&idx<dataRows.length;
+  const scope=getStatsScope(no);
+  const headLabel=hasCursor?`<span class="ll-time" title="${escapeHtml(timeFullAt(idx))}">${escapeHtml(timeLabelAt(idx))} · 光标</span>`:`<span class="ll-time">区间末值</span>`;
+  let html=`<div class="live-legend-head"><span>实时读数</span>${headLabel}</div>`;
+  const limit=30;
+  keys.slice(0,limit).forEach((key,si)=>{
+    const arr=getNumericArray(key);
+    const ratio=safeRatio(key);
+    const unit=configs[key]?.unit||'';
+    let valTxt='—';
+    if(hasCursor){
+      let v=arr[idx];
+      if((v===null||v===undefined)&&(options.connectNullSpan||0)>0){
+        // 若绘图做了插值，从 series 中读取插值点
+        const sd=charts[no]?.getOption()?.series?.[si]?.data?.[idx];
+        const sv=Array.isArray(sd)?sd[0]:sd;
+        if(sv!==null&&sv!==undefined&&Number.isFinite(Number(sv)))v=Number(sv)*ratio;
+      }
+      valTxt=v===null||v===undefined?'—':trimFloatNumber(Number(v)/ratio);
+    }else{
+      for(let i=Math.min(scope.end,dataRows.length-1);i>=Math.max(0,scope.start);i--){
+        const v=arr[i];
+        if(v!==null&&v!==undefined&&Number.isFinite(Number(v))){valTxt=trimFloatNumber(Number(v)/ratio);break;}
+      }
+    }
+    const axTag=configs[key]?.axis===2?'R':'L';
+    const hl=hlSeriesIdx===si?' hl':'';
+    html+=`<div class="live-legend-item${hl}" data-ll-si="${si}" title="${escapeHtml(key)}（${axTag==='R'?'右轴':'左轴'}）">
+      <span class="ll-dot" style="width:9px;height:9px;border-radius:50%;background:${escapeHtml(effectiveCurveColor(key))};flex-shrink:0"></span>
+      <span class="ll-name">${escapeHtml(displayName(key))}</span>
+      <span class="ll-ax">${axTag}</span>
+      <span class="ll-val">${escapeHtml(valTxt)}${valTxt!=='—'?escapeHtml(unit):''}</span>
+    </div>`;
+  });
+  if(keys.length>limit)html+=`<div style="text-align:center;font-size:12px;color:var(--muted);margin-top:4px">其余 ${keys.length-limit} 条略</div>`;
+  box.innerHTML=html;
+}
+function locateChartPointerAt(no,idx){
+  if(!Number.isInteger(idx)||idx<0||idx>=dataRows.length)return;
+  pointerIndexByNo[no]=idx;
+  liveCursorIndexByNo[no]=idx;
+  const chart=charts[no];
+  if(chart){
+    try{
+      if(options.tooltipMode!=='off'){
+        const si=Math.max(0,(chart.getOption().series||[]).findIndex(s=>s&&s.type==='line'));
+        chart.dispatchAction({type:'showTip',seriesIndex:si,dataIndex:idx});
+      }
+    }catch(e){}
+    drawCursorOverlayLine(no,idx);
+    setTimeout(()=>clearCursorOverlayLine(no),900);
+  }
+  renderLiveLegend(no);
+  if(options.linkCursor)syncCursorToOtherSystems(no,idx);
+}
 function bindKeyboardPointer(no,chart){
   const dom=chart.getDom&&chart.getDom();
   const zr=chart.getZr();
@@ -4003,9 +4739,16 @@ function bindKeyboardPointer(no,chart){
     zr.off('globalout',chart.__ptrZrOut);
   }
   if(chart.__ptrMove)zr.off('mousemove',chart.__ptrMove);
+  const onLeave=()=>{
+    if(keyboardChartNo===no)keyboardChartNo=-1;
+    delete liveCursorIndexByNo[no];
+    renderLiveLegend(no);
+    clearCursorOverlayLine(no);
+    if(options.linkCursor)clearOtherCursorSync(no);
+  };
   chart.__ptrEnter=()=>{keyboardChartNo=no;};
-  chart.__ptrLeave=()=>{if(keyboardChartNo===no)keyboardChartNo=-1;};
-  chart.__ptrZrOut=()=>{if(keyboardChartNo===no)keyboardChartNo=-1;};
+  chart.__ptrLeave=onLeave;
+  chart.__ptrZrOut=onLeave;
   dom.addEventListener('pointerenter',chart.__ptrEnter);
   dom.addEventListener('pointerleave',chart.__ptrLeave);
   zr.on('globalout',chart.__ptrZrOut);
@@ -4017,10 +4760,73 @@ function bindKeyboardPointer(no,chart){
     try{
       const v=chart.convertFromPixel({xAxisIndex:0},Number(x));
       const idx=Math.round(Number(v));
-      if(Number.isInteger(idx)&&idx>=0&&idx<dataRows.length)pointerIndexByNo[no]=idx;
+      if(Number.isInteger(idx)&&idx>=0&&idx<dataRows.length){
+        pointerIndexByNo[no]=idx;
+        liveCursorIndexByNo[no]=idx;
+        if(options.liveLegend)renderLiveLegend(no);
+        if(options.linkCursor&&!syncingCursor){
+          drawCursorOverlayLine(no,idx);
+          syncCursorToOtherSystems(no,idx);
+        }
+      }
     }catch(err){}
   };
   if(zr.on)zr.on('mousemove',chart.__ptrMove);
+  // 读数面板行悬停：高亮曲线并淡化其他曲线
+  const liveBox=dom.closest('.chart-box')?.querySelector('.js-live-legend');
+  if(liveBox&&!liveBox.__bound){
+    liveBox.__bound=true;
+    liveBox.addEventListener('mouseover',e=>{
+      const item=e.target.closest('[data-ll-si]');
+      if(!item)return;
+      const si=Number(item.dataset.llSi);
+      hoveredSeriesByNo[no]=si;
+      try{charts[no]?.dispatchAction({type:'highlight',seriesIndex:si});}catch(err){}
+      applyTooltipRowHighlight(no);
+    });
+    liveBox.addEventListener('mouseout',e=>{
+      const item=e.target.closest('[data-ll-si]');
+      if(!item)return;
+      const toOther=e.relatedTarget&&e.relatedTarget.closest&&e.relatedTarget.closest('[data-ll-si]');
+      if(toOther===item)return;
+      const si=Number(item.dataset.llSi);
+      hoveredSeriesByNo[no]=-1;
+      try{charts[no]?.dispatchAction({type:'downplay',seriesIndex:si});}catch(err){}
+      applyTooltipRowHighlight(no);
+    });
+  }
+  // Shift + 滚轮缩放纵轴（用捕获阶段监听，先于 ECharts zrender 内部滚轮缩放拦截，避免误缩横轴）
+  if(chart.__wheelYHandler)dom.removeEventListener('wheel',chart.__wheelYHandler,true);
+  chart.__wheelYHandler=e=>{
+    if(!e.shiftKey)return;
+    e.preventDefault();
+    e.stopPropagation();
+    if(e.stopImmediatePropagation)e.stopImmediatePropagation();
+    try{
+      const r=chartGridRect(chart);
+      const domRect=dom.getBoundingClientRect();
+      const localX=e.clientX-domRect.left;
+      const localY=e.clientY-domRect.top;
+      const hasY1=(chart.getOption().yAxis||[]).length>1;
+      const targetY=(hasY1&&localX>r.x+r.width*0.62)?1:0;
+      const dzArr=chart.getOption().dataZoom||[];
+      const dzIdx=dzArr.findIndex(d=>d&&d.type==='inside'&&(Array.isArray(d.yAxisIndex)?d.yAxisIndex.includes(targetY):d.yAxisIndex===targetY));
+      if(dzIdx<0)return;
+      const dz=dzArr[dzIdx];
+      const cs=Number(dz.start)||0,ce=Number(dz.end)||100;
+      const cyRatio=r.height>0?Math.max(0.15,Math.min(0.85,1-(localY-r.y)/r.height)):0.5;
+      const anchor=cs+(ce-cs)*cyRatio;
+      const f=e.deltaY<0?0.85:1.18;
+      let span=Math.max(4,Math.min(100,(ce-cs)*f));
+      const ratioFromStart=(ce>cs)?(anchor-cs)/(ce-cs):cyRatio;
+      let ns=anchor-span*ratioFromStart,ne=ns+span;
+      if(ns<0){ne-=ns;ns=0;}
+      if(ne>100){ns-=ne-100;ne=100;}
+      ns=Math.max(0,ns);ne=Math.min(100,ne);
+      chart.dispatchAction({type:'dataZoom',dataZoomIndex:dzIdx,start:ns,end:ne});
+    }catch(err){}
+  };
+  dom.addEventListener('wheel',chart.__wheelYHandler,{passive:false,capture:true});
 }
 function chartPointerRange(chart){
   const total=dataRows.length;
@@ -4050,11 +4856,14 @@ function moveChartPointerByKey(no,delta){
   if(!Number.isInteger(idx)||idx<0)idx=delta>0?start:end;
   else idx=Math.max(start,Math.min(end,idx+delta));
   pointerIndexByNo[no]=idx;
+  liveCursorIndexByNo[no]=idx;
   try{
     const opt=chart.getOption();
     const seriesIndex=Math.max(0,(opt.series||[]).findIndex(s=>s&&s.type==='line'));
     chart.dispatchAction({type:'showTip',seriesIndex,dataIndex:idx});
   }catch(err){}
+  renderLiveLegend(no);
+  if(options.linkCursor)syncCursorToOtherSystems(no,idx);
   return true;
 }
 window.addEventListener('keydown',e=>{
@@ -4082,12 +4891,15 @@ function drawChart(no){
   if(!chart)return;
   hoveredSeriesByNo[no]=-1;
   pointerIndexByNo[no]=-1;
+  delete liveCursorIndexByNo[no];
+  clearCursorOverlayLine(no);
   if(keyboardChartNo===no)keyboardChartNo=-1;
   const keys=chartKeys(no);
   if(!keys.length){
     zoomState[no]=zoomState[no]||{start:0,end:100};
     drawEmptyState(no);
     updateSystemMeta(no);
+    renderLiveLegend(no);
     return;
   }
   const option=buildPageChartOption(no);
@@ -4099,6 +4911,7 @@ function drawChart(no){
   zoomState[no]={start:z.start,end:z.end};
   attachChartInteractions(no,chart);
   updateSystemMeta(no);
+  renderLiveLegend(no);
 }
 
 function resetZoom(no){
@@ -4277,17 +5090,77 @@ function updateStatsScopeLabel(no){
     scopeEl.textContent=`全部数据 · ${fmtInt(scope.total)} 点${autoCnt?` · 含 ${autoCnt} 条自动附带 ƒx 曲线`:''}`;
   }
 }
+function statsSortValue(row,key){
+  const st=row.st;
+  switch(key){
+    case 'curve':return row.name;
+    case 'type':return row.vals.type;
+    case 'unit':return row.vals.unit||'';
+    case 'formula':return row.vals.formula||'';
+    case 'ratio':return safeRatio(row.key);
+    case 'first':return st.n?st.first:null;
+    case 'last':return st.n?st.last:null;
+    case 'min':return st.n?st.min:null;
+    case 'max':return st.n?st.max:null;
+    case 'mean':return st.n?st.mean:null;
+    case 'std':return st.n?st.std:null;
+    case 'range':return st.n?st.range:null;
+    case 'jump':return st.hasJump?Math.abs(st.jumpDelta):null;
+    case 'valid':return st.n;
+    case 'total':return st.total;
+    default:return row.vals[key]??'';
+  }
+}
+function sortedStatsRows(rows){
+  const ss=options.statsSort||{key:'',dir:0};
+  if(!ss.key||!ss.dir)return rows.slice();
+  const key=ss.key,dir=ss.dir;
+  return rows.map((row,idx)=>({row,idx})).sort((a,b)=>{
+    const va=statsSortValue(a.row,key),vb=statsSortValue(b.row,key);
+    const na=va===null||va===undefined||(typeof va==='number'&&!Number.isFinite(va));
+    const nb=vb===null||vb===undefined||(typeof vb==='number'&&!Number.isFinite(vb));
+    if(na&&nb)return a.idx-b.idx;
+    if(na)return 1;
+    if(nb)return -1;
+    let cmp;
+    if(typeof va==='number'&&typeof vb==='number')cmp=va-vb;
+    else cmp=String(va).localeCompare(String(vb),'zh-CN');
+    return cmp===0?a.idx-b.idx:cmp*dir;
+  }).map(x=>x.row);
+}
 function renderStats(no){
   const section=document.querySelector(`.system-panel[data-system="${no}"]`);
   if(!section)return;
+  const stView=detailStateOf(no).view;
+  section.querySelectorAll('.js-view-tab').forEach(b=>b.classList.toggle('active',b.dataset.view===stView));
+  section.querySelectorAll('.js-summary-only').forEach(el=>el.classList.toggle('hidden',stView==='detail'));
+  section.querySelector('.js-summary-wrap')?.classList.toggle('hidden',stView==='detail');
+  section.querySelector('.js-detail-wrap')?.classList.toggle('hidden',stView!=='detail');
+  updateStatsScopeLabel(no);
+  if(stView==='detail'){
+    renderDetailTable(no,section);
+    return;
+  }
   const thead=section.querySelector('.js-stats-head');
   const tbody=section.querySelector('.js-stats-body');
   if(!thead||!tbody)return;
   const snap=buildStatsSnapshot(no);
   const cols=snap.cols;
   updateStatsModeUI(no,cols);
-  updateStatsScopeLabel(no);
-  thead.innerHTML=`<tr>${cols.map(c=>`<th class="${c.align==='left'?'col-curve':'col-num'}${c.wide?' col-wide':''}" title="${escapeHtml(c.title||c.label)}">${escapeHtml(c.label)}</th>`).join('')}</tr>`;
+  const ss=options.statsSort||{key:'',dir:0};
+  thead.innerHTML=`<tr>${cols.map(c=>`<th class="sortable-th ${c.align==='left'?'col-curve':'col-num'}${c.wide?' col-wide':''}${ss.key===c.key&&ss.dir?(ss.dir===-1?' sorted-desc':' sorted-asc'):''}" data-sort-key="${c.key}" title="${escapeHtml(c.title||c.label)}（点击排序：降序 → 升序 → 默认）">${escapeHtml(c.label)}</th>`).join('')}</tr>`;
+  thead.onclick=e=>{
+    const th=e.target.closest('th[data-sort-key]');
+    if(!th)return;
+    const k=th.dataset.sortKey;
+    const cur=options.statsSort||{key:'',dir:0};
+    let next;
+    if(cur.key!==k)next={key:k,dir:-1};
+    else if(cur.dir===-1)next={key:k,dir:1};
+    else next={key:'',dir:0};
+    options.statsSort=next;
+    for(let o=1;o<=systemCount;o++)renderStats(o);
+  };
   if(!dataRows.length){
     tbody.innerHTML=`<tr><td colspan="${cols.length}" class="empty-cell">导入数据并选择曲线后，在此显示统计分析</td></tr>`;
     return;
@@ -4296,11 +5169,12 @@ function renderStats(no){
     tbody.innerHTML=`<tr><td colspan="${cols.length}" class="empty-cell">请在上方「显示曲线」中勾选曲线，或点击顶部「ƒx 计算曲线」添加公式派生曲线</td></tr>`;
     return;
   }
+  const sortedRows=sortedStatsRows(snap.rows);
   const visibleSet=new Set(cols.map(c=>c.key));
   const cellHtml=(row,c)=>{
     const v=row.vals[c.key];
     if(c.key==='curve'){
-      const swatch=`<span class="curve-swatch" style="background:${escapeHtml(row.cfg.color||'#64748b')}"></span>`;
+      const swatch=`<span class="curve-swatch" style="background:${escapeHtml(effectiveCurveColor(row.key)||'#64748b')}"></span>`;
       const autoTag=row.auto?'<span class="tag amber" title="未在图中勾选，统计与导出时自动附带">自动附带</span>':'';
       return `<td><div class="curve-cell">${swatch}<span class="name" title="${escapeHtml(row.key)}">${escapeHtml(row.name)}</span>${row.isDerived?'<span class="tag purple" title="由系统内 ƒx 公式实时生成">ƒx</span>':''}${autoTag}</div></td>`;
     }
@@ -4316,11 +5190,9 @@ function renderStats(no){
       const showSmall=!visibleSet.has(timeKey)&&['last','min','max'].includes(c.key)&&row.st.n;
       return `<td class="col-num">${escapeHtml(v)}${showSmall?`<small>${escapeHtml(row.vals[timeKey])}</small>`:''}</td>`;
     }
-    if(c.key==='ratio')return `<td class="col-num" title="显示值 = 原始值 ÷ 比例">${escapeHtml(v)}</td>`;
-    if(c.key==='valid'||c.key==='total')return `<td class="col-num">${escapeHtml(v)}</td>`;
-    return `<td class="col-num">${escapeHtml(v)}</td>`;
+    return `<td class="col-num"><span class="num-box">${escapeHtml(v)}</span></td>`;
   };
-  tbody.innerHTML=snap.rows.map((row,idx)=>{
+  tbody.innerHTML=sortedRows.map((row,idx)=>{
     const cells=cols.map(c=>cellHtml(row,c)).join('');
     if(!row.st.n){
       const firstCol=cellHtml(row,cols[0]);
@@ -4333,17 +5205,146 @@ function renderStats(no){
 function statsTableMatrix(no){
   const snap=buildStatsSnapshot(no);
   const header=snap.cols.map(c=>c.label);
-  const rows=snap.rows.map(row=>snap.cols.map(c=>{
+  const rows=sortedStatsRows(snap.rows).map(row=>snap.cols.map(c=>{
     if(c.key==='curve')return row.vals[c.key];
     if(c.key==='jump')return row.st.hasJump?row.vals.jump:'';
     if(c.key==='valid')return row.raw.valid;
     if(['first','last','min','max','mean','std','range','ratio'].includes(c.key))return row.raw[c.key];
     return row.vals[c.key];
   }));
-  return {header,rows,scope:snap.scope,cols:snap.cols,count:snap.rows.length};
+  return {header,rows,scope:snap.scope,cols:snap.cols,count:rows.length};
+}
+
+/* ===== B2：区间明细表（原始逐时刻数据视图） ===== */
+function detailStateOf(no){
+  return detailStateByNo[no]||(detailStateByNo[no]={view:'summary',extraKeys:[],followChart:true,valueMode:'disp',page:1,pageSize:200});
+}
+function detailColumnsFor(no){
+  const st=detailStateOf(no);
+  const raw=st.followChart?chartKeys(no):(st.extraKeys||[]);
+  return raw.filter(k=>headers.includes(k)&&configs[k]);
+}
+function renderDetailColMenu(no,filterText){
+  const section=document.querySelector(`.system-panel[data-system="${no}"]`);
+  const box=section?.querySelector('.js-detail-col-pop');
+  if(!box)return;
+  const st=detailStateOf(no);
+  const checked=new Set(st.followChart?chartKeys(no):(st.extraKeys||[]));
+  const q=String(filterText||'').trim().toLowerCase();
+  const list=headers.filter(k=>!q||k.toLowerCase().includes(q));
+  const oldQ=box.querySelector('.js-dcol-q')?.value||'';
+  box.innerHTML=`<div class="col-menu-actions" style="padding:4px 8px"><input type="search" class="js-dcol-q" placeholder="搜索字段…" value="${escapeHtml(q?filterText:oldQ)}" style="width:100%;height:28px;padding:2px 8px;border:1px solid var(--border);border-radius:6px;background:var(--input-bg);color:var(--text)"></div>`+
+    list.slice(0,200).map(k=>`<label><input type="checkbox" data-dcol-key="${escapeHtml(k)}" ${checked.has(k)?'checked':''}> ${escapeHtml(k)}</label>`).join('')+
+    (list.length>200?`<div style="padding:4px 10px;font-size:12px;color:var(--muted)">仅显示前 200 项，请用搜索缩小范围</div>`:'')+
+    `<div class="col-menu-actions"><button type="button" class="btn xs ghost js-dcol-follow">恢复跟随图上曲线</button></div>`;
+  box.querySelector('.js-dcol-follow')?.addEventListener('click',()=>{
+    st.followChart=true;st.extraKeys=[];
+    renderStats(no);renderDetailColMenu(no,'');
+  });
+}
+function detailCellValueHtml(key,i,mode){
+  const arr=getNumericArray(key);
+  const v=arr?arr[i]:null;
+  if(v===null||v===undefined){
+    const orig=dataRows[i]?dataRows[i][key]:'';
+    return `<td class="col-num"><span class="null-cell" title="原始读数：${escapeHtml(String(orig))}（空值或已按哨兵无效值过滤）">—</span></td>`;
+  }
+  const txt=mode==='raw'?trimFloatNumber(Number(v)):formatDisplayAt(key,i);
+  return `<td class="col-num"><span class="num-box">${escapeHtml(txt??'')}</span></td>`;
+}
+function renderDetailTable(no,section){
+  const st=detailStateOf(no);
+  st.valueMode=st.valueMode==='raw'?'raw':'disp';
+  const vmSel=section.querySelector('.js-detail-valmode');
+  if(vmSel&&vmSel.value!==st.valueMode)vmSel.value=st.valueMode;
+  const thead=section.querySelector('.js-detail-head');
+  const tbody=section.querySelector('.js-detail-body');
+  const pager=section.querySelector('.js-detail-pager');
+  const hint=section.querySelector('.js-detail-hint');
+  if(!thead||!tbody)return;
+  const scope=getStatsScope(no);
+  const keys=detailColumnsFor(no);
+  const totalRows=(!dataRows.length||scope.end<scope.start)?0:scope.end-scope.start+1;
+  const pageSize=200;
+  const pages=Math.max(1,Math.ceil(totalRows/pageSize));
+  st.page=Math.max(1,Math.min(pages,st.page||1));
+  const ps=scope.start+(st.page-1)*pageSize;
+  const pe=Math.min(scope.end,ps+pageSize-1);
+  if(hint){
+    hint.textContent=dataRows.length
+      ?`当前区间 ${timeLabelAt(scope.start)} – ${timeLabelAt(scope.end)}（${fmtInt(totalRows)} 点）· 保留原始小数，无效值悬停可查原始读数 · 点行定位图中指针`
+      :'导入数据后显示区间明细';
+  }
+  thead.innerHTML=`<tr><th>#</th><th>时间</th>${keys.map(k=>`<th title="${escapeHtml(k)}">${escapeHtml(displayName(k))}</th>`).join('')}</tr>`;
+  const tbl=thead.closest('table');
+  if(tbl){
+    const wrapW=(section.querySelector('.js-detail-wrap')?.clientWidth)||1200;
+    const dataColW=Math.max(120,Math.floor((wrapW-244)/Math.max(1,keys.length)));
+    const totalW=Math.max(wrapW-2,240+keys.length*dataColW);
+    tbl.style.tableLayout='fixed';
+    tbl.style.width=totalW+'px';
+    let cg=tbl.querySelector('colgroup');
+    if(!cg){cg=document.createElement('colgroup');tbl.insertBefore(cg,tbl.firstChild);}
+    cg.innerHTML=`<col style="width:60px"><col style="width:180px">`+keys.map(()=>`<col style="width:${dataColW}px">`).join('');
+  }
+  if(!totalRows){
+    tbody.innerHTML=`<tr><td colspan="${keys.length+2}" class="empty-cell">导入数据后显示逐时刻明细</td></tr>`;
+  }else if(!keys.length){
+    tbody.innerHTML=`<tr><td colspan="${keys.length+2}" class="empty-cell">暂无明细列：请在上方「显示曲线」勾选曲线，或点击「明细列」自选字段</td></tr>`;
+  }else{
+    const activeIdx=pointerIndexByNo[no];
+    let html='';
+    for(let i=ps;i<=pe;i++){
+      const rowCls=i===activeIdx?'detail-active':(i%2?'row-alt':'');
+      html+=`<tr class="${rowCls}" data-idx="${i}" title="点击将图中时间指针定位到 ${escapeHtml(timeFullAt(i))}"><td class="col-num">${i+1}</td><td>${escapeHtml(timeFullAt(i))}</td>`;
+      for(const k of keys)html+=detailCellValueHtml(k,i,st.valueMode);
+      html+='</tr>';
+    }
+    tbody.innerHTML=html;
+  }
+  if(pager){
+    pager.innerHTML=totalRows>pageSize
+      ?`<button type="button" class="btn xs ghost" data-dpage="-1" ${st.page<=1?'disabled':''}>← 上一页</button><span>第 ${st.page} / ${pages} 页（每页 ${pageSize} 行，复制/导出为全部 ${fmtInt(totalRows)} 行）</span><button type="button" class="btn xs ghost" data-dpage="1" ${st.page>=pages?'disabled':''}>下一页 →</button>`
+      :`<span>共 ${fmtInt(totalRows)} 行 · ${keys.length} 个数据列</span>`;
+  }
+}
+function buildDetailMatrix(no){
+  const scope=getStatsScope(no);
+  const keys=detailColumnsFor(no);
+  const st=detailStateOf(no);
+  const mode=st.valueMode;
+  const header=['行号','时间',...keys.map(k=>`${displayName(k)}${configs[k]?.unit?`(${configs[k].unit})`:''}`)];
+  const rows=[];
+  if(dataRows.length){
+    for(let i=scope.start;i<=scope.end;i++){
+      const r=[i+1,timeFullAt(i)];
+      for(const k of keys){
+        const v=getNumericArray(k)[i];
+        if(v===null||v===undefined)r.push('');
+        else r.push(mode==='raw'?trimFloatNumber(Number(v)):String(formatDisplayAt(k,i)??''));
+      }
+      rows.push(r);
+    }
+  }
+  return {header,rows,count:rows.length,keyCount:keys.length,scope};
+}
+function copyTextFallback(text){
+  const ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.left='-9999px';
+  document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(err){}ta.remove();
 }
 async function copyStatsTsv(no){
   if(!dataRows.length)return notify('请先导入数据','error');
+  if(detailStateOf(no).view==='detail'){
+    const m=buildDetailMatrix(no);
+    if(!m.count||!m.keyCount)return notify('当前区间或明细列为空，无法复制','error');
+    const text=[m.header,...m.rows].map(r=>r.map(c=>String(c??'').replace(/[\t\r\n]+/g,' ')).join('\t')).join('\r\n');
+    try{
+      if(navigator.clipboard&&navigator.clipboard.writeText)await navigator.clipboard.writeText(text);
+      else throw 0;
+    }catch(e){copyTextFallback(text);}
+    notify(`已复制当前区间明细 ${m.count} 行 × ${m.header.length} 列到剪贴板`,'success');
+    return;
+  }
   const m=statsTableMatrix(no);
   if(!m.count)return notify('请先选择曲线，再复制统计表','error');
   const text=[m.header,...m.rows].map(r=>r.join('\t')).join('\r\n');
@@ -4351,13 +5352,19 @@ async function copyStatsTsv(no){
     if(navigator.clipboard&&navigator.clipboard.writeText)await navigator.clipboard.writeText(text);
     else throw 0;
   }catch(e){
-    const ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.left='-9999px';
-    document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(err){}ta.remove();
+    copyTextFallback(text);
   }
   notify(`已复制 ${m.count} 行 × ${m.cols.length} 列统计到剪贴板（可直接粘贴到 Excel / WPS）`,'success');
 }
 function exportStatsCsv(no){
   if(!dataRows.length)return notify('请先导入数据','error');
+  if(detailStateOf(no).view==='detail'){
+    const m=buildDetailMatrix(no);
+    if(!m.count||!m.keyCount)return notify('当前区间或明细列为空，无法导出','error');
+    downloadCsv(`${fileBaseName()}_${no}号系统_区间明细_${m.count}点_${timestampTag()}.csv`,[m.header,...m.rows]);
+    notify(`已导出「${systemPanelTitle(no)}」区间明细 CSV（${m.count} 行 × ${m.header.length} 列）`,'success');
+    return;
+  }
   const m=statsTableMatrix(no);
   if(!m.count)return notify('请先选择曲线，再导出统计 CSV','error');
   const rangeTag=m.scope.zoomed?`当前区间${m.scope.end-m.scope.start+1}点`:'全部数据';
@@ -4547,7 +5554,7 @@ async function renderExportChart(no,opts){
   document.body.appendChild(host);
   let inst=null;
   try{
-    const option=buildExportChartOption(no,{exportTheme,range:opts.range||null,zoomPercent:opts.zoomPercent||null});
+    const option=buildExportChartOption(no,{exportTheme,range:opts.range||null,zoomPercent:opts.zoomPercent||null,exportSettings:settings});
     if(!option)return null;
     inst=echarts.init(host,null,{renderer,width,height});
     inst.setOption(option,true);
@@ -4892,6 +5899,7 @@ function makeExportInfoRows(records,allSystems,skipped,settings,sheetNames){
     ['统计范围模式',settings.scope==='all'?'全部数据':(allSystems?'按各系统当前统计范围（统计随缩放）':'按当前统计范围（统计随缩放）')],
     ['图表版式',editableChart?'可编辑原生折线图（与区间数据联动，可在 Excel/WPS 中二次编辑）':`报告版（${themeLabel} · ${resLabel}）`],
     ['无效值过滤',options.filterInvalid?'开启':'关闭'],
+    ['图表标注',settings.annotations===false?'不随曲线图导出标注':'事件竖线、阈值参考线、目标区间带随曲线图导出（受导出弹窗开关控制）'],
     ['过滤规则','3276.7、-3276.8、327.67、-327.68、65535、6553.5、32767、-32767 等常见无效值不参与绘图与统计'],
     ['显示值口径','显示值 = 原始值 ÷ 比例；比例 1 表示不换算。区间数据保存显示值。']
   ];
@@ -4903,6 +5911,7 @@ function makeExportInfoRows(records,allSystems,skipped,settings,sheetNames){
     rows.push(['','自动附带 ƒx 计算曲线',r.autoGenerated.length?r.autoGenerated.map(k=>displayName(k)).join('、'):(r.generated.length?'（无，ƒx 计算曲线均已在图中勾选）':'（无）')]);
     rows.push(['','ƒx 计算曲线记录位置',r.generated.length?'统计表（曲线类型=ƒx 计算曲线）、区间数据（对应曲线列）、ƒx 计算曲线工作表（公式与统计）':'（无，不生成 ƒx 计算曲线工作表）']);
     rows.push(['','曲线图工作表',r.chartSheet||'（未生成）']);
+    rows.push(['','纵轴量程摘要',axisRangeSummaryForKeys(r.keys)]);
     rows.push(['','区间数据行数',Math.max(0,r.intervalRows.length-1)]);
   });
   if(skipped&&skipped.length)rows.push(['未导出系统（未选择曲线）',skipped.join('、')]);
@@ -5208,6 +6217,28 @@ async function runExportBusy(btn,btnText,fn){
     setBtnBusy(btn,false);
   }
 }
+function axisRangeSummaryForKeys(keys){
+  if(!keys||!keys.length)return '（无曲线）';
+  const groups=[[],[]];
+  keys.forEach(k=>{groups[Number(configs[k]?.axis)===2?1:0].push(k);});
+  const fmtGroup=list=>{
+    if(!list.length)return null;
+    let lo=Infinity,hi=-Infinity;
+    list.forEach(k=>{
+      const arr=getNumericArray(k),ratio=safeRatio(k);
+      for(let i=0;i<arr.length;i++){
+        const v=arr[i];
+        if(v===null||v===undefined||!Number.isFinite(Number(v)))continue;
+        const dv=Number(v)/ratio;
+        if(dv<lo)lo=dv;if(dv>hi)hi=dv;
+      }
+    });
+    const range=Number.isFinite(lo)?`${roundNum(lo,3)} ~ ${roundNum(hi,3)}`:'无有效值';
+    return `${range}（${list.length} 条）`;
+  };
+  const L=fmtGroup(groups[0]),R=fmtGroup(groups[1]);
+  return [L?`左轴 ${L}`:null,R?`右轴 ${R}`:null].filter(Boolean).join('；')||'（无有效量程）';
+}
 function mergeExportSettings(st){
   return Object.assign({},DEFAULT_EXPORT_SETTINGS,options.exportSettings||{},st||{});
 }
@@ -5304,6 +6335,14 @@ async function buildReportHtml(records,st){
       const rows=rec.statsRows.map(r=>`<tr>${r.map(v=>`<td>${reportCell(v)}</td>`).join('')}</tr>`).join('');
       statsHtml=`<section class="report-section"><h3>统计分析</h3><div class="table-wrap"><table class="report-table"><thead><tr>${EXPORT_STATS_HEADER.map(h=>`<th>${escapeHtml(h)}</th>`).join('')}</tr></thead><tbody>${rows||`<tr><td colspan="${EXPORT_STATS_HEADER.length}">无数据</td></tr>`}</tbody></table></div></section>`;
     }
+    let intervalHtml='';
+    if(Array.isArray(rec.intervalRows)&&rec.intervalRows.length>1){
+      const headRow=rec.intervalRows[0]||[];
+      const totalI=rec.intervalRows.length-1;
+      const previewMax=2000;
+      const bodyRows=rec.intervalRows.slice(1,1+previewMax);
+      intervalHtml=`<details class="interval-details"><summary>逐时刻区间明细表（共 ${fmtInt(totalI)} 行 × ${headRow.length} 列，点击展开查看${totalI>previewMax?`；页面预览前 ${previewMax} 行，完整数据见内嵌 JSON 快照`:''}）</summary><div class="table-wrap"><table class="report-table"><thead><tr>${headRow.map(h=>`<th>${reportCell(h)}</th>`).join('')}</tr></thead><tbody>${bodyRows.map(r=>`<tr>${r.map(v=>`<td>${reportCell(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></details>`;
+    }
     const pts=rec.scope.end>=rec.scope.start?rec.scope.end-rec.scope.start+1:0;
     blocks.push(`<section class="report-system" id="report-sys-${rec.no}">
       <div class="sys-head"><h2>${escapeHtml(rec.title)}</h2><div class="chips">
@@ -5312,7 +6351,7 @@ async function buildReportHtml(records,st){
         <span class="chip">统计范围：${escapeHtml(rec.scopeText)}</span>
         ${rec.generated.length?`<span class="chip">ƒx 计算曲线 <b>${rec.generated.length}</b> 条</span>`:''}
       </div></div>
-      ${imgHtml}${statsHtml}
+      ${imgHtml}${statsHtml}${intervalHtml}
     </section>`);
   }
   const nav=records.map(r=>`<a href="#report-sys-${r.no}">${escapeHtml(r.title)}</a>`).join('');
@@ -5339,7 +6378,8 @@ async function buildReportHtml(records,st){
 .report-table td{padding:7px 10px;border-bottom:1px solid var(--border);font-variant-numeric:tabular-nums}.report-table tr:last-child td{border-bottom:0}.report-table tbody tr:nth-child(even) td{background:#f8fafc}
 .report-foot{color:var(--muted);font-size:13.5px;margin-top:16px}
 .print-btn{position:fixed;right:20px;bottom:20px;z-index:10;border:1px solid var(--primary);border-radius:8px;background:var(--primary);color:#fff;padding:8px 14px;font-size:14.5px;cursor:pointer;box-shadow:0 8px 22px rgba(37,99,235,.28)}
-@media print{body{background:#fff}.wrap{padding:0;max-width:none}.print-btn{display:none}.report-head,.report-system{box-shadow:none;border-color:#cbd5e1}.report-system{break-inside:avoid}.table-wrap{max-height:none;overflow:visible}}
+.interval-details{margin-top:12px;border:1px solid var(--border);border-radius:10px;padding:10px 12px;background:#fbfdff}.interval-details summary{cursor:pointer;font-weight:600;color:var(--ink);font-size:15px}.interval-details .table-wrap{margin-top:10px;max-height:420px}
+@media print{body{background:#fff}.wrap{padding:0;max-width:none}.print-btn{display:none}.report-head,.report-system{box-shadow:none;border-color:#cbd5e1}.report-figure{break-inside:avoid}.table-wrap{max-height:none;overflow:visible}.interval-details{border:0;padding:0}.interval-details summary{display:none}.interval-details>.table-wrap{display:block!important;max-height:none}}
 </style></head><body>
 <div class="wrap">
   <header class="report-head"><h1>数据曲线分析报告</h1>
@@ -5352,6 +6392,7 @@ async function buildReportHtml(records,st){
 </div>
 <button class="print-btn" type="button" onclick="window.print()">打印 / 另存为 PDF</button>
 <script type="application/json" id="report-data-snapshot">${snapshotJson}<\/script>
+<script>(function(){var opened=[];window.addEventListener('beforeprint',function(){opened=[];document.querySelectorAll('details.interval-details').forEach(function(d){opened.push(d.open);d.open=true;});});window.addEventListener('afterprint',function(){document.querySelectorAll('details.interval-details').forEach(function(d,i){d.open=!!opened[i];});});})();<\/script>
 </body></html>`;
   return html;
 }
@@ -5424,13 +6465,14 @@ function renderOverview(){
   const invalidValue=options.filterInvalid?(sentinelTotal?`已过滤 ${fmtInt(sentinelTotal)} 个`:'未发现无效值'):(sentinelTotal?`未过滤 · 检出 ${fmtInt(sentinelTotal)} 个`:'未发现无效值');
   const invalidSub=sentinelTotal?`覆盖 ${sentinelCols} 个字段${options.filterInvalid?' · 可关闭过滤':' · 当前未过滤'}`:'未发现 3276.7 / 65535 等无效值';
 
+  const drawRatioPct=numericCols.length?Math.max(0,Math.min(100,(numericCols.length-invalidCols.length)/numericCols.length*100)):100;
   const cards=[
-    {label:'数据行数',value:fmtInt(dataRows.length),sub:`原始 ${datasetNotes.rawColumnCount} 列 · ${allColumns.length} 列有效字段`,cls:''},
-    {label:'可绘制曲线',value:fmtInt(headers.length),sub:`数值字段 ${numericCols.length}${derivedDefs.length?` · ƒx 计算曲线 ${derivedDefs.length}`:''}${textCols.length?` · 文本列 ${textCols.length}`:''}`,cls:''},
+    {label:'数据行数',value:fmtInt(dataRows.length),sub:`原始 ${datasetNotes.rawColumnCount} 列 · ${allColumns.length} 列有效字段`,cls:'',bar:100,barColor:'#2563eb'},
+    {label:'可绘制曲线',value:fmtInt(headers.length),sub:`数值字段 ${numericCols.length}${derivedDefs.length?` · ƒx 计算曲线 ${derivedDefs.length}`:''}${textCols.length?` · 文本列 ${textCols.length}`:''}`,cls:'',bar:allColumns.length?Math.min(100,headers.length/allColumns.length*100):100,barColor:'#2563eb'},
     {label:'时间范围',value:timeRange,sub:dateSub,cls:'time'},
     {label:'持续时长',value:timeInfo.hasTime?timeInfo.durationText:'—',sub:timeInfo.hasTime?`首拍 ${timeInfo.start} · 末拍 ${timeInfo.end}`:'未识别到时间列',cls:'mid'},
     {label:'采样间隔',value:intervalValue,sub:timeInfo.hasTime?timeInfo.intervalNote:'—',cls:'mid'},
-    {label:'无效值（哨兵值）',value:invalidValue,sub:invalidSub,cls:'mid'}
+    {label:'无效值（哨兵值）',value:invalidValue,sub:invalidSub,cls:'mid',bar:drawRatioPct,barColor:invalidCols.length?'#d97706':'#059669'}
   ];
 
   const pieces=[];
@@ -5467,17 +6509,18 @@ function renderOverview(){
       <div class="stat-label">${card.label}</div>
       <div class="stat-value ${card.cls}">${escapeHtml(card.value)}</div>
       <div class="stat-sub">${escapeHtml(card.sub)}</div>
+      ${card.bar!==undefined?`<div class="stat-bar" title="占比参考 ${roundNum(card.bar,1)}%"><i style="width:${roundNum(card.bar,1)}%;background:${card.barColor}"></i></div>`:''}
     </div>`).join('')}</div>${banner}`;
   const qb=$('openQualityBtn');
   if(qb)qb.addEventListener('click',openQualityModal);
 }
 
-const qualityState={q:'',filter:'all'};
+const qualityState={q:'',filter:'all',sortKey:'',sortDir:0};
 
 function filteredQualityColumns(){
   const q=qualityState.q.toLowerCase();
   const filter=qualityState.filter;
-  return allColumns.filter(name=>{
+  const base=allColumns.filter(name=>{
     const meta=columnMeta[name];
     if(!meta)return false;
     if(q&&!name.toLowerCase().includes(q))return false;
@@ -5492,6 +6535,16 @@ function filteredQualityColumns(){
       default:return true;
     }
   });
+  if(!qualityState.sortKey||!qualityState.sortDir)return base;
+  const sk=qualityState.sortKey,sd=qualityState.sortDir;
+  return base.map((n,idx)=>({n,idx,m:columnMeta[n]})).sort((a,b)=>{
+    let va=sk==='name'?a.n:a.m[sk],vb=sk==='name'?b.n:b.m[sk];
+    const na=va===null||va===undefined,nb=vb===null||vb===undefined;
+    if(na&&nb)return a.idx-b.idx;
+    if(na)return 1;if(nb)return -1;
+    const cmp=sk==='name'?String(va).localeCompare(String(vb),'zh-CN'):(Number(va)-Number(vb));
+    return cmp===0?a.idx-b.idx:cmp*sd;
+  }).map(x=>x.n);
 }
 
 function renderQualityRows(){
@@ -5504,14 +6557,32 @@ function renderQualityRows(){
   const constCols=numericCols.filter(n=>columnMeta[n].isConst);
   const partialCols=numericCols.filter(n=>columnMeta[n].status==='partial');
   const sentinelTotal=Object.values(sentinelTotals).reduce((a,b)=>a+b,0);
-  summary.innerHTML=`
-    共 <b>${allColumns.length}</b> 列（含时间列），${fmtInt(dataRows.length)} 行。数值字段 <b>${numericCols.length}</b>、文本字段 <b>${textCols.length}</b>、全无效 <b>${invalidCols.length}</b>、部分无效 <b>${partialCols.length}</b>、常量 <b>${constCols.length}</b>。
+  const issueCount=allColumns.filter(n=>['invalid','partial','empty','text'].includes(columnMeta[n]?.status)).length;
+  const capDefs=[
+    {f:'all',label:'全部',n:allColumns.length,warn:false},
+    {f:'normal',label:'正常数值',n:numericCols.filter(n=>columnMeta[n].status==='normal').length,warn:false},
+    {f:'const',label:'常量',n:constCols.length,warn:false},
+    {f:'partial',label:'部分无效',n:partialCols.length,warn:true},
+    {f:'invalid',label:'全无效',n:invalidCols.length,warn:true},
+    {f:'text',label:'文本',n:textCols.length,warn:false},
+    {f:'issues',label:'异常合计',n:issueCount,warn:true}
+  ];
+  const capHtml=`<div class="q-capsule-row">${capDefs.map(c=>`<button type="button" class="q-capsule${c.warn?' warn':''}${qualityState.filter===c.f?' active':''}" data-qcap="${c.f}" title="点击筛选「${c.label}」字段，再次点击可回到全部">${c.label} <b>${fmtInt(c.n)}</b></button>`).join('')}<button type="button" class="btn xs ghost js-q-reset" title="清空筛选条件">重置筛选</button></div>`;
+  summary.innerHTML=capHtml+`<div style="font-size:13.5px;line-height:1.65;color:var(--muted)">
+    共 <b>${allColumns.length}</b> 列（含时间列），${fmtInt(dataRows.length)} 行；点击上方数字胶囊可快速筛选，点击表格行「绘入曲线」可直接加入对应系统查看波形，点击表头可排序。
     ${datasetNotes.renamed.length?`<br>重复字段已重命名：${datasetNotes.renamed.map(r=>`「${escapeHtml(r.from)}」→「${escapeHtml(r.to)}」`).join('、')}。`:''}
-    ${datasetNotes.dropped.length?`已忽略：${datasetNotes.dropped.map(escapeHtml).join('、')}。`:''}
+    ${datasetNotes.dropped.length?`<br>已忽略：${datasetNotes.dropped.map(escapeHtml).join('、')}。`:''}
     ${sentinelTotal?`<br>识别到的无效值：${escapeHtml(sentinelSummaryText())}（${options.filterInvalid?'已过滤':'当前未过滤'}）。`:''}
-  `;
+  </div>`;
+  document.querySelectorAll('.quality-table th[data-qsort]').forEach(th=>{
+    const k=th.dataset.qsort;
+    if(!th.dataset.baseLabel)th.dataset.baseLabel=th.textContent.replace(/ [↑↓]$/,'');
+    th.textContent=th.dataset.baseLabel+(qualityState.sortKey===k?(qualityState.sortDir===1?' ↓':' ↑'):'');
+    th.title='点击切换排序';
+  });
   const list=filteredQualityColumns();
   const renamedTo=new Set(datasetNotes.renamed.map(r=>r.to));
+  const sysOpts=selNo=>{let s='';for(let o=1;o<=systemCount;o++)s+=`<option value="${o}" ${o===selNo?'selected':''}>${o}#</option>`;return s;};
   tbody.innerHTML=list.map(name=>{
     const meta=columnMeta[name];
     const st=statusOfMeta(meta);
@@ -5533,6 +6604,10 @@ function renderQualityRows(){
       valid='0';invalid=fmtInt(meta.invalidCount);distinct='0';note='整列为空';
     }
     if(renamedTo.has(name))note=(note?note+' · ':'')+'表头重复，已自动重命名';
+    const canPlot=meta.type==='numeric'&&meta.validCount>0&&headers.includes(name);
+    const opHtml=canPlot
+      ?`<select class="q-target-sys" data-qsys="${escapeHtml(name)}" title="选择目标曲线系统">${sysOpts(1)}</select><button type="button" class="btn xs ghost q-plot-btn" data-qplot="${escapeHtml(name)}" title="将该字段加入所选系统的已选曲线并定位查看">绘入曲线</button>`
+      :`<button type="button" class="btn xs ghost" disabled title="${meta.type!=='numeric'?'非数值字段（时间/文本/空），不能绘入曲线':'该字段全为无效值，无法绘制有效曲线'}">不可绘制</button>`;
     return `<tr>
       <td class="name" title="${escapeHtml(name)}">${escapeHtml(name)}</td>
       <td>${meta.type==='numeric'?'数值':meta.type==='time'?'时间轴':meta.type==='text'?'文本':'空'}</td>
@@ -5544,10 +6619,69 @@ function renderQualityRows(){
       <td class="num">${mean}</td>
       <td><span class="tag ${st.cls}">${st.label}</span></td>
       <td class="note" title="${escapeHtml(note)}">${escapeHtml(note)}</td>
+      <td class="q-op-cell">${opHtml}</td>
     </tr>`;
-  }).join('')||'<tr><td colspan="10" style="text-align:center;color:var(--muted);padding:22px">没有符合条件的字段</td></tr>';
+  }).join('')||'<tr><td colspan="11" style="text-align:center;color:var(--muted);padding:22px">没有符合条件的字段</td></tr>';
   $('qualityCount').textContent=`当前显示 ${list.length} / ${allColumns.length} 个字段`;
 }
+
+function plotQualityField(name,targetNo){
+  targetNo=Math.max(1,Math.min(systemCount,Number(targetNo)||1));
+  if(!headers.includes(name))return notify('该字段不是可绘制的数值列','error');
+  const already=(selectedKeys[targetNo]||[]).includes(name);
+  if(!already){
+    runWithHistory('质量报告绘入曲线',()=>{
+      selectedKeys[targetNo]=selectedKeys[targetNo]||[];
+      selectedKeys[targetNo].push(name);
+      renderDropdown(targetNo);
+      syncSystem(targetNo);
+    });
+  }
+  closeModal('qualityMask');
+  const panel=document.querySelector(`.system-panel[data-system="${targetNo}"]`);
+  if(panel){
+    panel.classList.remove('collapsed');
+    panel.querySelector('.js-collapse')?.setAttribute('aria-expanded','true');
+    panel.scrollIntoView({behavior:'smooth',block:'start'});
+    panel.classList.remove('panel-flash');
+    void panel.offsetWidth;
+    panel.classList.add('panel-flash');
+    setTimeout(()=>panel.classList.remove('panel-flash'),3000);
+  }
+  notify(already?`「${name}」已在 ${targetNo}# 系统中，已为您定位`:`已将「${name}」绘入 ${targetNo}# 系统`,'success');
+}
+$('qualityMask')?.addEventListener('click',e=>{
+  const cap=e.target.closest('[data-qcap]');
+  if(cap){
+    const f=cap.dataset.qcap;
+    qualityState.filter=(qualityState.filter===f&&f!=='all')?'all':f;
+    if($('qualityFilter'))$('qualityFilter').value=qualityState.filter;
+    renderQualityRows();
+    return;
+  }
+  if(e.target.closest('.js-q-reset')){
+    qualityState.filter='all';qualityState.q='';qualityState.sortKey='';qualityState.sortDir=0;
+    if($('qualityFilter'))$('qualityFilter').value='all';
+    if($('qualitySearch'))$('qualitySearch').value='';
+    renderQualityRows();
+    return;
+  }
+  const plotBtn=e.target.closest('[data-qplot]');
+  if(plotBtn){
+    const name=plotBtn.dataset.qplot;
+    const sel=[...document.querySelectorAll('.q-target-sys')].find(s=>s.dataset.qsys===name);
+    plotQualityField(name,sel?Number(sel.value):1);
+    return;
+  }
+  const th=e.target.closest('th[data-qsort]');
+  if(th){
+    const k=th.dataset.qsort;
+    if(qualityState.sortKey!==k){qualityState.sortKey=k;qualityState.sortDir=-1;}
+    else if(qualityState.sortDir===-1)qualityState.sortDir=1;
+    else{qualityState.sortKey='';qualityState.sortDir=0;}
+    renderQualityRows();
+  }
+});
 
 function openQualityModal(){
   $('qualitySearch').value=qualityState.q;
@@ -5674,43 +6808,45 @@ function openSettings(no){
 $('cancelBtn').onclick=()=>closeModal('settingsMask');
 
 $('applyBtn').onclick=()=>{
-  document.querySelectorAll('#settingRows tr').forEach(tr=>{
-    const key=tr.dataset.key;
-    if(!tempConfigs[key])return;
-    tr.querySelectorAll('[data-type]').forEach(input=>{
-      const type=input.dataset.type;
-      if(type==='axis'){tempConfigs[key].axis=input.checked?2:1;return;}
-      if(type==='width'){
-        let v=Number(input.value);
-        if(!Number.isFinite(v)||v<=0)v=2;
-        tempConfigs[key].width=v;return;
-      }
-      if(type==='ratio'){
-        let v=Number(input.value);
-        if(!Number.isFinite(v)||v===0)v=1;
-        tempConfigs[key].ratio=v;return;
-      }
-      if(type==='color'){
-        tempConfigs[key].color=input.value;
-        if(configs[key]&&input.value!==configs[key].color)tempConfigs[key].colorCustom=true;
-        return;
-      }
-      if(type==='dash'){
-        tempConfigs[key].dash=input.value;
-        if(configs[key]&&input.value!==configs[key].dash)tempConfigs[key].dashCustom=true;
-        return;
-      }
+  runWithHistory('应用曲线设置',()=>{
+    document.querySelectorAll('#settingRows tr').forEach(tr=>{
+      const key=tr.dataset.key;
+      if(!tempConfigs[key])return;
+      tr.querySelectorAll('[data-type]').forEach(input=>{
+        const type=input.dataset.type;
+        if(type==='axis'){tempConfigs[key].axis=input.checked?2:1;return;}
+        if(type==='width'){
+          let v=Number(input.value);
+          if(!Number.isFinite(v)||v<=0)v=2;
+          tempConfigs[key].width=v;return;
+        }
+        if(type==='ratio'){
+          let v=Number(input.value);
+          if(!Number.isFinite(v)||v===0)v=1;
+          tempConfigs[key].ratio=v;return;
+        }
+        if(type==='color'){
+          tempConfigs[key].color=input.value;
+          if(configs[key]&&input.value!==configs[key].color)tempConfigs[key].colorCustom=true;
+          return;
+        }
+        if(type==='dash'){
+          tempConfigs[key].dash=input.value;
+          if(configs[key]&&input.value!==configs[key].dash)tempConfigs[key].dashCustom=true;
+          return;
+        }
+      });
     });
+    configs=tempConfigs;
+    closeModal('settingsMask');
+    for(let no=1;no<=systemCount;no++){
+      renderDropdown(no);
+      drawChart(no);
+      renderStats(no);
+      updatePanelBadges(no);
+      updateSystemMeta(no);
+    }
   });
-  configs=tempConfigs;
-  closeModal('settingsMask');
-  for(let no=1;no<=systemCount;no++){
-    renderDropdown(no);
-    drawChart(no);
-    renderStats(no);
-    updatePanelBadges(no);
-    updateSystemMeta(no);
-  }
 };
 
 /* =========================================================
@@ -5794,18 +6930,7 @@ function renderDerivedList(){
     });
   }
   const picker=$('dvPicker');
-  if(picker){
-    const prev=picker.value;
-    picker.innerHTML='<option value="">选择字段…</option>';
-    const frag=document.createDocumentFragment();
-    headers.forEach(name=>{
-      const opt=document.createElement('option');
-      opt.value=name;opt.textContent=name;
-      frag.appendChild(opt);
-    });
-    picker.appendChild(frag);
-    picker.value=prev|| '';
-  }
+  renderDvCandidates();
 }
 
 function openDerivedModal(){
@@ -5842,6 +6967,7 @@ function addDerived(){
   if(!expr){el.textContent='✗ 请填写公式';el.className='derived-preview err';$('dvExpr').focus();return;}
   const preview=previewDerived();
   if(!preview){return;}
+  const hSnap=beginHistory();
   derivedDefs.push({name,expr,unit});
   recomputeDerived();
   const last=derivedDefs[derivedDefs.length-1];
@@ -5851,6 +6977,7 @@ function addDerived(){
     return;
   }
   refreshAfterDerivedChange();
+  commitHistory(hSnap,'添加 ƒx 计算曲线');
   $('dvName').value='';$('dvUnit').value='';$('dvExpr').value='';
   el.textContent='输入公式后显示校验结果与预览';el.className='derived-preview';
   notify(`已添加 ƒx 计算曲线「${name}」，可在各系统的「显示曲线」中勾选`,'success');
@@ -5859,12 +6986,114 @@ function addDerived(){
 function deleteDerived(idx){
   const def=derivedDefs[idx];
   if(!def)return;
-  derivedDefs.splice(idx,1);
-  delete configs[def.name];
-  recomputeDerived();
-  refreshAfterDerivedChange();
+  runWithHistory('删除 ƒx 计算曲线',()=>{
+    derivedDefs.splice(idx,1);
+    delete configs[def.name];
+    recomputeDerived();
+    refreshAfterDerivedChange();
+  });
   notify(`已删除 ƒx 计算曲线「${def.name}」`);
 }
+
+/* ===== ƒx 可搜索字段插入、光标记录、快捷函数与模板 ===== */
+let lastExprCaret=null;
+function recordExprCaret(){
+  const el=$('dvExpr');
+  if(!el)return;
+  lastExprCaret={start:el.selectionStart??el.value.length,end:el.selectionEnd??el.value.length};
+}
+function insertIntoExpr(text,cursorBack){
+  const el=$('dvExpr');
+  if(!el)return;
+  const s=el.value;
+  let st=lastExprCaret?lastExprCaret.start:s.length;
+  let en=lastExprCaret?lastExprCaret.end:s.length;
+  st=Math.max(0,Math.min(s.length,st));en=Math.max(st,Math.min(s.length,en));
+  el.value=s.slice(0,st)+text+s.slice(en);
+  const pos=st+(cursorBack===undefined?text.length:cursorBack);
+  lastExprCaret={start:pos,end:pos};
+  try{el.focus();el.setSelectionRange(pos,pos);}catch(e){}
+  previewDerived();
+}
+function insertFieldAtCaret(name){
+  if(!name)return;
+  insertIntoExpr(`[${name}]`);
+  const inp=$('dvFieldSearch');
+  if(inp)inp.value='';
+  renderDvCandidates();
+}
+function renderDvCandidates(){
+  const list=$('dvCandList'),inp=$('dvFieldSearch');
+  if(!list||!inp)return;
+  if(!inp.matches(':focus')&&!inp.value.trim()){list.classList.add('hidden');return;}
+  const q=inp.value.trim().toLowerCase();
+  const matched=headers.filter(h=>!q||h.toLowerCase().includes(q));
+  list.classList.remove('hidden');
+  if(!matched.length){
+    list.innerHTML='<div style="padding:10px;text-align:center;color:var(--muted);font-size:13px">没有匹配的数值字段（可先在「过滤无效值」或字段名中检查关键字）</div>';
+    return;
+  }
+  list.innerHTML=matched.slice(0,30).map((h,i)=>`<button type="button" class="dv-cand-item${i===0?' sel':''}" data-dvfield="${escapeHtml(h)}">${escapeHtml(h)}</button>`).join('')+
+    (matched.length>30?`<div style="padding:5px;text-align:center;font-size:12px;color:var(--muted)">共 ${matched.length} 个匹配，输入更多关键字缩小范围</div>`:'');
+}
+function pickHeaderByReg(re,fallback){
+  const pool=baseNumericHeaders.length?baseNumericHeaders:headers;
+  return pool.find(h=>re.test(h))||fallback||pool[0]||'';
+}
+function applyDerivedTemplate(kind){
+  const ret=pickHeaderByReg(/回风温度|平均回风/,headers[0]||'');
+  const send=pickHeaderByReg(/送风温度|平均送风/,headers[1]||headers[0]||'');
+  const dis=pickHeaderByReg(/排气压力Pc|排气压力/,headers[0]||'');
+  const sus=pickHeaderByReg(/吸气压力Pe|吸气压力|回气压力/,headers[1]||headers[0]||'');
+  const setIfEmpty=(id,v)=>{const el=$(id);if(el&&!el.value.trim())el.value=v;};
+  if(kind==='diff'){
+    $('dvExpr').value=`[${ret}] - [${send}]`;setIfEmpty('dvName','送回风温差');setIfEmpty('dvUnit','℃');
+  }else if(kind==='pres'){
+    $('dvExpr').value=`[${dis}] - [${sus}]`;setIfEmpty('dvName','吸排气压差');setIfEmpty('dvUnit',configs[dis]?.unit||'MPa');
+  }else if(kind==='kpa'){
+    $('dvExpr').value=`[${dis}] * 1000`;setIfEmpty('dvName','排气压力(kPa)');setIfEmpty('dvUnit','kPa');
+  }else if(kind==='ma'){
+    $('dvExpr').value=`ma([${dis}], 5)`;setIfEmpty('dvName','排气压力5点均值');setIfEmpty('dvUnit',configs[dis]?.unit||'');
+  }
+  lastExprCaret=null;
+  previewDerived();
+}
+document.querySelectorAll('[data-dvins]').forEach(btn=>{
+  btn.addEventListener('mousedown',e=>e.preventDefault());
+  btn.addEventListener('click',()=>{
+    let ins=btn.dataset.dvins||'';
+    if(ins==='( )'){insertIntoExpr('()',1);return;}
+    if(ins.endsWith('()')){insertIntoExpr(ins,1);return;}
+    insertIntoExpr(ins);
+  });
+});
+document.querySelectorAll('[data-dvtpl]').forEach(btn=>{
+  btn.addEventListener('click',()=>applyDerivedTemplate(btn.dataset.dvtpl));
+});
+if($('dvFieldSearch')){
+  $('dvFieldSearch').addEventListener('focus',renderDvCandidates);
+  $('dvFieldSearch').addEventListener('input',renderDvCandidates);
+  $('dvFieldSearch').addEventListener('blur',()=>setTimeout(()=>$('dvCandList')?.classList.add('hidden'),140));
+  $('dvFieldSearch').addEventListener('keydown',e=>{
+    if(e.key==='Enter'){
+      e.preventDefault();
+      const first=$('dvCandList')?.querySelector('[data-dvfield]');
+      if(first)insertFieldAtCaret(first.dataset.dvfield);
+    }else if(e.key==='Escape'){
+      $('dvCandList')?.classList.add('hidden');
+    }
+  });
+}
+if($('dvCandList')){
+  $('dvCandList').addEventListener('mousedown',e=>e.preventDefault());
+  $('dvCandList').addEventListener('click',e=>{
+    const b=e.target.closest('[data-dvfield]');
+    if(b)insertFieldAtCaret(b.dataset.dvfield);
+  });
+}
+['focus','click','keyup','input'].forEach(ev=>document.addEventListener(ev,e=>{
+  if(e.target&&e.target.id==='dvExpr')recordExprCaret();
+}));
 
 $('dvAddBtn').addEventListener('click',addDerived);
 $('dvName').addEventListener('keydown',e=>{if(e.key==='Enter')$('dvExpr').focus()});
@@ -6106,6 +7335,15 @@ async function pasteFromClipboard(){
 }
 
 function loadDataset(matrix,fileName,encoding){
+  if(Array.isArray(matrix)&&matrix.length>20002){
+    pendingChunkRows=null;
+    return prepareChunkedRowsIfLarge(matrix,fileName)
+      .then(()=>loadDatasetSync(matrix,fileName,encoding))
+      .catch(err=>notify('大文件解析失败：'+(err&&err.message||err),'error'));
+  }
+  return loadDatasetSync(matrix,fileName,encoding);
+}
+function loadDatasetSync(matrix,fileName,encoding){
   matrixToDataset(matrix,fileName);
   zoomState={};
   linkedZoom=null;
@@ -6173,7 +7411,10 @@ function getState(){
     systemCount,
     systemNames:clone(systemNames),
     options:clone(options),
-    derived:derivedDefs.map(d=>({name:d.name,expr:d.expr,unit:d.unit||''}))
+    derived:derivedDefs.map(d=>({name:d.name,expr:d.expr,unit:d.unit||''})),
+    annotations:clone(annotations),
+    refLines:clone(refLines),
+    refBands:clone(refBands)
   };
 }
 
@@ -6256,21 +7497,34 @@ function openStyleModal(){
   $('tooltipModeSel').value=options.tooltipMode;
   $('tooltipSortSel').value=options.tooltipSort;
   $('legendValuesChk').checked=options.legendValues!==false;
+  if($('wheelYZoomChk'))$('wheelYZoomChk').checked=!!options.wheelYZoom;
+  if($('connectNullSpanSel'))$('connectNullSpanSel').value=String(Number(options.connectNullSpan)||0);
+  if($('liveLegendChk'))$('liveLegendChk').checked=!!options.liveLegend;
+  if($('linkCursorTipChk'))$('linkCursorTipChk').checked=!!options.linkCursorTip;
   openModal('styleMask');
 }
 function applyStyleFromUI(reset){
+  const hSnap=beginHistory();
   if(reset){
     options.palette=DEFAULT_CHART_STYLE.palette;
     options.legendPos=DEFAULT_CHART_STYLE.legendPos;
     options.tooltipMode=DEFAULT_CHART_STYLE.tooltipMode;
     options.tooltipSort=DEFAULT_CHART_STYLE.tooltipSort;
     options.legendValues=DEFAULT_CHART_STYLE.legendValues;
+    options.wheelYZoom=false;
+    options.connectNullSpan=0;
+    options.liveLegend=false;
+    options.linkCursorTip=false;
   }else{
     options.palette=$('paletteSel').value;
     options.legendPos=$('legendPosSel').value;
     options.tooltipMode=$('tooltipModeSel').value;
     options.tooltipSort=$('tooltipSortSel').value;
     options.legendValues=$('legendValuesChk').checked;
+    if($('wheelYZoomChk'))options.wheelYZoom=$('wheelYZoomChk').checked;
+    if($('connectNullSpanSel'))options.connectNullSpan=Number($('connectNullSpanSel').value)||0;
+    if($('liveLegendChk'))options.liveLegend=$('liveLegendChk').checked;
+    if($('linkCursorTipChk'))options.linkCursorTip=$('linkCursorTipChk').checked;
   }
   normalizeChartOptions();
   recolorForPalette();
@@ -6278,8 +7532,13 @@ function applyStyleFromUI(reset){
   for(let no=1;no<=systemCount;no++){
     renderDropdown(no);
     drawChart(no);
+    if(!options.liveLegend)sectionLiveLegendEl(no)?.classList.add('hidden');
   }
-  notify(reset?'图表外观已恢复默认':'图表外观设置已应用','success');
+  commitHistory(hSnap,reset?'外观恢复默认':'应用图表外观');
+  notify(reset?'图表外观已恢复默认':'图表外观设置已应用（可撤销）','success');
+}
+function sectionLiveLegendEl(no){
+  return document.querySelector(`.system-panel[data-system="${no}"] .js-live-legend`);
 }
 
 /* =========================================================
@@ -6342,21 +7601,17 @@ function exportDialogHtml(mode,no,st){
         </div>
         <span class="field-hint">「当前统计范围」会跟随各系统缩放区间与「统计随缩放」勾选；需要完整数据请选「全部数据」。</span>
       </div>
-      <div class="export-block include-block">
+      <div class="export-block full include-block">
         <span class="exp-label">包含内容</span>
         <div class="export-options checks">
           ${check('expChart','曲线图',canChart&&st.chart!==false,!canChart,canChart?'按当前曲线选择、双纵轴、图例与缩放范围渲染为 PNG 图片':'当前系统未勾选绘图曲线（仅导出 ƒx 计算曲线与数据）')}
+          ${check('expAnnotations','包含图表标注',canChart&&st.annotations!==false,!canChart,'事件竖线、阈值参考线、目标区间带随曲线图绘制（也可单独关掉）')}
           ${check('expStats','统计表',st.stats,false,'均值、标准差、极值、极差、最大跳变等')}
           ${check('expInterval','区间数据',st.interval,false,'统计范围内逐点显示值')}
           ${check('expDerived',`ƒx 计算曲线`,st.derived!==false&&dCount>0,dCount===0,dCount?`${dCount} 条公式曲线（独立工作表 + 统计/区间自动附带）`:'尚未添加 ƒx 计算曲线')}
           ${check('expInfo','导出说明',st.info,false,'口径、配置清单、工作表目录与说明')}
           ${mode==='all'?check('expOverview','总览工作表',st.overview,false,'各系统范围、曲线数量与工作表索引'):''}
         </div>
-      </div>
-      <div class="export-block preview-block">
-        <span class="exp-label">文件名预览</span>
-        <div class="export-file-preview" id="exportFilePreview"></div>
-        <span class="field-hint">实际文件名会包含系统、导出范围与时间戳；Excel 内各工作表还会带颜色标签，曲线图放在首个工作表并隐藏网格。</span>
       </div>
       <div class="export-block full chart-style-block">
         <span class="exp-label">图表外观</span>
@@ -6379,17 +7634,20 @@ function exportDialogHtml(mode,no,st){
           </div>
         </div>
       </div>
-    </div>`;
+    </div>
+    <div class="export-file-line"><span class="exp-file-tag">文件名预览</span><b class="export-file-name" id="exportFilePreview"></b><span class="file-tip">含系统、范围与时间戳；Excel 内各工作表带颜色标签，曲线图置于首个工作表。</span></div>`;
 }
 function readExportDialogUI(){
   const body=$('exportBody');
   const q=n=>body.querySelector(`input[name="${n}"]:checked`);
   const chk=id=>{const el=$(id);return !!(el&&el.checked);};
   const ovEl=$('expOverview');
+  const annEl=$('expAnnotations');
   return {
     format:q('expFormat')?.value||'xlsx',
     scope:q('expScope')?.value||'stats',
     chart:chk('expChart'),chartType:q('expChartType')?.value||'image',
+    annotations:annEl?annEl.checked:true,
     stats:chk('expStats'),interval:chk('expInterval'),derived:chk('expDerived'),
     info:chk('expInfo'),
     overview:ovEl?ovEl.checked:(options.exportSettings?options.exportSettings.overview!==false:true),
@@ -6422,6 +7680,12 @@ function updateExportDialogPreview(){
       else note.textContent='静态高清图片，保留双纵轴、图例与缩放范围';
     }
   });
+  const annChk=$('expAnnotations');
+  if(annChk){
+    const dis=!st.chart;
+    annChk.disabled=dis;
+    annChk.closest('.exp-opt')?.classList.toggle('is-disabled',dis);
+  }
   const intervalEl=$('expInterval');
   if(intervalEl){
     const opt=intervalEl.closest('.exp-opt');
@@ -6577,18 +7841,30 @@ $('linkZoomChk').addEventListener('change',e=>{
 });
 
 $('filterInvalidChk').addEventListener('change',e=>{
+  const hSnap=beginHistory();
   options.filterInvalid=e.target.checked;
-  if(!dataRows.length)return;
-  valueCache=new Map();
-  recomputeDerived();
-  for(let no=1;no<=systemCount;no++){
-    renderDropdown(no);
-    drawChart(no);
-    renderStats(no);
+  if(dataRows.length){
+    valueCache=new Map();
+    recomputeDerived();
+    for(let no=1;no<=systemCount;no++){
+      renderDropdown(no);
+      drawChart(no);
+      renderStats(no);
+    }
+    renderOverview();
+    if($('qualityMask').classList.contains('show'))renderQualityRows();
   }
-  renderOverview();
-  if($('qualityMask').classList.contains('show'))renderQualityRows();
+  commitHistory(hSnap,'切换无效值过滤');
   notify(options.filterInvalid?'已开启无效值过滤（3276.7 / 65535 等不再参与绘图与统计）':'已关闭无效值过滤：无效值将按原始数值绘制','success');
+});
+$('linkCursorChk')?.addEventListener('change',e=>{
+  options.linkCursor=e.target.checked;
+  if(!options.linkCursor){
+    for(let o=1;o<=systemCount;o++)clearCursorOverlayLine(o);
+    notify('已关闭跨系统联动光标');
+  }else{
+    notify('已开启跨系统联动光标：悬停某系统时，其它系统同步显示同一时刻参考竖线');
+  }
 });
 
 $('qualitySearch').addEventListener('input',e=>{qualityState.q=e.target.value.trim();renderQualityRows();});
@@ -6650,6 +7926,9 @@ function initApp(){
 
   if(saved.theme)currentTheme=saved.theme==='dark'?'dark':'light';
   if(saved.configs)configs=clone(saved.configs);
+  annotations=Array.isArray(saved.annotations)?clone(saved.annotations):[];
+  refLines=Array.isArray(saved.refLines)?clone(saved.refLines):[];
+  refBands=Array.isArray(saved.refBands)?clone(saved.refBands):[];
 
   buildSystemUI();
   document.body.classList.add('pre-import');
@@ -6657,6 +7936,431 @@ function initApp(){
   resetDropZone();
   applyTheme(currentTheme);
 }
+
+/* =========================================================
+ * B4：撤销 / 重做历史栈与状态快照恢复
+ * ======================================================= */
+function beginHistory(){
+  try{return clone(getState());}catch(e){return null;}
+}
+function commitHistory(hSnap,label){
+  if(!hSnap||historyBusy)return;
+  try{
+    const now=getState();
+    if(JSON.stringify(hSnap)===JSON.stringify(now))return;
+    undoStack.push({label:String(label||'操作'),snap:hSnap});
+    while(undoStack.length>50)undoStack.shift();
+    redoStack=[];
+    updateUndoRedoButtons();
+  }catch(e){}
+}
+function runWithHistory(label,fn){
+  const before=beginHistory();
+  let r;
+  try{r=fn();}finally{commitHistory(before,label);}
+  return r;
+}
+function updateUndoRedoButtons(){
+  const u=$('undoBtn'),r=$('redoBtn');
+  if(u){
+    u.disabled=undoStack.length===0;
+    const top=undoStack[undoStack.length-1];
+    u.title=top?`撤销：${top.label}（Ctrl+Z）`:'撤销（Ctrl+Z）';
+  }
+  if(r){
+    r.disabled=redoStack.length===0;
+    const top=redoStack[redoStack.length-1];
+    r.title=top?`重做：${top.label}（Ctrl+Y）`:'重做（Ctrl+Y）';
+  }
+}
+function applyStateSnapshot(snap,opts){
+  if(!snap||typeof snap!=='object')return [];
+  opts=opts||{};
+  const missing=[];
+  historyBusy=true;
+  try{
+    const targetCount=Number(snap.systemCount);
+    let countChanged=false;
+    if(Number.isInteger(targetCount)&&targetCount>=MIN_SYSTEMS&&targetCount<=MAX_SYSTEMS&&targetCount!==systemCount){
+      systemCount=targetCount;
+      countChanged=true;
+    }
+    if(snap.systemNames&&typeof snap.systemNames==='object'){
+      systemNames={};
+      for(let no=1;no<=systemCount;no++){
+        const n=sanitizeSystemName(snap.systemNames[no]);
+        if(n&&!isDefaultSystemTitle(no,n))systemNames[no]=n;
+      }
+    }
+    if(snap.options&&typeof snap.options==='object'){
+      options=clone(snap.options);
+      normalizeChartOptions();
+      if($('filterInvalidChk'))$('filterInvalidChk').checked=!!options.filterInvalid;
+      if($('linkZoomChk'))$('linkZoomChk').checked=!!options.linkZoom;
+      if($('linkCursorChk'))$('linkCursorChk').checked=!!options.linkCursor;
+      if(!options.linkCursor)for(let o=1;o<=systemCount;o++)clearCursorOverlayLine(o);
+    }
+    if(snap.theme)applyTheme(snap.theme==='dark'?'dark':'light');
+
+    // 派生曲线：按当前数据集可用字段校验公式，缺失字段的公式列入清单不强行生成空列
+    if(Array.isArray(snap.derived)){
+      const missingDerivedNames=[];
+      let okDefs=snap.derived.filter(d=>d&&d.name&&d.expr).map(d=>({name:String(d.name),expr:String(d.expr),unit:String(d.unit||'')}));
+      if(dataRows.length){
+        const validSet=new Set(buildBaseNumericHeaders());
+        const filtered=[];
+        okDefs.forEach(d=>{
+          try{
+            compileExpression(d.expr,validSet);
+            filtered.push(d);validSet.add(d.name);
+          }catch(err){
+            missingDerivedNames.push(d.name);
+            missing.push(`${d.name}（公式引用字段在当前数据中不存在）`);
+          }
+        });
+        okDefs=filtered;
+        const removedDerived=derivedDefs.map(d=>d.name).filter(n=>!okDefs.some(o=>o.name===n));
+        derivedDefs=okDefs;
+        baseNumericHeaders=buildBaseNumericHeaders();
+        headers=baseNumericHeaders.concat(derivedDefs.map(d=>d.name));
+        recomputeDerived();
+        removedDerived.forEach(n=>{delete derivedCache[n];});
+        // 清理指向已删除派生列的选择
+        for(let no=1;no<=systemCount;no++){
+          selectedKeys[no]=(selectedKeys[no]||[]).filter(k=>!removedDerived.includes(k));
+        }
+      }else{
+        derivedDefs=okDefs;
+      }
+      void missingDerivedNames;
+    }
+
+    if(snap.configs&&typeof snap.configs==='object')configs=clone(snap.configs);
+    if(dataRows.length){
+      ensureConfigs();
+      // 为可能新增的派生列补齐默认配置（ensureConfigs 已覆盖 headers）
+    }
+
+    const rawSel=snap.selectedKeys||{};
+    for(let no=1;no<=systemCount;no++){
+      const list=Array.isArray(rawSel[no])?rawSel[no].map(String):[];
+      if(dataRows.length){
+        selectedKeys[no]=list.filter(k=>{
+          if(headers.includes(k))return true;
+          if(!missing.includes(k))missing.push(k);
+          return false;
+        });
+      }else{
+        selectedKeys[no]=list.slice();
+      }
+      if(!selectorState[no])selectorState[no]={q:'',cat:'all',hideInvalid:true};
+    }
+
+    annotations=Array.isArray(snap.annotations)?clone(snap.annotations):annotations;
+    refLines=Array.isArray(snap.refLines)?clone(snap.refLines):refLines;
+    refBands=Array.isArray(snap.refBands)?clone(snap.refBands):refBands;
+
+    if(countChanged||!document.querySelector(`.system-panel[data-system="${systemCount}"]`)){
+      buildSystemUI();
+    }
+    renderSystemNav();
+    updateSystemToolbar();
+    for(let no=1;no<=systemCount;no++){
+      const sec=document.querySelector(`.system-panel[data-system="${no}"]`);
+      const h2=sec?.querySelector('.system-title');
+      if(h2&&document.activeElement!==h2)h2.textContent=systemPanelTitle(no);
+      if(dataRows.length){
+        renderDropdown(no);
+        drawChart(no);
+        renderStats(no);
+        updatePanelBadges(no);
+        updateSystemMeta(no);
+        const z=snap.zoom&&snap.zoom[no];
+        if(z&&Number.isFinite(Number(z.start))&&Number.isFinite(Number(z.end))){
+          zoomState[no]={start:Number(z.start),end:Number(z.end)};
+          applyZoomToChart(no,zoomState[no]);
+          drawChart(no);
+        }
+      }
+    }
+    if(dataRows.length)renderOverview();
+    if($('derivedMask')?.classList.contains('show'))renderDerivedList();
+    if($('markMask')?.classList.contains('show'))renderMarkLists();
+    if(!opts.silent){
+      // 保持界面干净的轻提示由调用方决定
+    }
+  }finally{
+    historyBusy=false;
+  }
+  return missing;
+}
+function performUndo(){
+  if(!undoStack.length)return notify('没有可撤销的操作');
+  const item=undoStack.pop();
+  redoStack.push({label:item.label,snap:beginHistory()});
+  applyStateSnapshot(item.snap,{silent:true});
+  updateUndoRedoButtons();
+  notify(`已撤销：${item.label}`,'success');
+}
+function performRedo(){
+  if(!redoStack.length)return notify('没有可重做的操作');
+  const item=redoStack.pop();
+  undoStack.push({label:item.label,snap:beginHistory()});
+  applyStateSnapshot(item.snap,{silent:true});
+  updateUndoRedoButtons();
+  notify(`已重做：${item.label}`,'success');
+}
+$('undoBtn')?.addEventListener('click',performUndo);
+$('redoBtn')?.addEventListener('click',performRedo);
+
+/* =========================================================
+ * A5：事件标注 / 参考线 / 目标区间带管理
+ * ======================================================= */
+let lastHoverNoForMark=1;
+document.addEventListener('mouseover',e=>{
+  const p=e.target&&e.target.closest?e.target.closest('.system-panel[data-system]'):null;
+  if(p)lastHoverNoForMark=Number(p.dataset.system)||1;
+});
+function redrawAllChartsForMarks(){
+  for(let o=1;o<=systemCount;o++)if(charts[o]&&dataRows.length)drawChart(o);
+}
+function addAnnotationAt(index,label,useHistory=true){
+  if(!dataRows.length)return notify('请先导入数据再打标','error');
+  index=Math.max(0,Math.min(dataRows.length-1,Math.round(Number(index)||0)));
+  const text=String(label||'').trim()||`标记 ${timeLabelAt(index)}`;
+  const doAdd=()=>{
+    const exist=annotations.find(m=>m&&m.index===index);
+    if(exist){exist.label=text;}
+    else annotations.push({id:'m'+(++markSeq),index,label:text});
+    redrawAllChartsForMarks();
+    if($('markMask')?.classList.contains('show'))renderMarkLists();
+  };
+  if(useHistory)runWithHistory('添加事件标注',doAdd);else doAdd();
+  return text;
+}
+function openMarkModal(no){
+  markTargetNo=Math.max(1,Math.min(systemCount,Number(no)||1));
+  if($('markScopeHint')){
+    $('markScopeHint').textContent=`当前从 ${markTargetNo}# 系统打开。事件竖线在所有系统同一时间位置同步显示（方便对比负载突变时刻各参数响应）；阈值参考线与目标区间带按所选「左/右纵轴」绘制在对应纵轴上。导出图片/报告默认包含标注（可在导出设置中单独关闭）。快捷键 M 可在鼠标所在系统当前光标处快速打标。`;
+  }
+  renderMarkLists();
+  openModal('markMask');
+}
+function renderMarkLists(){
+  const mk=$('mkList'),rl=$('rlList'),bd=$('bdList');
+  if(!mk)return;
+  const sortedM=annotations.slice().sort((a,b)=>(a.index||0)-(b.index||0));
+  mk.innerHTML=sortedM.length?sortedM.map(m=>`<div class="mk-item"><div><b>${escapeHtml(m.label||'事件')}</b> <span class="hint">${escapeHtml(timeFullAt(m.index))} · 第 ${m.index+1} 行</span></div><button type="button" class="btn xs ghost" data-del-mk="${m.id||m.index}">删除</button></div>`).join('')
+    :'<div class="empty-tip" style="padding:8px;color:var(--muted);font-size:13px">暂无事件标注。点「在当前指针位置添加」、按 M 键或点「标记最大单步跳变点」即可添加。</div>';
+  rl.innerHTML=refLines.length?refLines.map(r=>`<div class="mk-item"><div><b style="color:${escapeHtml(r.color||'#dc2626')}">${escapeHtml(r.label?`${r.label}：`:'')}参考线 ${roundNum(Number(r.value),4)}</b> <span class="hint">${Number(r.axis)===2?'右纵轴':'左纵轴'}</span></div><button type="button" class="btn xs ghost" data-del-rl="${r.id}">删除</button></div>`).join('')
+    :'<div class="empty-tip" style="padding:6px;color:var(--muted);font-size:13px">暂无阈值参考线。输入报警阈值（如 40）添加一条水平虚线。</div>';
+  bd.innerHTML=refBands.length?refBands.map(b=>`<div class="mk-item"><div><b style="color:#059669">${escapeHtml(b.label||'目标区间')}：${roundNum(Number(b.low),4)} ~ ${roundNum(Number(b.high),4)}</b> <span class="hint">${Number(b.axis)===2?'右纵轴':'左纵轴'}</span></div><button type="button" class="btn xs ghost" data-del-bd="${b.id}">删除</button></div>`).join('')
+    :'<div class="empty-tip" style="padding:6px;color:var(--muted);font-size:13px">暂无目标区间带。输入上下限（如 39.5 ~ 40.5）高亮目标温控带。</div>';
+}
+$('mkAddBtn')?.addEventListener('click',()=>{
+  if(!dataRows.length)return notify('请先导入数据','error');
+  const no=markTargetNo;
+  let idx=pointerIndexByNo[no];
+  if(!Number.isInteger(idx)){const sc=getStatsScope(no);idx=Math.floor((sc.start+sc.end)/2);}
+  const label=$('mkLabelInput').value.trim();
+  const txt=addAnnotationAt(idx,label);
+  $('mkLabelInput').value='';
+  notify(`已添加事件标注「${txt}」`,'success');
+});
+$('mkAutoBtn')?.addEventListener('click',()=>{
+  if(!dataRows.length)return notify('请先导入数据','error');
+  const no=markTargetNo;
+  const keys=(chartKeys(no).length?chartKeys(no):selectedKeys[no]||[]).filter(k=>headers.includes(k));
+  if(!keys.length)return notify('当前系统尚未选择曲线，无法扫描跳变点','error');
+  const sc=getStatsScope(no);
+  let best=null;
+  keys.forEach(k=>{
+    const st=computeStatsForKey(k,sc.start,sc.end);
+    if(st.hasJump&&(!best||st.jumpAbs>best.st.jumpAbs))best={key:k,st};
+  });
+  if(!best)return notify('当前区间未检测到有效相邻跳变','error');
+  const st=best.st;
+  const label=`${displayName(best.key)} 跳变${st.jumpDelta>0?'+':''}${roundNum(st.jumpDelta,3)}`;
+  const txt=addAnnotationAt(st.jumpIdx,label);
+  notify(`已标记最大单步跳变：${txt}（${timeFullAt(st.jumpIdx)}）`,'success');
+});
+$('rlAddBtn')?.addEventListener('click',()=>{
+  const v=Number($('rlValInput').value);
+  if($('rlValInput').value.trim()===''||!Number.isFinite(v))return notify('请输入有效的参考线数值','error');
+  const axis=Number($('rlAxisSel').value)===2?2:1;
+  runWithHistory('添加阈值参考线',()=>{
+    refLines.push({id:'r'+(++markSeq),value:v,axis,label:$('rlLabelInput').value.trim(),color:axis===2?'#ea580c':'#dc2626'});
+    redrawAllChartsForMarks();renderMarkLists();
+  });
+  $('rlValInput').value='';$('rlLabelInput').value='';
+});
+$('bdAddBtn')?.addEventListener('click',()=>{
+  const a=Number($('bdLowInput').value),b=Number($('bdHighInput').value);
+  if($('bdLowInput').value.trim()===''||$('bdHighInput').value.trim()===''||!Number.isFinite(a)||!Number.isFinite(b))return notify('请输入有效的区间上下限数值','error');
+  const axis=Number($('bdAxisSel').value)===2?2:1;
+  const lo=Math.min(a,b),hi=Math.max(a,b);
+  runWithHistory('添加目标区间带',()=>{
+    refBands.push({id:'b'+(++markSeq),low:lo,high:hi,axis,label:$('bdLabelInput').value.trim()});
+    redrawAllChartsForMarks();renderMarkLists();
+  });
+  $('bdLowInput').value='';$('bdHighInput').value='';$('bdLabelInput').value='';
+});
+$('markMask')?.addEventListener('click',e=>{
+  const dm=e.target.closest('[data-del-mk]');
+  const dr=e.target.closest('[data-del-rl]');
+  const db=e.target.closest('[data-del-bd]');
+  if(dm){
+    const k=dm.dataset.delMk;
+    runWithHistory('删除事件标注',()=>{annotations=annotations.filter(m=>String(m.id||m.index)!==k);redrawAllChartsForMarks();renderMarkLists();});
+  }else if(dr){
+    const k=dr.dataset.delRl;
+    runWithHistory('删除阈值参考线',()=>{refLines=refLines.filter(r=>String(r.id)!==k);redrawAllChartsForMarks();renderMarkLists();});
+  }else if(db){
+    const k=db.dataset.delBd;
+    runWithHistory('删除目标区间带',()=>{refBands=refBands.filter(b=>String(b.id)!==k);redrawAllChartsForMarks();renderMarkLists();});
+  }
+});
+
+/* =========================================================
+ * D1：视图模板（轻量 JSON 导入导出）与命名预设（localStorage）
+ * ======================================================= */
+function collectViewTemplate(name){
+  const s=getState();
+  s.name=String(name||'').trim()||'未命名视图方案';
+  s.meta={savedAt:new Date().toLocaleString('zh-CN',{hour12:false}),sourceFile:currentFileName||'',rows:dataRows.length,systemCount};
+  s.zoom=clone(zoomState);
+  return s;
+}
+function applyViewTemplate(snap){
+  if(!snap||typeof snap!=='object'||(!snap.selectedKeys&&!snap.configs&&!snap.options)){
+    throw new Error('文件内容不是有效的曲线视图模板 JSON');
+  }
+  let missing=[];
+  runWithHistory('应用视图模板/预设',()=>{
+    missing=applyStateSnapshot(snap,{silent:true});
+    const box=$('tplResultBox');
+    if(box){
+      if(missing.length){
+        box.innerHTML=`<div class="modal-note" style="margin:8px 0 0;padding:10px 12px;border-color:#fcd34d;background:#fffbeb;color:#92400e;text-align:left">
+          <b>已应用模板，但有 ${missing.length} 个字段在当前文件中不存在，已自动跳过：</b><br>${missing.map(escapeHtml).join('、')}
+          <br><span class="hint">其余曲线、双纵轴分配、颜色/比例、外观与标注均已恢复（可 Ctrl+Z 撤销）。</span>
+        </div>`;
+      }else{
+        box.innerHTML=`<div class="modal-note" style="margin:8px 0 0;padding:10px 12px;border-color:#86efac;background:#f0fdf4;color:#166534;text-align:left">✓ 视图模板已完整恢复：所有曲线字段在当前文件中均已找到，双轴与外观配置已应用（可 Ctrl+Z 撤销）。</div>`;
+      }
+    }
+  });
+  return missing;
+}
+function readPresets(){
+  try{const raw=localStorage.getItem(PRESET_STORAGE_KEY);const list=raw?JSON.parse(raw):[];return Array.isArray(list)?list:[];}catch(e){return [];}
+}
+function writePresets(list){
+  try{localStorage.setItem(PRESET_STORAGE_KEY,JSON.stringify(list));return true;}catch(e){notify('浏览器本地存储空间不足，预设保存失败，可改用导出 JSON 模板','error');return false;}
+}
+function renderPresetList(){
+  const box=$('presetList');
+  if(!box)return;
+  const list=readPresets();
+  box.innerHTML=list.length?list.slice().reverse().map(p=>{
+    const realIdx=list.indexOf(p);
+    const curveCnt=Object.values(p.selectedKeys||{}).reduce((a,arr)=>a+(Array.isArray(arr)?arr.length:0),0);
+    return `<div class="mk-item"><div><b>${escapeHtml(p.name||'未命名预设')}</b> <span class="hint">${escapeHtml(p.meta?.savedAt||'')} · ${curveCnt} 条曲线 · ${p.meta?.rows?fmtInt(p.meta.rows)+' 行源数据':''}</span></div><div><button type="button" class="btn xs" data-preset-apply="${realIdx}">应用</button> <button type="button" class="btn xs ghost" data-preset-del="${realIdx}">删除</button></div></div>`;
+  }).join(''):'<div style="padding:10px;color:var(--muted);font-size:13px">本机还没有命名预设。保存后预设存在当前浏览器 localStorage 中，下次打开本工具可直接一键套用。</div>';
+}
+function openTplModal(){
+  if($('headerMore'))$('headerMore').removeAttribute('open');
+  if($('tplResultBox'))$('tplResultBox').innerHTML='';
+  renderPresetList();
+  openModal('tplMask');
+}
+$('tplBtn')?.addEventListener('click',openTplModal);
+$('exportJsonTplBtn')?.addEventListener('click',()=>{
+  const tpl=collectViewTemplate($('tplNameInput')?.value);
+  const safeName=tpl.name.replace(/[\\/:*?"<>|]+/g,'_');
+  downloadText(`${fileBaseName()}_${safeName}_视图模板.json`,JSON.stringify(tpl,null,2),'application/json;charset=utf-8');
+  notify('已导出轻量 JSON 视图模板（不含监控原始数据，可跨文件复用）','success');
+});
+$('copyJsonTplBtn')?.addEventListener('click',async()=>{
+  const tpl=collectViewTemplate($('tplNameInput')?.value);
+  const txt=JSON.stringify(tpl,null,2);
+  try{if(navigator.clipboard&&navigator.clipboard.writeText)await navigator.clipboard.writeText(txt);else throw 0;}catch(e){copyTextFallback(txt);}
+  notify('模板 JSON 已复制到剪贴板','success');
+});
+$('importJsonTplBtn')?.addEventListener('click',()=>$('importJsonFileInput')?.click());
+$('importJsonFileInput')?.addEventListener('change',async e=>{
+  const file=e.target.files&&e.target.files[0];
+  e.target.value='';
+  if(!file)return;
+  try{
+    const text=await file.text();
+    const json=JSON.parse(text);
+    applyViewTemplate(json);
+    if(json.name&&$('tplNameInput'))$('tplNameInput').value=json.name;
+    notify('已从 JSON 文件导入并应用视图模板','success');
+  }catch(err){
+    notify('模板 JSON 导入失败：'+err.message,'error');
+    if($('tplResultBox'))$('tplResultBox').innerHTML=`<div class="modal-note" style="border-color:#fca5a5;background:#fef2f2;color:#b91c1c">导入失败：${escapeHtml(err.message)}</div>`;
+  }
+});
+$('savePresetBtn')?.addEventListener('click',()=>{
+  const name=($('tplNameInput')?.value||'').trim();
+  if(!name)return notify('请先输入预设名称','error');
+  const list=readPresets();
+  const idx=list.findIndex(p=>p.name===name);
+  const tpl=collectViewTemplate(name);
+  if(idx>=0){list[idx]=tpl;notify(`已更新同名预设「${name}」`,'success');}
+  else{list.push(tpl);notify(`已保存命名预设「${name}」（共 ${list.length} 个）`,'success');}
+  writePresets(list);
+  renderPresetList();
+});
+$('presetList')?.addEventListener('click',e=>{
+  const ap=e.target.closest('[data-preset-apply]');
+  const del=e.target.closest('[data-preset-del]');
+  const list=readPresets();
+  if(ap){
+    const p=list[Number(ap.dataset.presetApply)];
+    if(!p)return;
+    if($('tplNameInput'))$('tplNameInput').value=p.name;
+    applyViewTemplate(p);
+    notify(`已应用预设「${p.name}」`,'success');
+  }else if(del){
+    const idx=Number(del.dataset.presetDel);
+    if(!list[idx])return;
+    const removed=list.splice(idx,1)[0];
+    writePresets(list);
+    renderPresetList();
+    notify(`已删除预设「${removed.name}」`);
+  }
+});
+
+/* 快捷键：M 在光标处快速打标；Ctrl+Z / Ctrl+Y 撤销重做（避开输入框与打开的弹窗） */
+document.addEventListener('keydown',e=>{
+  if(e.defaultPrevented)return;
+  if(isTypingTarget(document.activeElement))return;
+  const anyModalOpen=!!document.querySelector('.mask.show');
+  if((e.ctrlKey||e.metaKey)&&!e.altKey){
+    const k=(e.key||'').toLowerCase();
+    if(k==='z'||k==='y'){
+      if(anyModalOpen)return;
+      e.preventDefault();
+      if(k==='y'||(k==='z'&&e.shiftKey))performRedo();
+      else performUndo();
+    }
+    return;
+  }
+  if(anyModalOpen||e.ctrlKey||e.metaKey||e.altKey)return;
+  if((e.key||'').toLowerCase()==='m'){
+    if(!dataRows.length)return;
+    e.preventDefault();
+    const no=(lastHoverNoForMark>=1&&lastHoverNoForMark<=systemCount)?lastHoverNoForMark:1;
+    let idx=liveCursorIndexByNo[no]??pointerIndexByNo[no];
+    if(!Number.isInteger(idx)){const sc=getStatsScope(no);idx=Math.floor((sc.start+sc.end)/2);}
+    markTargetNo=no;
+    const txt=addAnnotationAt(idx,`标记 ${timeLabelAt(idx)}`);
+    notify(`快捷键 M 打标成功：「${txt}」@ ${timeFullAt(idx)}（Ctrl+Z 可撤销）`,'success');
+  }
+});
 
 /* 供自动化测试与调试使用（只读接口） */
 window.__CURVE_TOOL__={
@@ -6686,7 +8390,24 @@ window.__CURVE_TOOL__={
   renderStats,
   getState,
   buildExportHtml,
-  loadDataset
+  loadDataset,
+  getAnnotations:()=>({annotations:clone(annotations),refLines:clone(refLines),refBands:clone(refBands)}),
+  openMarkModal,
+  openStyleModal,
+  applyStyleFromUI,
+  openExportDialog,
+  detailStateOf,
+  toggleSecondAxis,
+  performUndo,
+  performRedo,
+  collectViewTemplate,
+  applyViewTemplate,
+  undoCount:()=>undoStack.length,
+  redoCount:()=>redoStack.length,
+  buildReportHtml,
+  makeExportInfoRows,
+  formatDisplayAt,
+  applyTheme
 };
 
 initApp();
