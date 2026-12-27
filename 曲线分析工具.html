@@ -424,6 +424,19 @@ body.pseudo-fullscreen-open{overflow:hidden}
   background:var(--panel-bg);
 }
 .chart{width:100%;height:100%}
+.chart.axis-drag-x,.chart.axis-drag-x canvas{cursor:ew-resize!important}
+.chart.axis-drag-y,.chart.axis-drag-y canvas{cursor:ns-resize!important}
+.chart-drag-tip{
+  position:absolute;left:50%;top:7px;transform:translateX(-50%);z-index:4;
+  max-width:calc(100% - 28px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  font-size:11px;line-height:1.5;color:var(--muted);pointer-events:none;opacity:.9;
+}
+.chart-drag-tip.hidden{display:none}
+.axis-brush-box{
+  position:absolute;z-index:3;pointer-events:none;
+  border:1px dashed var(--primary);background:var(--primary-soft);border-radius:4px;
+  box-shadow:0 0 0 1px rgba(255,255,255,.35) inset;
+}
 
 /* ===== 统计分析 ===== */
 .stats-panel{
@@ -918,7 +931,7 @@ body.export-busy .btn.export-all,body.export-busy #exportAllSystemsBtn,body.expo
     <div class="brand">
       <div class="brand-icon" aria-hidden="true"><svg class="icon"><use href="#i-activity"></use></svg></div>
       <div>
-        <h1>数据曲线分析工具 <span class="version-pill">v3.0</span></h1>
+        <h1>数据曲线分析工具 <span class="version-pill">v3.1</span></h1>
         <p class="subtitle">本地解析 CSV / Excel · 数据不上传 · 数据体检、区间统计、ƒx 计算曲线与 Excel 报告导出</p>
       </div>
     </div>
@@ -2079,7 +2092,7 @@ function createSystemPanel(no){
       </div>
     </div>
     <div class="system-body">
-      <div class="chart-box"><div id="chart${no}" class="chart" role="img" aria-label="曲线图"></div></div>
+      <div class="chart-box"><div class="chart-drag-tip js-chart-tip">拖横/纵坐标刻度或滑块轨道框选缩放 · 拖蓝色滑块段平移 · 双击重置</div><div id="chart${no}" class="chart" role="img" aria-label="曲线图" title="拖动横/纵坐标刻度或滑块轨道框选缩放；拖两端手柄缩放、拖蓝色滑块段平移；双击重置"></div></div>
       <div class="stats-panel" data-stats="${no}">
         <div class="stats-head">
           <button class="stats-toggle js-stats-toggle" type="button" aria-expanded="true"><span class="arrow">▼</span><span><svg class="icon"><use href="#i-table"></use></svg> 统计分析</span></button>
@@ -2883,6 +2896,7 @@ function pickInterval(count){
 function drawEmptyState(no){
   const chart=charts[no];
   if(!chart)return;
+  chart.getDom()?.closest('.chart-box')?.querySelector('.js-chart-tip')?.classList.add('hidden');
   const c=themeColors();
   chart.clear();
   chart.off('datazoom');
@@ -3203,32 +3217,35 @@ function buildPageChartOption(no){
   if(hasSecondAxis)yAxis.push(buildYAxisOption(secondUnits,true,true,secondaryKeys,c,{exportMode:false}));
   const sliderStyle={
     borderColor:'transparent',
-    backgroundColor:c.dark?'rgba(148,163,184,.07)':'rgba(148,163,184,.10)',
-    fillerColor:c.dark?'rgba(59,130,246,.22)':'rgba(37,99,235,.16)',
-    handleStyle:{color:c.dark?'#0f192c':'#ffffff',borderColor:c.primary,borderWidth:1.5,opacity:1},
-    moveHandleStyle:{color:c.primary,opacity:.45},
-    brushSelect:false,
+    backgroundColor:c.dark?'rgba(148,163,184,.14)':'rgba(148,163,184,.16)',
+    fillerColor:c.dark?'rgba(59,130,246,.34)':'rgba(37,99,235,.24)',
+    handleStyle:{color:c.dark?'#0f192c':'#ffffff',borderColor:c.primary,borderWidth:2,opacity:1,shadowBlur:4,shadowColor:c.dark?'rgba(0,0,0,.5)':'rgba(15,23,42,.2)'},
+    moveHandleStyle:{color:c.primary,opacity:.9,borderColor:c.dark?'#0f192c':'#ffffff',borderWidth:1},
+    moveHandleSize:'55%',
+    handleSize:'125%',
+    brushSelect:true,
+    brushStyle:{color:c.primary,opacity:.24,borderColor:c.primary,borderWidth:1},
     showDataShadow:false,
     dataBackground:{lineStyle:{color:'transparent'},areaStyle:{color:'transparent'}},
     selectedDataBackground:{lineStyle:{color:'transparent'},areaStyle:{color:'transparent'}},
-    emphasis:{handleStyle:{color:c.primary,borderColor:c.primary},moveHandleStyle:{color:c.primary}}
+    emphasis:{handleStyle:{color:c.primary,borderColor:c.primary},moveHandleStyle:{color:c.primary,opacity:1}}
   };
   const dataZoom=[
     {type:'inside',xAxisIndex:0,start:z.start,end:z.end,filterMode:'none',realtime:true,
       zoomOnMouseWheel:true,moveOnMouseMove:true,moveOnMouseWheel:false,preventDefaultMouseMove:true,throttle:16},
-    {type:'slider',xAxisIndex:0,start:z.start,end:z.end,bottom:7,height:10,filterMode:'none',realtime:true,
+    {type:'slider',xAxisIndex:0,start:z.start,end:z.end,bottom:6,height:16,filterMode:'none',realtime:true,
       showDetail:false,...sliderStyle},
     {type:'inside',yAxisIndex:0,start:0,end:100,filterMode:'none',realtime:true,
       zoomOnMouseWheel:true,moveOnMouseMove:true,moveOnMouseWheel:false,throttle:16},
     {type:'slider',yAxisIndex:0,start:0,end:100,
-      ...(hasSecondAxis?{left:6}:{right:6}),width:10,filterMode:'none',realtime:true,
+      ...(hasSecondAxis?{left:3}:{right:3}),width:16,filterMode:'none',realtime:true,
       showDetail:false,...sliderStyle}
   ];
   if(hasSecondAxis){
     dataZoom.push(
       {type:'inside',yAxisIndex:1,start:0,end:100,filterMode:'none',realtime:true,
         zoomOnMouseWheel:true,moveOnMouseMove:true,moveOnMouseWheel:false,throttle:16},
-      {type:'slider',yAxisIndex:1,start:0,end:100,right:6,width:10,filterMode:'none',realtime:true,
+      {type:'slider',yAxisIndex:1,start:0,end:100,right:3,width:16,filterMode:'none',realtime:true,
         showDetail:false,...sliderStyle}
     );
   }
@@ -3319,9 +3336,144 @@ function buildExportChartOption(no,opt){
     series:buildSeriesOption(keys,c,{exportMode:true,startIdx:range.start,endIdx:range.end})
   };
 }
+function chartGridRect(chart){
+  try{
+    const rect=chart.getModel()?.getComponent('grid')?.coordinateSystem?.getRect?.();
+    if(rect&&rect.width>0&&rect.height>0){
+      return {x:rect.x,y:rect.y,width:rect.width,height:rect.height};
+    }
+  }catch(e){}
+  const w=chart.getWidth(),h=chart.getHeight();
+  const g=(chart.getOption()?.grid||[])[0]||{};
+  const left=parseFloat(g.left)||60,right=parseFloat(g.right)||40,top=parseFloat(g.top)||36,bottom=parseFloat(g.bottom)||70;
+  return {x:left,y:top,width:Math.max(40,w-left-right),height:Math.max(40,h-top-bottom)};
+}
+function axisBandHit(chart,x,y){
+  const r=chartGridRect(chart);
+  const w=chart.getWidth(),h=chart.getHeight();
+  const right=r.x+r.width,bottom=r.y+r.height;
+  const hasSecond=((chart.getOption().yAxis||[]).length>1);
+  // 横轴刻度带：绘图区下方 26px；避开图例与底部滑块
+  if(x>=r.x-2&&x<=right+2&&y>=bottom-1&&y<=Math.min(bottom+26,h-48)){
+    return {axis:'x',rect:r};
+  }
+  // 左/右纵轴刻度带：避开两侧滑块
+  if(y>=r.y-1&&y<=bottom+1){
+    if(x>=Math.max(24,r.x-58)&&x<=r.x-2)return {axis:'y',index:0,rect:r};
+    if(hasSecond&&x>=right+2&&x<=Math.min(w-24,right+58))return {axis:'y',index:1,rect:r};
+  }
+  return null;
+}
+function axisBandPercent(hit,x,y){
+  const r=hit.rect;
+  const raw=hit.axis==='x'
+    ?(x-r.x)/r.width*100
+    :((r.y+r.height)-y)/r.height*100;
+  return Math.max(0,Math.min(100,raw));
+}
+function bindAxisBandBrush(no,chart){
+  const dom=chart.getDom&&chart.getDom();
+  if(!dom||dom.__axisBrushBound)return;
+  dom.__axisBrushBound=true;
+  let drag=null,overlay=null;
+  const localPoint=e=>{
+    const r=dom.getBoundingClientRect();
+    return {x:e.clientX-r.left,y:e.clientY-r.top};
+  };
+  const clearCursor=()=>dom.classList.remove('axis-drag-x','axis-drag-y');
+  const hideOverlay=()=>{if(overlay){overlay.remove();overlay=null;}};
+  const ensureOverlay=()=>{
+    if(overlay)return overlay;
+    const box=dom.closest('.chart-box');
+    if(!box)return null;
+    overlay=document.createElement('div');
+    overlay.className='axis-brush-box';
+    box.appendChild(overlay);
+    return overlay;
+  };
+  const showOverlay=(d,p)=>{
+    const el=ensureOverlay();
+    if(!el)return;
+    const r=d.hit.rect;
+    if(d.hit.axis==='x'){
+      const x1=Math.max(r.x,Math.min(r.x+r.width,d.startLocal.x));
+      const x2=Math.max(r.x,Math.min(r.x+r.width,p.x));
+      el.style.left=Math.round(Math.min(x1,x2))+'px';
+      el.style.top=Math.round(r.y)+'px';
+      el.style.width=Math.max(1,Math.round(Math.abs(x2-x1)))+'px';
+      el.style.height=Math.round(r.height)+'px';
+    }else{
+      const y1=Math.max(r.y,Math.min(r.y+r.height,d.startLocal.y));
+      const y2=Math.max(r.y,Math.min(r.y+r.height,p.y));
+      el.style.left=Math.round(r.x)+'px';
+      el.style.top=Math.round(Math.min(y1,y2))+'px';
+      el.style.width=Math.round(r.width)+'px';
+      el.style.height=Math.max(1,Math.round(Math.abs(y2-y1)))+'px';
+    }
+  };
+  const finishDrag=e=>{
+    if(!drag||e.pointerId!==drag.pointerId)return;
+    const d=drag;drag=null;
+    const p=localPoint(e);
+    hideOverlay();
+    clearCursor();
+    try{dom.releasePointerCapture(e.pointerId);}catch(err){}
+    if(!d.moved)return;
+    const endPct=axisBandPercent(d.hit,p.x,p.y);
+    let start=Math.min(d.startPct,endPct),end=Math.max(d.startPct,endPct);
+    const minSpan=d.hit.axis==='x'?Math.max(.15,200/Math.max(1,dataRows.length)):.5;
+    if(end-start<minSpan){
+      const mid=(start+end)/2;
+      start=Math.max(0,mid-minSpan/2);
+      end=Math.min(100,start+minSpan);
+      if(end-start<minSpan)start=Math.max(0,end-minSpan);
+    }
+    start=Math.round(start*100)/100;
+    end=Math.round(end*100)/100;
+    try{
+      const dz=chart.getOption().dataZoom||[];
+      if(d.hit.axis==='x'){
+        const idx=dz.findIndex(z=>z.type==='inside'&&z.xAxisIndex!==undefined);
+        chart.dispatchAction({type:'dataZoom',dataZoomIndex:idx>=0?idx:0,start,end});
+      }else{
+        const idx=dz.findIndex(z=>z.type==='inside'&&z.yAxisIndex===d.hit.index);
+        if(idx>=0)chart.dispatchAction({type:'dataZoom',dataZoomIndex:idx,start,end});
+      }
+    }catch(err){}
+  };
+  dom.addEventListener('pointermove',e=>{
+    const p=localPoint(e);
+    if(drag&&drag.pointerId===e.pointerId){
+      if(!drag.moved&&Math.hypot(p.x-drag.startLocal.x,p.y-drag.startLocal.y)>=4)drag.moved=true;
+      if(drag.moved){
+        e.preventDefault();
+        showOverlay(drag,p);
+      }
+      return;
+    }
+    if(drag)return;
+    const hit=axisBandHit(chart,p.x,p.y);
+    dom.classList.toggle('axis-drag-x',!!hit&&hit.axis==='x');
+    dom.classList.toggle('axis-drag-y',!!hit&&hit.axis==='y');
+  });
+  dom.addEventListener('pointerleave',()=>{if(!drag)clearCursor();});
+  dom.addEventListener('pointerdown',e=>{
+    if(e.button!==0)return;
+    const p=localPoint(e);
+    const hit=axisBandHit(chart,p.x,p.y);
+    if(!hit)return;
+    drag={hit,startLocal:{x:p.x,y:p.y},startPct:axisBandPercent(hit,p.x,p.y),pointerId:e.pointerId,moved:false};
+    dom.classList.toggle('axis-drag-x',hit.axis==='x');
+    dom.classList.toggle('axis-drag-y',hit.axis==='y');
+    try{dom.setPointerCapture(e.pointerId);}catch(err){}
+  });
+  dom.addEventListener('pointerup',finishDrag);
+  dom.addEventListener('pointercancel',finishDrag);
+}
 function attachChartInteractions(no,chart){
   chart.off('datazoom');
   chart.on('datazoom',()=>handleDataZoom(no));
+  bindAxisBandBrush(no,chart);
   try{
     const zr=chart.getZr();
     zr.off('dblclick');
@@ -3340,6 +3492,7 @@ function drawChart(no){
   }
   const option=buildPageChartOption(no);
   if(!option)return;
+  chart.getDom()?.closest('.chart-box')?.querySelector('.js-chart-tip')?.classList.remove('hidden');
   const z=currentZoomPercent(no);
   chart.clear();
   chart.setOption(option,true);
