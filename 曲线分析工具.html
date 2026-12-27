@@ -1157,7 +1157,7 @@ body.export-busy .btn.export-all,body.export-busy #exportAllSystemsBtn,body.expo
     <div class="brand">
       <div class="brand-icon" aria-hidden="true"><svg class="icon"><use href="#i-activity"></use></svg></div>
       <div>
-        <h1>数据曲线分析工具 <span class="version-pill">v3.9</span></h1>
+        <h1>数据曲线分析工具 <span class="version-pill">v3.10</span></h1>
         <p class="subtitle">本地解析 CSV / Excel · 数据不上传 · 数据体检、区间统计、ƒx 计算曲线与 Excel 报告导出</p>
       </div>
     </div>
@@ -1240,7 +1240,6 @@ body.export-busy .btn.export-all,body.export-busy #exportAllSystemsBtn,body.expo
       </div>
     </div>
     <div class="modal-footer">
-      <button id="autoAxisBtn" class="btn ghost sm" type="button" title="以第一条曲线的单位为左轴，其余单位自动分到右轴">按单位分配纵轴</button>
       <button id="cancelBtn" class="btn ghost sm" type="button">取消</button>
       <button id="applyBtn" class="btn sm" type="button">应用</button>
     </div>
@@ -5719,24 +5718,6 @@ $('applyBtn').onclick=()=>{
     updatePanelBadges(no);
     updateSystemMeta(no);
   }
-};
-
-$('autoAxisBtn').onclick=()=>{
-  const rows=[...document.querySelectorAll('#settingRows tr')];
-  if(!rows.length)return;
-  const units=rows.map(tr=>({
-    tr,key:tr.dataset.key,
-    unit:String(tr.querySelector('[data-type="unit"]').value||'').trim()
-  }));
-  const firstUnit=units[0].unit;
-  let left=0,right=0;
-  units.forEach(item=>{
-    const onRight=!!item.unit&&item.unit!==firstUnit;
-    item.tr.querySelector('[data-type="axis"]').checked=onRight;
-    if(onRight)right++;else left++;
-  });
-  const primary=firstUnit||'无单位';
-  notify(`已按单位分配：左轴 ${primary} ${left} 条${right?`，右轴 ${right} 条`:''}`,'success');
 };
 
 /* =========================================================
