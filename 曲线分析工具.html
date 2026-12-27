@@ -346,7 +346,8 @@ body.pseudo-fullscreen-open{overflow:hidden}
   background:var(--panel-bg);
   box-shadow:0 18px 46px rgba(15,23,42,.25);
 }
-.sel-top{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.sel-top{display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap}
+.sel-top .sel-search{flex:0 1 260px}
 .sel-search{
   flex:1;min-width:170px;
   padding:8px 11px;
@@ -360,7 +361,7 @@ body.pseudo-fullscreen-open{overflow:hidden}
 .sel-search:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-soft)}
 .sel-hide{display:inline-flex;align-items:center;gap:4px;font-size:13.5px;color:var(--muted);cursor:pointer;white-space:nowrap}
 .sel-hide input{accent-color:var(--primary);margin:0}
-.sel-cats{display:flex;gap:5px;flex-wrap:wrap}
+.sel-cats{display:flex;justify-content:center;gap:5px;flex-wrap:wrap}
 .chip{
   padding:3px 10px;
   border:1px solid var(--border);
@@ -1136,7 +1137,7 @@ body.export-busy .btn.export-all,body.export-busy #exportAllSystemsBtn,body.expo
 .stats-table th.sortable-th.sorted-desc::after{content:'▼'}
 .stats-table th.sortable-th.sorted-asc::after{content:'▲'}
 .stats-table td.col-num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum";text-align:center}
-.stats-table td.col-num .num-box{display:inline-block;min-width:72px;text-align:right;font-variant-numeric:tabular-nums}
+.stats-table td.col-num .num-box{display:inline-block;min-width:72px;text-align:center;font-variant-numeric:tabular-nums}
 .stats-table tbody td.col-curve-name{text-align:left;padding-left:14px}
 .stats-table tbody td.col-curve-name .curve-cell{justify-content:flex-start;max-width:none}
 .detail-table-wrap{width:100%;overflow:auto;max-height:390px;border:1px solid var(--border);border-radius:10px;background:var(--panel-bg)}
@@ -1271,7 +1272,7 @@ body.export-busy .btn.export-all,body.export-busy #exportAllSystemsBtn,body.expo
     <div class="brand">
       <div class="brand-icon" aria-hidden="true"><svg class="icon"><use href="#i-activity"></use></svg></div>
       <div>
-        <h1>数据曲线分析工具 <span class="version-pill">v4.1</span></h1>
+        <h1>数据曲线分析工具 <span class="version-pill">v4.2</span></h1>
         <p class="subtitle">本地解析 CSV / Excel · 数据不上传 · 数据体检、区间统计、ƒx 计算曲线与 Excel 报告导出</p>
       </div>
     </div>
