@@ -2275,7 +2275,7 @@ function updateAxisButton(no){
   if(lbl)lbl.innerHTML=html;else btn.innerHTML=html;
   btn.title=cnt>0
     ?`右侧第二纵轴已启用（${cnt} 条曲线）；再次点击：若左右分配与数值量级不一致会先自动重新分组，否则全部移回左轴`
-    :'一键启用右侧第二纵轴：按数值量级自动分组（量级相差 8 倍以上时，大量级组在左轴、小量级组在右轴），量级接近时按单位或末条曲线分配';
+    :'一键启用右侧第二纵轴：按数值跨度自动分组（把数值范围悬殊的曲线分到左右轴，量级大的组在左轴、量级小的组在右轴），量级接近时按单位或末条曲线分配';
 }
 /* 以显示值的均方根衡量曲线典型量级（自动忽略空值与已过滤的哨兵值） */
 function curveMagnitude(key){
@@ -2311,26 +2311,91 @@ function curveDisplayMax(key,ratioOverride){
 function formatCurveMax(v){
   return v===null||v===undefined?'—':trimFloatNumber(Number(v.toPrecision(15)));
 }
-/* 将已选曲线按数值量级排序，在相邻量级差距最大处切成两组；差距不足 8 倍时返回 null */
+/* 当前显示值（原始值 ÷ 比例）的最小/最大跨度，自动忽略空值与常见无效值 */
+function curveExtent(key){
+  const arr=getNumericArray(key);
+  if(!arr||!arr.length)return null;
+  const ratio=safeRatio(key);
+  let min=Infinity,max=-Infinity;
+  for(let i=0;i<arr.length;i++){
+    const v=arr[i];
+    if(v===null||v===undefined)continue;
+    if(SENTINEL_SET.includes(v))continue;
+    const d=v/ratio;
+    if(!Number.isFinite(d))continue;
+    if(d<min)min=d;
+    if(d>max)max=d;
+  }
+  return Number.isFinite(min)&&Number.isFinite(max)?[min,max]:null;
+}
+/* 单个纵轴的分组代价（参考 GitHub 开源项目 Metabase 的 computeSplit / axisCost 思路）：
+   轴总跨度 ÷ 组内每条曲线自身跨度 的平方和。同组曲线跨度越接近，代价越小；
+   把 0~210 的阀开度塞进 0~5300 的转速轴，代价会急剧变大，从而自动被分到另一侧。 */
+function axisSplitCost(extents){
+  if(!extents.length)return 0;
+  let lo=Infinity,hi=-Infinity;
+  for(let i=0;i<extents.length;i++){
+    if(extents[i][0]<lo)lo=extents[i][0];
+    if(extents[i][1]>hi)hi=extents[i][1];
+  }
+  const axisRange=hi-lo;
+  if(!(axisRange>0))return 0;
+  let sum=0;
+  for(let i=0;i<extents.length;i++){
+    const r=extents[i][1]-extents[i][0];
+    if(!(r>0))continue;
+    sum+=Math.pow(axisRange/r,2);
+  }
+  return sum;
+}
+/* 按“轴跨度代价最小”自动把已选曲线分成两组（不依赖选择顺序）：
+   - 曲线数 ≤14 时枚举全部二分方案；更多时按跨度排序后枚举连续切分，避免组合爆炸。
+   - 两组显示值均方根量级相差不足 8 倍时返回 null（视为量级接近，不强行拆轴）。
+   - 量级大的一组固定左轴，量级小的一组固定右轴。 */
 function autoScaleAxisSplit(keys){
   if(keys.length<2)return null;
-  const EPS=1e-9;
-  const items=keys.map(k=>({k,scale:curveMagnitude(k)}));
-  items.sort((a,b)=>a.scale-b.scale);
-  let bestIdx=-1,bestRatio=0;
-  for(let i=1;i<items.length;i++){
-    const lo=Math.max(items[i-1].scale,EPS);
-    const hi=Math.max(items[i].scale,EPS);
-    const ratio=hi/lo;
-    if(ratio>bestRatio){bestRatio=ratio;bestIdx=i;}
+  const items=[];
+  for(const k of keys){
+    const ext=curveExtent(k);
+    if(!ext)return null;
+    items.push({k,ext,mag:curveMagnitude(k)});
   }
-  if(bestIdx<1||bestRatio<8)return null;
-  // 不依赖曲线选择顺序：量大的一组固定放左轴，量小的一组固定放右轴
-  const leftSet=new Set(items.slice(bestIdx).map(x=>x.k));
+  const costOf=(arr)=>axisSplitCost(arr.map(x=>x.ext));
+  let best=null;
+  const consider=(A,B)=>{
+    const cost=costOf(A)+costOf(B);
+    if(!best||cost<best.cost)best={cost,A,B};
+  };
+  const n=items.length;
+  if(n<=14){
+    // 固定第 1 条在 A 组，只枚举其余 n-1 条的归属（与枚举全部方案等价，少一半计算）
+    const rest=n-1;
+    const total=1<<rest;
+    for(let mask=0;mask<total-1;mask++){
+      const A=[items[0]],B=[];
+      for(let j=0;j<rest;j++){(mask&(1<<j)?A:B).push(items[j+1]);}
+      consider(A,B);
+    }
+  }else{
+    const sorted=items.slice().sort((a,b)=>(b.ext[1]-b.ext[0])-(a.ext[1]-a.ext[0]));
+    for(let cut=1;cut<sorted.length;cut++)consider(sorted.slice(0,cut),sorted.slice(cut));
+  }
+  if(!best)return null;
+  const groupMag=arr=>{
+    let sum=0,cnt=0;
+    for(const x of arr){if(x.mag>0){sum+=x.mag*x.mag;cnt++;}}
+    return cnt?Math.sqrt(sum/cnt):0;
+  };
+  const magA=groupMag(best.A),magB=groupMag(best.B);
+  const hiMag=Math.max(magA,magB),loMag=Math.min(magA,magB);
+  if(!(hiMag>0))return null;
+  const ratio=loMag>1e-9?hiMag/loMag:Infinity;
+  if(ratio<8)return null;
+  const leftSet=new Set((magA>=magB?best.A:best.B).map(x=>x.k));
   const leftKeys=keys.filter(k=>leftSet.has(k));
   const rightKeys=keys.filter(k=>!leftSet.has(k));
   if(!leftKeys.length||!rightKeys.length)return null;
-  return {leftKeys,rightKeys,ratio:bestRatio};
+  return {leftKeys,rightKeys,ratio};
 }
 function toggleSecondAxis(no){
   const keys=(selectedKeys[no]||[]).filter(k=>configs[k]&&headers.includes(k));
