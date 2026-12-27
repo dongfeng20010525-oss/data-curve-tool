@@ -826,7 +826,7 @@ button{font-size:inherit}
 body.export-busy .export-progress{display:block}
 @keyframes exportSlide{from{background-position:200% 0}to{background-position:-200% 0}}
 body.export-busy .btn.export-all,body.export-busy #exportAllSystemsBtn,body.export-busy .action-menu,body.export-busy .js-save-img,body.export-busy .js-copy-img{pointer-events:none;opacity:.55}
-.modal.export-modal{width:min(720px,96vw)}
+.modal.export-modal{width:min(720px,96vw);max-height:94vh}
 .export-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px}
 .export-block{display:flex;flex-direction:column;gap:6px;min-width:0}
 .export-block.full{grid-column:1/-1}
@@ -848,7 +848,7 @@ body.export-busy .btn.export-all,body.export-busy #exportAllSystemsBtn,body.expo
 /* v3.0 导出弹窗细节 + spinner */
 .spinner{display:inline-block;width:12px;height:12px;margin-right:6px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;vertical-align:-2px;animation:spin .7s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-.export-modal .modal-body{max-height:min(78vh,760px);overflow:auto}
+.export-modal .modal-body{max-height:min(88vh,900px);overflow:auto}
 .export-summary{padding:9px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--sub-bg);margin-bottom:12px}
 .export-summary>div{display:flex;align-items:baseline;gap:8px;min-height:22px}
 .export-summary .es-label{flex:0 0 92px;color:var(--muted);font-size:11.5px}
@@ -1194,7 +1194,7 @@ const MAX_SYSTEMS=10;
 const MIN_SYSTEMS=1;
 const LINE_TYPES={solid:'实线',dashed:'虚线',dotted:'点线'};
 const DEFAULT_EXPORT_SETTINGS={
-  format:'xlsx',scope:'stats',chart:true,info:true,stats:true,interval:true,derived:true,overview:true,
+  format:'xlsx',scope:'stats',chart:true,chartType:'image',info:true,stats:true,interval:true,derived:true,overview:true,
   resolution:'hd',exportTheme:'light'
 };
 const DEFAULT_CHART_STYLE={palette:'default',legendPos:'bottom',tooltipMode:'all',tooltipSort:'none',legendValues:true};
@@ -1328,6 +1328,7 @@ function normalizeChartOptions(){
   if(!['stats','all'].includes(es.scope))es.scope='stats';
   if(!['standard','hd','ultra'].includes(es.resolution))es.resolution='hd';
   if(!['light','page'].includes(es.exportTheme))es.exportTheme='light';
+  if(!['image','editable'].includes(es.chartType))es.chartType='image';
   ['chart','info','stats','interval','derived','overview'].forEach(k=>{es[k]=es[k]!==false;});
   options.exportSettings=es;
 }
@@ -3863,10 +3864,58 @@ function ensureExcelJS(){
   });
   return excelJsLoader;
 }
+/* JSZip：仅“可编辑曲线”导出时按需加载，用于把 Excel 原生图表 XML 注入 ExcelJS 生成的工作簿 */
+let jsZipLoader=null;
+const JSZIP_URLS=[
+  'https://fastly.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js',
+  'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js',
+  'https://unpkg.com/jszip@3.10.1/dist/jszip.min.js'
+];
+function ensureJSZip(){
+  if(window.JSZip)return Promise.resolve(window.JSZip);
+  if(jsZipLoader){
+    return jsZipLoader.then(()=>window.JSZip||null);
+  }
+  jsZipLoader=new Promise(resolve=>{
+    let idx=0;
+    const finish=val=>resolve(val);
+    const next=()=>{
+      if(window.JSZip)return finish(window.JSZip);
+      if(idx>=JSZIP_URLS.length){jsZipLoader=null;return finish(null);}
+      const url=JSZIP_URLS[idx++];
+      const s=document.createElement('script');
+      let settled=false;
+      const fail=()=>{
+        if(settled)return;settled=true;
+        clearTimeout(timer);
+        try{s.remove()}catch(e){}
+        next();
+      };
+      const timer=setTimeout(fail,12000);
+      s.src=url;s.async=true;
+      s.dataset.lazyLib='jszip';
+      s.onload=()=>{
+        if(settled)return;
+        if(window.JSZip){settled=true;clearTimeout(timer);try{s.remove()}catch(e){};finish(window.JSZip);}
+        else fail();
+      };
+      s.onerror=fail;
+      document.head.appendChild(s);
+    };
+    next();
+  });
+  return jsZipLoader;
+}
+/* 可编辑曲线导出前确认 ExcelJS + JSZip 都可用；不可用则自动回退为 PNG 图片模式 */
+async function ensureEditableChartReady(settings){
+  if(!settings||!settings.chart||settings.chartType!=='editable')return false;
+  const [ex,js]=await Promise.all([ensureExcelJS(),ensureJSZip()]);
+  if(!ex||!js){settings.chartType='image';return false;}
+  return true;
+}
 function preloadExportLibs(){
-  if(window.ExcelJS&&window.ExcelJS.Workbook)return;
   if(typeof navigator!=='undefined'&&navigator.onLine===false)return;
-  ensureExcelJS().catch(()=>{});
+  if(!(window.ExcelJS&&window.ExcelJS.Workbook))ensureExcelJS().catch(()=>{});
 }
 
 /* ---------- 工作簿结构 ---------- */
@@ -3897,6 +3946,181 @@ function makeChartSheet(name,rec,img,settings){
     rows
   };
 }
+
+/* ---------- 可编辑曲线：Excel 原生折线图（与区间数据工作表联动） ---------- */
+function excelColLetter(n){
+  let s='';
+  while(n>0){
+    const m=(n-1)%26;
+    s=String.fromCharCode(65+m)+s;
+    n=Math.floor((n-1)/26);
+  }
+  return s;
+}
+function normalizeChartHexColor(color,fallback){
+  let s=String(color||fallback||'#2563EB').trim().replace(/^#/,'');
+  if(/^[0-9a-fA-F]{3}$/.test(s))s=s.split('').map(ch=>ch+ch).join('');
+  if(!/^[0-9a-fA-F]{6}$/.test(s))s=String(fallback||'#2563EB').replace(/^#/,'').toUpperCase();
+  return s.toUpperCase();
+}
+function xlsxXmlText(v){
+  return String(v===null||v===undefined?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;');
+}
+function xlsxQuoteSheet(name){
+  return `'${String(name||'').replace(/'/g,"''")}'`;
+}
+function xlsxAttr(tag,name){
+  const esc=String(name).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  const m=String(tag||'').match(new RegExp('(?:^|\\s)'+esc+'="([^"]*)"'));
+  return m?m[1]:'';
+}
+function resolveXlsxTarget(target){
+  let t=String(target||'').replace(/\\/g,'/');
+  if(t.startsWith('/'))return t.slice(1);
+  if(t.startsWith('xl/'))return t;
+  return 'xl/'+t.replace(/^\.\//,'');
+}
+function makeEditableChartSheet(name,rec,settings,dataSheetName){
+  const left=[],right=[];
+  const leftKeys=[],rightKeys=[];
+  rec.keys.forEach(k=>{
+    const cfg=configs[k]||{};
+    (cfg.axis===2?right:left).push(displayName(k));
+    (cfg.axis===2?rightKeys:leftKeys).push(k);
+  });
+  const defByKey={};derivedDefs.forEach(d=>{defByKey[d.name]=d;});
+  const derivedText=rec.generated.length?rec.generated.map(k=>{
+    const cfg=configs[k]||{};
+    const d=defByKey[k];
+    return `${k}${cfg.unit?`（${cfg.unit}）`:''} = ${d?.expr||''}`;
+  }).join('；'):'无';
+  const pts=rec.scope.end>=rec.scope.start?rec.scope.end-rec.scope.start+1:0;
+  const rows=[
+    [`${rec.title} · 曲线图`],
+    [`数据文件：${currentFileName||'—'}  ·  导出时间：${exportNowText()}`],
+    [`统计范围：${rec.scopeText}  ·  ${pts} 点  ·  曲线 ${rec.keys.length} 条${rec.generated.length?`（含 ${rec.generated.length} 条 ƒx 计算曲线）`:''}`],
+    [`左轴：${left.join('、')||'—'}  ｜  右轴：${right.join('、')||'—'}`],
+    [`ƒx 计算曲线：${derivedText}`],
+    [`说明：本表为可编辑曲线（Excel 原生折线图），数据按公式引用「${dataSheetName}」工作表；可在 Excel/WPS 中直接改轴、改颜色、增删曲线或修改数据后自动更新。`]
+  ];
+  const unitText=arr=>{
+    const u=[...new Set(arr.map(k=>String(configs[k]?.unit||'').trim()).filter(Boolean))];
+    return u.length===1?u[0]:'';
+  };
+  const series=rec.keys.map((k,i)=>{
+    const cfg=configs[k]||{};
+    return {
+      col:i+2,
+      name:displayName(k),
+      color:normalizeChartHexColor(cfg.color),
+      width:Number(cfg.width)>0?Number(cfg.width):2,
+      dash:cfg.dash||'solid',
+      axis:cfg.axis===2?2:1
+    };
+  });
+  return {
+    name,kind:'chart',tabColor:'FF2563EB',
+    chart:{
+      editable:true,title:rec.title,dataSheet:dataSheetName,startRow:2,lastRow:1+pts,
+      series,leftTitle:unitText(leftKeys),rightTitle:unitText(rightKeys),anchorRow:7
+    },
+    rows
+  };
+}
+function buildNativeChartXml(spec){
+  if(!spec||!spec.dataSheet||!(spec.lastRow>=spec.startRow))return null;
+  const all=(spec.series||[]).filter(s=>s&&s.col>=2).map((s,i)=>Object.assign({idx:i},s));
+  if(!all.length)return null;
+  let left=all.filter(s=>s.axis!==2);
+  let right=all.filter(s=>s.axis===2);
+  if(!left.length){left=right;right=[];}
+  const ref=xlsxQuoteSheet(spec.dataSheet);
+  const first=spec.startRow,last=spec.lastRow;
+  const catRef=`${ref}!$A$${first}:$A$${last}`;
+  const dashMap={solid:'solid',dashed:'dash',dotted:'sysDot',dot:'sysDot',dash:'dash'};
+  const mkSer=s=>{
+    const col=excelColLetter(s.col);
+    const color=normalizeChartHexColor(s.color);
+    const w=Math.max(0.25,Math.min(20,Number(s.width)||2));
+    const wEmu=Math.round(w*12700);
+    const dash=dashMap[s.dash]||'solid';
+    const txRef=`${ref}!$${col}$1`;
+    const valRef=`${ref}!$${col}$${first}:$${col}$${last}`;
+    return `<c:ser><c:idx val="${s.idx}"/><c:order val="${s.idx}"/><c:tx><c:strRef><c:f>${xlsxXmlText(txRef)}</c:f></c:strRef></c:tx><c:spPr><a:ln w="${wEmu}" cap="rnd"><a:solidFill><a:srgbClr val="${color}"/></a:solidFill><a:prstDash val="${dash}"/><a:round/></a:ln></c:spPr><c:marker><c:symbol val="none"/></c:marker><c:cat><c:strRef><c:f>${xlsxXmlText(catRef)}</c:f></c:strRef></c:cat><c:val><c:numRef><c:f>${xlsxXmlText(valRef)}</c:f></c:numRef></c:val><c:smooth val="0"/></c:ser>`;
+  };
+  const leftSers=left.map(mkSer),rightSers=right.map(mkSer);
+  const AX_CAT=521101,AX_LEFT=521102,AX_RIGHT=521103,AX_CAT2=521104;
+  const lineChart=(sers,catId,valId)=>`<c:lineChart><c:grouping val="standard"/><c:varyColors val="0"/>${sers.join('')}<c:axId val="${catId}"/><c:axId val="${valId}"/></c:lineChart>`;
+  const axisTitle=(txt,vertical)=>txt?`<c:title><c:tx><c:rich><a:bodyPr${vertical?' rot="-5400000" vert="horz"':''}/><a:lstStyle/><a:p><a:pPr><a:defRPr sz="1100"/></a:pPr><a:r><a:rPr lang="zh-CN" sz="1100"/><a:t>${xlsxXmlText(txt)}</a:t></a:r></a:p></c:rich></c:tx><c:overlay val="0"/></c:title>`:'';
+  const catAx=(id,crossAx,hidden)=>`<c:catAx><c:axId val="${id}"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:delete val="${hidden?1:0}"/><c:axPos val="b"/><c:numFmt formatCode="General" sourceLinked="1"/><c:majorTickMark val="out"/><c:minorTickMark val="none"/><c:tickLblPos val="nextTo"/><c:crossAx val="${crossAx}"/><c:crosses val="autoZero"/><c:auto val="1"/><c:lblAlgn val="ctr"/><c:lblOffset val="100"/><c:noMultiLvlLbl val="0"/></c:catAx>`;
+  const valAx=(id,pos,title,crossAx,crosses,grid)=>`<c:valAx><c:axId val="${id}"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:delete val="0"/><c:axPos val="${pos}"/>${grid?'<c:majorGridlines/>':''}${axisTitle(title,true)}<c:numFmt formatCode="General" sourceLinked="1"/><c:majorTickMark val="out"/><c:minorTickMark val="none"/><c:tickLblPos val="nextTo"/><c:crossAx val="${crossAx}"/><c:crosses val="${crosses}"/><c:crossBetween val="between"/></c:valAx>`;
+  // Excel 双纵轴结构：次轴组使用独立的隐藏分类轴，次值轴 crossAx 指向该隐藏分类轴
+  const plotArea=`<c:plotArea><c:layout/>${lineChart(leftSers,AX_CAT,AX_LEFT)}${rightSers.length?lineChart(rightSers,AX_CAT2,AX_RIGHT):''}${catAx(AX_CAT,AX_LEFT,false)}${valAx(AX_LEFT,'l',spec.leftTitle,AX_CAT,'autoZero',true)}${rightSers.length?valAx(AX_RIGHT,'r',spec.rightTitle,AX_CAT2,'max',false)+catAx(AX_CAT2,AX_RIGHT,true):''}</c:plotArea>`;
+  const titleXml=spec.title
+    ?`<c:title><c:tx><c:rich><a:bodyPr/><a:lstStyle/><a:p><a:pPr><a:defRPr sz="1400" b="1"/></a:pPr><a:r><a:rPr lang="zh-CN" sz="1400" b="1"/><a:t>${xlsxXmlText(spec.title)}</a:t></a:r></a:p></c:rich></c:tx><c:overlay val="0"/></c:title><c:autoTitleDeleted val="0"/>`
+    :'<c:autoTitleDeleted val="1"/>';
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<c:chartSpace xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><c:roundedCorners val="0"/><c:chart>${titleXml}${plotArea}<c:legend><c:legendPos val="b"/><c:overlay val="0"/></c:legend><c:plotVisOnly val="1"/><c:dispBlanksAs val="gap"/></c:chart><c:spPr><a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill><a:ln><a:solidFill><a:srgbClr val="DBE4EF"/></a:solidFill></a:ln></c:spPr><c:txPr><a:bodyPr/><a:lstStyle/><a:p><a:pPr><a:defRPr sz="1000"><a:solidFill><a:srgbClr val="243247"/></a:solidFill><a:latin typeface="Microsoft YaHei"/><a:ea typeface="Microsoft YaHei"/></a:defRPr></a:pPr><a:endParaRPr lang="zh-CN"/></a:p></c:txPr></c:chartSpace>`;
+}
+async function injectEditableCharts(buffer,sheets){
+  const editableSheets=(sheets||[]).filter(sh=>sh&&sh.chart&&sh.chart.editable);
+  if(!editableSheets.length)return buffer;
+  const JSZip=await ensureJSZip();
+  if(!JSZip)throw new Error('JSZip 未加载，无法写入可编辑曲线');
+  const zip=await JSZip.loadAsync(buffer);
+  const wbFile=zip.file('xl/workbook.xml'),wbRelsFile=zip.file('xl/_rels/workbook.xml.rels');
+  if(!wbFile||!wbRelsFile)throw new Error('工作簿结构缺少 workbook.xml');
+  const wbXml=await wbFile.async('string');
+  const wbRels=await wbRelsFile.async('string');
+  const relMap={};
+  wbRels.replace(/<Relationship\b[^>]*>/g,tag=>{const id=xlsxAttr(tag,'Id'),target=xlsxAttr(tag,'Target');if(id&&target)relMap[id]=resolveXlsxTarget(target);return tag;});
+  const sheetPathByName={};
+  wbXml.replace(/<sheet\b[^>]*>/g,tag=>{const nm=xlsxAttr(tag,'name'),rid=xlsxAttr(tag,'r:id');if(nm&&rid&&relMap[rid])sheetPathByName[nm]=relMap[rid];return tag;});
+  const nameMap={};
+  sheets.forEach(sh=>{if(sh&&sh.name)nameMap[sh.name]=sh._xlsxName||sh.name;});
+  let contentTypes=await zip.file('[Content_Types].xml').async('string');
+  const existing=Object.keys(zip.files);
+  let nextChart=1;while(existing.includes(`xl/charts/chart${nextChart}.xml`))nextChart++;
+  let nextDrawing=1;while(existing.includes(`xl/drawings/drawing${nextDrawing}.xml`))nextDrawing++;
+  let added=0;
+  for(const sh of editableSheets){
+    const sheetName=sh._xlsxName||sh.name;
+    const sheetPath=sheetPathByName[sheetName];
+    if(!sheetPath)throw new Error('找不到曲线图工作表：'+sheetName);
+    let sheetXml=await zip.file(sheetPath).async('string');
+    if(/<drawing\b/.test(sheetXml))throw new Error('曲线图工作表中已存在绘图对象，无法叠加可编辑曲线');
+    const dataSheet=nameMap[sh.chart.dataSheet]||sh.chart.dataSheet;
+    const chartXml=buildNativeChartXml(Object.assign({},sh.chart,{dataSheet}));
+    if(!chartXml)continue;
+    const chartNo=nextChart++,drawingNo=nextDrawing++;
+    const baseName=sheetPath.split('/').pop();
+    const relsPath=`xl/worksheets/_rels/${baseName}.rels`;
+    const relsFile=zip.file(relsPath);
+    let relsXml=relsFile?await relsFile.async('string'):`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"></Relationships>`;
+    let maxRid=0;
+    relsXml.replace(/Id="rId(\d+)"/g,(m,n)=>{maxRid=Math.max(maxRid,Number(n));return m;});
+    const rid='rId'+(maxRid+1);
+    relsXml=relsXml.replace(/<\/Relationships>/,`<Relationship Id="${rid}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/drawing" Target="../drawings/drawing${drawingNo}.xml"/></Relationships>`);
+    const rootTag=sheetXml.match(/<worksheet\b[^>]*>/);
+    if(rootTag&&!/(?:^|\s)xmlns:r=/.test(rootTag[0])){
+      sheetXml=sheetXml.replace(rootTag[0],rootTag[0].replace(/<worksheet\b/,'<worksheet xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"'));
+    }
+    if(!sheetXml.includes('</worksheet>'))throw new Error('曲线图工作表 XML 结构异常');
+    sheetXml=sheetXml.replace('</worksheet>',`<drawing r:id="${rid}"/></worksheet>`);
+    const cx=9000000,cy=4140000; // 25cm × 11.5cm
+    const drawingXml=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><xdr:oneCellAnchor><xdr:from><xdr:col>0</xdr:col><xdr:colOff>120000</xdr:colOff><xdr:row>${Number.isInteger(sh.chart.anchorRow)?sh.chart.anchorRow:7}</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from><xdr:ext cx="${cx}" cy="${cy}"/><xdr:graphicFrame macro=""><xdr:nvGraphicFramePr><xdr:cNvPr id="2" name="Chart ${chartNo}"/><xdr:cNvGraphicFramePr/></xdr:nvGraphicFramePr><xdr:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/></xdr:xfrm><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/chart"><c:chart xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" r:id="rId1"/></a:graphicData></a:graphic></xdr:graphicFrame><xdr:clientData/></xdr:oneCellAnchor></xdr:wsDr>`;
+    const drawingRels=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/chart" Target="../charts/chart${chartNo}.xml"/></Relationships>`;
+    zip.file(`xl/charts/chart${chartNo}.xml`,chartXml);
+    zip.file(`xl/drawings/drawing${drawingNo}.xml`,drawingXml);
+    zip.file(`xl/drawings/_rels/drawing${drawingNo}.xml.rels`,drawingRels);
+    zip.file(relsPath,relsXml);
+    zip.file(sheetPath,sheetXml);
+    contentTypes=contentTypes.replace(/<\/Types>/,`<Override PartName="/xl/drawings/drawing${drawingNo}.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/><Override PartName="/xl/charts/chart${chartNo}.xml" ContentType="application/vnd.openxmlformats-officedocument.drawingml.chart+xml"/></Types>`);
+    added++;
+  }
+  zip.file('[Content_Types].xml',contentTypes);
+  if(!added)return buffer;
+  return await zip.generateAsync({type:'arraybuffer',compression:'DEFLATE',compressionOptions:{level:6}});
+}
 function makeExportInfoRows(records,allSystems,skipped,settings,sheetNames){
   settings=settings||options.exportSettings||DEFAULT_EXPORT_SETTINGS;
   const hasDerived=records.some(r=>r.derivedRows&&r.derivedRows.length>0);
@@ -3904,6 +4128,7 @@ function makeExportInfoRows(records,allSystems,skipped,settings,sheetNames){
   const resLabel=settings.resolution==='standard'?'标准（约 1000px 宽）':settings.resolution==='ultra'?'超清（约 1400px 宽）':'高清（约 1200px 宽）';
   const themeLabel=settings.exportTheme==='page'?'跟随页面主题':'浅色报告版';
   const fmtLabel=settings.format==='html'?'HTML 分析报告':'Excel 工作簿 (.xlsx)';
+  const editableChart=settings.format!=='html'&&settings.chart&&settings.chartType==='editable';
   const rows=[
     ['数据曲线分析工具 · 导出说明'],
     ['导出时间',exportNowText()],
@@ -3912,7 +4137,7 @@ function makeExportInfoRows(records,allSystems,skipped,settings,sheetNames){
     ['导出模式',allSystems?'全部曲线系统':'单个曲线系统'],
     ['导出系统数',records.length],
     ['统计范围模式',settings.scope==='all'?'全部数据':(allSystems?'按各系统当前统计范围（统计随缩放）':'按当前统计范围（统计随缩放）')],
-    ['图表版式',`报告版（${themeLabel} · ${resLabel}）`],
+    ['图表版式',editableChart?'可编辑原生折线图（与区间数据联动，可在 Excel/WPS 中二次编辑）':`报告版（${themeLabel} · ${resLabel}）`],
     ['无效值过滤',options.filterInvalid?'开启':'关闭'],
     ['过滤规则','3276.7、-3276.8、327.67、-327.68、65535、6553.5、32767、-32767 等常见无效值不参与绘图与统计'],
     ['显示值口径','显示值 = 原始值 ÷ 比例；比例 1 表示不换算。区间数据保存显示值。']
@@ -3937,14 +4162,14 @@ function makeExportInfoRows(records,allSystems,skipped,settings,sheetNames){
   });
   rows.push([]);
   const desc=[];
-  if(settings.chart)desc.push('曲线图：报告版图表以 PNG 嵌入工作簿，置于首个工作表');
+  if(settings.chart)desc.push(editableChart?'曲线图：可编辑曲线（Excel 原生折线图，引用区间数据工作表，可在 Excel/WPS 中二次编辑）':'曲线图：报告版图表以 PNG 嵌入工作簿，置于首个工作表');
   if(settings.stats)desc.push(`统计：每行一条曲线${hasDerived&&settings.derived?'（含自动附带的 ƒx 计算曲线）':''}`);
-  if(settings.interval)desc.push('区间数据：统计范围内的逐点显示值');
+  if(settings.interval)desc.push(editableChart?'区间数据：统计范围内的逐点显示值（可编辑曲线的数据源）':'区间数据：统计范围内的逐点显示值');
   if(allSystems&&settings.overview)desc.push('总览：各曲线系统导出概况');
   if(hasDerived&&settings.derived)desc.push('ƒx 计算曲线：全部公式与统计');
   if(desc.length)rows.push(['工作表说明',desc.join('；')+'。']);
   rows.push(['备注',hasDerived?'ƒx 计算曲线由系统内公式实时生成，即使未在图中勾选，也会自动附带显示在统计表并导出。':(derivedDefined?'已在导出内容中取消勾选「ƒx 计算曲线」，本次不导出 ƒx 公式与派生数据。':'本次未添加 ƒx 计算曲线，因此工作簿不包含「ƒx 计算曲线」工作表；如需派生曲线，请在页面顶部「ƒx 计算曲线」中添加公式后重新导出。')]);
-  rows.push(['图表说明','Excel 中的曲线图为当前页面状态的静态 PNG（不可在 Excel 中改轴或筛选）；需要继续编辑数据时请使用区间数据/统计工作表或导出 HTML 分析报告。']);
+  rows.push(['图表说明',editableChart?'Excel 中的曲线图为原生折线图（非图片），数据系列通过公式引用「区间数据」工作表；在 Excel/WPS 中修改区间数据、增删曲线或调整双纵轴/配色后图表会自动更新。':(settings.format==='html'?'HTML 分析报告中的曲线图为当前页面状态的静态图表（浏览器离线查看）；需要继续编辑数据时请导出 Excel 工作簿。':'Excel 中的曲线图为当前页面状态的静态 PNG（不可在 Excel 中改轴或筛选）；需要继续编辑数据时请使用区间数据/统计工作表或导出 HTML 分析报告。')]);
   return rows;
 }
 function plannedSheetNames(allSystems,records,settings){
@@ -3964,11 +4189,19 @@ function plannedSheetNames(allSystems,records,settings){
 function statsNumFormats(){return {6:'0.######',18:'0.000',19:'0.000',20:'0.000',21:'0.000'};}
 function derivedNumFormats(){return {4:'0.######',14:'0.000',15:'0.000',16:'0.000'};}
 async function prepareSingleSystemSheets(rec,settings){
+  const editable=await ensureEditableChartReady(settings);
+  if(editable&&settings.chart)settings.interval=true;
   const sheetNames=plannedSheetNames(false,[rec],settings);
   const sheets=[];
   if(settings.chart){
-    const img=await captureSystemChart(rec.no,settings,rec);
-    if(img){rec.chartSheet='曲线图';sheets.push(makeChartSheet('曲线图',rec,img,settings));}
+    const ptsOk=rec.scope.end>=rec.scope.start;
+    if(editable&&ptsOk){
+      rec.chartSheet='曲线图';
+      sheets.push(makeEditableChartSheet('曲线图',rec,settings,'区间数据'));
+    }else{
+      const img=await captureSystemChart(rec.no,settings,rec);
+      if(img){rec.chartSheet='曲线图';sheets.push(makeChartSheet('曲线图',rec,img,settings));}
+    }
   }
   if(settings.info)sheets.push({name:'导出说明',kind:'info',rows:makeExportInfoRows([rec],false,[],settings,sheetNames),freezeCol:false,autoFilter:false});
   if(settings.stats)sheets.push({name:'统计',kind:'stats',rows:[EXPORT_STATS_HEADER,...rec.statsRows],numFormats:statsNumFormats()});
@@ -3977,12 +4210,20 @@ async function prepareSingleSystemSheets(rec,settings){
   return {sheets,sheetNames};
 }
 async function prepareAllSystemsSheets(records,skipped,settings){
+  const editable=await ensureEditableChartReady(settings);
+  if(editable&&settings.chart)settings.interval=true;
   const sheetNames=plannedSheetNames(true,records,settings);
   const chartSheets=[];
   if(settings.chart){
     for(const r of records){
-      const img=await captureSystemChart(r.no,settings,r);
-      if(img){r.chartSheet=`曲线图_${r.no}号`;chartSheets.push(makeChartSheet(r.chartSheet,r,img,settings));}
+      const ptsOk=r.scope.end>=r.scope.start;
+      if(editable&&ptsOk){
+        r.chartSheet=`曲线图_${r.no}号`;
+        chartSheets.push(makeEditableChartSheet(r.chartSheet,r,settings,`区间数据_${r.no}号`));
+      }else{
+        const img=await captureSystemChart(r.no,settings,r);
+        if(img){r.chartSheet=`曲线图_${r.no}号`;chartSheets.push(makeChartSheet(r.chartSheet,r,img,settings));}
+      }
     }
   }
   const sheets=[...chartSheets];
@@ -4014,6 +4255,7 @@ async function buildExcelJsBuffer(sheets){
   const used=new Set();
   sheets.forEach(sh=>{
     const name=safeSheetName(sh.name,used);
+    sh._xlsxName=name;
     const isImage=sh.kind==='chart'||!!sh.chart;
     const isInfo=sh.kind==='info';
     const view=isImage
@@ -4150,12 +4392,17 @@ function downloadDataUrl(name,dataUrl){
   a.remove();
 }
 async function dispatchWorkbook(fileName,sheets){
-  // 1) 首选 ExcelJS：报告页 + 高清 PNG 嵌入 + 样式化数据表
+  // 1) 首选 ExcelJS：报告页 + 高清 PNG / 原生可编辑折线图 + 样式化数据表
   let buffer=null;
   try{buffer=await buildExcelJsBuffer(sheets);}catch(e){console.error('ExcelJS export failed',e);buffer=null;}
   if(buffer){
+    let editableInjected=false;
+    if(sheets.some(sh=>sh&&sh.chart&&sh.chart.editable)){
+      buffer=await injectEditableCharts(buffer,sheets);
+      editableInjected=true;
+    }
     downloadBlob(fileName,new Blob([buffer],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
-    return {kind:'xlsx',embedded:true,pngs:0};
+    return {kind:'xlsx',embedded:true,pngs:0,editable:editableInjected};
   }
   // 2) ExcelJS 不可用：数据工作簿 + 每张曲线 PNG 打包为一个 ZIP 下载
   const pngSheets=sheets.filter(sh=>sh.chart&&sh.chart.dataUrl);
@@ -4226,13 +4473,14 @@ async function exportSystemBundle(no,settings){
       await exportReportHtml('single',no,st,[rec]);
       return;
     }
-    notify('正在生成报告版曲线图与 Excel…');
+    notify(st.chart&&st.chartType==='editable'?'正在生成可编辑曲线与 Excel…':'正在生成报告版曲线图与 Excel…');
     const {sheets}=await prepareSingleSystemSheets(rec,st);
     const name=`${fileBaseName()}_${no}号系统_${scopeTag(rec.scope)}_${timestampTag()}.xlsx`;
     const res=await dispatchWorkbook(name,sheets);
     const rows=Math.max(0,rec.intervalRows.length-1);
     if(res.kind==='xlsx'&&res.embedded){
-      const parts=[];if(st.chart)parts.push('曲线图');if(st.stats)parts.push('统计');if(st.interval)parts.push('区间数据');if(rec.generated.length)parts.push(`${rec.generated.length} 条 ƒx 计算曲线`);
+      const chartLabel=res.editable?'可编辑曲线（Excel 原生折线图）':'曲线图';
+      const parts=[];if(st.chart)parts.push(chartLabel);if(st.stats)parts.push('统计');if(st.interval)parts.push('区间数据');if(rec.generated.length)parts.push(`${rec.generated.length} 条 ƒx 计算曲线`);
       notify(`已导出「${rec.title}」：${parts.join(' + ')||'数据'}（${rec.keys.length} 条曲线 · ${rows} 行 · ${scopeTag(rec.scope)}）`,'success');
     }else if(res.kind==='zip-xlsx'){
       notify(`Excel 图像组件未加载：已打包下载 ZIP（1 个数据工作簿 + ${res.pngs} 张曲线图 PNG）`,'success');
@@ -4263,7 +4511,7 @@ async function exportAllSystemsBundle(settings){
       await exportReportHtml('all',null,st,records);
       return;
     }
-    notify('正在生成报告版曲线图与全部系统 Excel…');
+    notify(st.chart&&st.chartType==='editable'?'正在生成可编辑曲线与全部系统 Excel…':'正在生成报告版曲线图与全部系统 Excel…');
     const {sheets}=await prepareAllSystemsSheets(records,skipped,st);
     const totalRows=records.reduce((a,r)=>a+Math.max(0,r.intervalRows.length-1),0);
     const scopePart=st.scope==='all'?'全部数据':(records.every(r=>!r.scope.zoomed)?'全部数据':'各系统当前统计范围');
@@ -4272,7 +4520,8 @@ async function exportAllSystemsBundle(settings){
     const totalCurves=records.reduce((a,r)=>a+r.keys.length,0);
     const totalDerived=records.reduce((a,r)=>a+r.generated.length,0);
     if(res.kind==='xlsx'&&res.embedded){
-      notify(`已导出全部 ${records.length} 个系统：曲线图 + ${totalCurves} 条曲线${totalDerived?`（含 ${totalDerived} 条 ƒx 计算曲线）`:''} · ${totalRows} 行区间数据（${scopePart}）${skipped.length?` · 跳过 ${skipped.length} 个未选系统`:''}`,'success');
+      const chartPart=res.editable?'可编辑曲线（原生折线图）':'曲线图';
+      notify(`已导出全部 ${records.length} 个系统：${chartPart} + ${totalCurves} 条曲线${totalDerived?`（含 ${totalDerived} 条 ƒx 计算曲线）`:''} · ${totalRows} 行区间数据（${scopePart}）${skipped.length?` · 跳过 ${skipped.length} 个未选系统`:''}`,'success');
     }else if(res.kind==='zip-xlsx'){
       notify(`Excel 图像组件未加载：已打包下载 ZIP（1 个数据工作簿 + ${res.pngs} 张曲线图 PNG）`,'success');
     }else if(res.kind==='zip-csv'){
@@ -5349,7 +5598,7 @@ function exportDialogHtml(mode,no,st){
       <div class="export-block">
         <span class="exp-label">导出格式</span>
         <div class="export-options">
-          ${radio('expFormat','xlsx',st.format,'Excel 工作簿 (.xlsx)','报告页图表 + 样式化数据工作表')}
+          ${radio('expFormat','xlsx',st.format,'Excel 工作簿 (.xlsx)','曲线图（图片/可编辑）+ 样式化数据工作表')}
           ${radio('expFormat','html',st.format,'HTML 分析报告 (.html)','单文件离线报告，可打印 / 另存为 PDF')}
         </div>
       </div>
@@ -5364,7 +5613,7 @@ function exportDialogHtml(mode,no,st){
       <div class="export-block">
         <span class="exp-label">包含内容</span>
         <div class="export-options checks">
-          ${check('expChart','曲线图（报告版）',canChart&&st.chart!==false,!canChart,canChart?'按当前曲线选择、双纵轴、图例与缩放范围渲染':'当前系统未勾选绘图曲线（仅导出 ƒx 计算曲线与数据）')}
+          ${check('expChart','曲线图',canChart&&st.chart!==false,!canChart,canChart?'按当前曲线选择、双纵轴、图例与缩放范围渲染为 PNG 图片':'当前系统未勾选绘图曲线（仅导出 ƒx 计算曲线与数据）')}
           ${check('expStats','统计表',st.stats,false,'均值、标准差、极值、极差、最大跳变等')}
           ${check('expInterval','区间数据',st.interval,false,'统计范围内逐点显示值')}
           ${check('expDerived',`ƒx 计算曲线`,st.derived!==false&&dCount>0,dCount===0,dCount?`${dCount} 条公式曲线（独立工作表 + 统计/区间自动附带）`:'尚未添加 ƒx 计算曲线')}
@@ -5375,11 +5624,14 @@ function exportDialogHtml(mode,no,st){
       <div class="export-block">
         <span class="exp-label">图表外观</span>
         <div class="export-options">
-          <div class="exp-sub-label">分辨率（PNG）</div>
+          <div class="exp-sub-label">曲线导出方式</div>
+          ${radio('expChartType','image',st.chartType||'image','导出图片（PNG 报告版）','静态高清图片，保留双纵轴、图例与缩放范围')}
+          ${radio('expChartType','editable',st.chartType||'image','导出可编辑曲线（Excel 原生折线图）','原生折线图，与「区间数据」公式联动，可二次编辑')}
+          <div class="exp-sub-label" style="margin-top:8px">分辨率（PNG 图片模式）</div>
           ${radio('expResolution','standard',st.resolution,'标准 · 约 1000px 宽','适合屏幕查看')}
           ${radio('expResolution','hd',st.resolution,'高清 · 约 1200px 宽','推荐，清晰且文件适中')}
           ${radio('expResolution','ultra',st.resolution,'超清 · 约 1400px 宽','适合打印/放大查看')}
-          <div class="exp-sub-label" style="margin-top:8px">导出主题</div>
+          <div class="exp-sub-label" style="margin-top:8px">导出主题（PNG 图片模式）</div>
           ${radio('expTheme','light',st.exportTheme,'浅色报告版','白底，适合 Excel 与打印')}
           ${radio('expTheme','page',st.exportTheme,'跟随页面主题','与当前页面亮/暗主题一致')}
         </div>
@@ -5399,7 +5651,8 @@ function readExportDialogUI(){
   return {
     format:q('expFormat')?.value||'xlsx',
     scope:q('expScope')?.value||'stats',
-    chart:chk('expChart'),stats:chk('expStats'),interval:chk('expInterval'),derived:chk('expDerived'),
+    chart:chk('expChart'),chartType:q('expChartType')?.value||'image',
+    stats:chk('expStats'),interval:chk('expInterval'),derived:chk('expDerived'),
     info:chk('expInfo'),
     overview:ovEl?ovEl.checked:(options.exportSettings?options.exportSettings.overview!==false:true),
     resolution:q('expResolution')?.value||'hd',exportTheme:q('expTheme')?.value||'light'
@@ -5412,12 +5665,51 @@ function updateExportDialogPreview(){
   exportDialogState.settings=st;
   const body=$('exportBody');
   const htmlMode=st.format==='html';
+  const editableMode=!htmlMode&&st.chart&&st.chartType==='editable';
   const infoEl=$('expInfo'),overviewEl=$('expOverview');
   if(infoEl){infoEl.disabled=htmlMode;infoEl.closest('.exp-opt')?.classList.toggle('is-disabled',htmlMode);}
   if(overviewEl){const dis=htmlMode||mode!=='all';overviewEl.disabled=dis;overviewEl.closest('.exp-opt')?.classList.toggle('is-disabled',dis);}
+  // 曲线导出方式：HTML 报告固定 PNG；未勾选曲线图时禁用；可编辑模式自动附带区间数据
+  const chartTypeRadios=body.querySelectorAll('input[name="expChartType"]');
+  const ctDisabled=htmlMode||!st.chart;
+  chartTypeRadios.forEach(inp=>{
+    inp.disabled=ctDisabled;
+    const opt=inp.closest('.exp-opt');
+    if(opt)opt.classList.toggle('is-disabled',ctDisabled);
+    const note=opt?.querySelector('.opt-note');
+    if(note){
+      if(htmlMode)note.textContent=inp.value==='editable'?'HTML 报告固定使用 PNG 图片模式':'静态高清图片，保留双纵轴、图例与缩放范围';
+      else if(!st.chart)note.textContent='未勾选曲线图，无需选择导出方式';
+      else if(inp.value==='editable')note.textContent='原生折线图，与「区间数据」公式联动，可二次编辑';
+      else note.textContent='静态高清图片，保留双纵轴、图例与缩放范围';
+    }
+  });
+  const intervalEl=$('expInterval');
+  if(intervalEl){
+    const opt=intervalEl.closest('.exp-opt');
+    const note=opt?.querySelector('.opt-note');
+    if(editableMode){
+      if(!intervalEl.checked)intervalEl.checked=true;
+      st.interval=true;
+      intervalEl.disabled=true;
+      opt?.classList.add('is-disabled');
+      if(note)note.textContent='可编辑曲线需引用区间数据，已自动勾选并附带';
+    }else{
+      intervalEl.disabled=false;
+      opt?.classList.remove('is-disabled');
+      if(note)note.textContent='统计范围内逐点显示值';
+    }
+  }
+  body.querySelectorAll('input[name="expResolution"],input[name="expTheme"]').forEach(inp=>{
+    inp.disabled=editableMode;
+    inp.closest('.exp-opt')?.classList.toggle('is-disabled',editableMode);
+  });
   // 可选内容提示
-  const chartNote=body.querySelector('#expChart')?.closest('.exp-opt')?.querySelector('.opt-note');
-  if(chartNote)chartNote.textContent=htmlMode?'报告内嵌报告版曲线图（PNG）':'按当前曲线选择、双纵轴、图例与缩放范围渲染';
+  const chartOpt=body.querySelector('#expChart')?.closest('.exp-opt');
+  const chartLabel=chartOpt?.querySelector('.exp-opt-body b');
+  if(chartLabel)chartLabel.textContent=editableMode?'曲线图（可编辑）':'曲线图（PNG 报告版）';
+  const chartNote=chartOpt?.querySelector('.opt-note');
+  if(chartNote)chartNote.textContent=htmlMode?'HTML 报告内嵌报告版曲线图（PNG）':editableMode?'Excel 原生折线图，与区间数据工作表公式联动，可在 Excel/WPS 中二次编辑':(st.chart?'按当前曲线选择、双纵轴、图例与缩放范围渲染为 PNG 图片':'当前系统未勾选绘图曲线（仅导出 ƒx 计算曲线与数据）');
   const ext=htmlMode?'html':'xlsx';
   let scopePart='全部数据';
   if(st.scope!=='all'){
@@ -5434,15 +5726,21 @@ function updateExportDialogPreview(){
   const scopeInfo=exportDialogScopeInfo(mode,no);
   const statsInfo=selectedSystemStats(mode,no);
   const btn=$('exportConfirmBtn');
-  if(btn)btn.textContent=htmlMode?'生成 HTML 报告':'开始导出';
+  if(btn)btn.textContent=htmlMode?'生成 HTML 报告':(editableMode?'导出可编辑曲线 Excel':'开始导出');
   const hint=$('exportHint');
   if(hint){
     if(htmlMode){
       const parts=[];if(st.chart)parts.push(`${statsInfo.systems} 张报告版曲线图`);if(st.stats)parts.push('统计表');if(st.interval)parts.push('JSON 数据快照');
       hint.textContent=`生成 1 个离线 .html 文件（${parts.join(' + ')||'报告说明'}），可直接打印/另存 PDF`;
+    }else if(editableMode){
+      const sheets=[];
+      if(st.chart)sheets.push(statsInfo.systems>1?`${statsInfo.systems} 张可编辑曲线页（Excel 原生折线图）`:'可编辑曲线页（Excel 原生折线图）');
+      if(st.info)sheets.push('导出说明');if(mode==='all'&&st.overview)sheets.push('总览');
+      if(st.stats)sheets.push('统计表');if(st.interval)sheets.push('区间数据（曲线数据源）');if(st.derived&&statsInfo.derived)sheets.push('ƒx 计算曲线');
+      hint.textContent=`生成 1 个 .xlsx 文件 · ${sheets.join(' / ')||'无工作表'} · 曲线通过公式引用区间数据，可在 Excel/WPS 中二次编辑 · 范围 ${st.scope==='all'?'全部数据':'当前统计范围（'+scopeInfo.statsPts+' 点）'}`;
     }else{
       const sheets=[];
-      if(st.chart)sheets.push(statsInfo.systems>1?`${statsInfo.systems} 张曲线图报告页`:'曲线图报告页');
+      if(st.chart)sheets.push(statsInfo.systems>1?`${statsInfo.systems} 张曲线图报告页（PNG）`:'曲线图报告页（PNG）');
       if(st.info)sheets.push('导出说明');if(mode==='all'&&st.overview)sheets.push('总览');
       if(st.stats)sheets.push('统计表');if(st.interval)sheets.push('区间数据');if(st.derived&&statsInfo.derived)sheets.push('ƒx 计算曲线');
       hint.textContent=`生成 1 个 .xlsx 文件 · ${sheets.join(' / ')||'无工作表'} · 范围 ${st.scope==='all'?'全部数据':'当前统计范围（'+scopeInfo.statsPts+' 点）'}`;
@@ -5470,6 +5768,7 @@ function openExportDialog(opts){
     if(!any)return notify('请先在至少一个曲线系统中勾选曲线','error');
   }
   const settings=Object.assign({},DEFAULT_EXPORT_SETTINGS,options.exportSettings||{});
+  if(!['image','editable'].includes(settings.chartType))settings.chartType='image';
   exportDialogState={mode,no,settings};
   renderExportDialog();
   openModal('exportMask');
@@ -5484,6 +5783,7 @@ function confirmExportDialog(){
   const canChart=mode!=='single'||chartKeys(no).length>0;
   const savedChart=canChart?st.chart:prev.chart!==false;
   const savedDerived=dCount>0?st.derived:prev.derived!==false;
+  if(!htmlMode&&savedChart&&st.chartType==='editable')st.interval=true;
   if(!htmlMode){
     if(!savedChart&&!st.info&&!st.stats&&!st.interval&&!(savedDerived&&dCount))return notify('请至少选择一项导出内容','error');
   }else{
