@@ -2,3 +2,20 @@
 *.csv
 *.xlsx
 *.xls
+# API 密钥与凭据文件（默认禁止上传，模板示例文件除外）
+.env
+.env.*
+!.env.example
+!.env.sample
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa
+id_rsa.*
+id_ed25519
+id_ed25519.*
+credentials.json
+secrets.json
+secret.json
+service-account*.json
